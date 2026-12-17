@@ -338,7 +338,9 @@ $('fig1').addEventListener('click',()=>{S.fig1=!S.fig1;S.play=false;draw();snap(
 $('ov').addEventListener('click',()=>{S.ov=!S.ov;draw();snap()});
 $('lp').addEventListener('click',()=>{S.lab='p';draw();snap()});
 $('lk').addEventListener('click',()=>{S.lab='k';draw();snap()});
-function start(d){if(d&&typeof d.s==='number'){S.s=d.s;S.fig1=!!d.fig1;S.lab=d.lab==='k'?'k':'p';S.ov=d.ov!==false}draw()}
+function start(d){if(d&&typeof d.s==='number'){S.s=d.s;S.fig1=!!d.fig1;S.lab=d.lab==='k'?'k':'p';S.ov=d.ov!==false}draw();
+  // start in Play mode, unless the viewer has asked for reduced motion
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){S.play=true;S.fig1=false;dir=S.s>=1000?-1:1;last=0;hold=600;if(!raf)raf=requestAnimationFrame(tick);draw()}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
