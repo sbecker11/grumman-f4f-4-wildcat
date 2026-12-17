@@ -18,6 +18,17 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
+## Photo references
+
+Image searches for the real aircraft. These are links only; the photos belong to their photographers and aren't copied into this repo.
+
+- [F4F-4 Wildcat](https://www.google.com/search?udm=2&q=f4f-4+wildcat): general photos
+- [F4F Wildcat landing gear](https://www.google.com/search?udm=2&q=F4F+Wildcat+landing+gear)
+- [F4F Wildcat wheel well](https://www.google.com/search?udm=2&q=F4F+Wildcat+wheel+well)
+- [F4F Wildcat gear retracted](https://www.google.com/search?udm=2&q=F4F+Wildcat+gear+retracted)
+
+Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and its gear folds back into the wings.
+
 ## Animation
 
 **Live site:** https://sbecker11.github.io/grumman-f4f-4-wildcat/ (GitHub Pages, served from `docs/` on `main`)
