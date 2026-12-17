@@ -121,6 +121,7 @@ td:last-child,th:last-child{text-align:right}
 .links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px}
 @media(max-width:860px){.links{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+.project{margin-top:22px;padding-top:18px;border-top:1px solid var(--gw-line)}
 </style>
 <section class="links">
   <div>
@@ -130,6 +131,10 @@ h2{font-size:22px;margin:0 0 8px;line-height:1.2}
       <tbody id="tb"></tbody>
     </table>
     <p class="note">Lengths are measured off the patent drawing and scaled so the shock strut equals 1.000. They agree to within about 3% between the extended right leg and the retracted left leg. Your caliper readings will replace them.</p>
+    <div class="project">
+  <h2>Adding working retractable main gear to the Grumman F4F-4 Wildcat 1:32 scale model</h2>
+  <p>This is a hobby project by Shawn Becker (with help from Claude Opus 5.5) to make the main landing gear of a 1/32 scale F4F-4 Wildcat model actually retract by manually moving the wheels up and down. Wherever this project says "kit parts" (C28, E12 and so on), it means parts from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots, with every length taken from the kit parts with 0.001" calipers.</p>
+    </div>
   </div>
   <div>
     <h2>How it moves</h2>
@@ -142,18 +147,6 @@ h2{font-size:22px;margin:0 0 8px;line-height:1.2}
   </div>
 </section>
 
-<style>
-/* same two-column grid as the section above, so this block is exactly as wide as "Two linkages in series" */
-.project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
-.project>div{padding-top:20px;border-top:1px solid var(--gw-line)}
-@media(max-width:860px){.project{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="project">
-  <div>
-  <h2>Adding working retractable main gear to the Grumman F4F-4 Wildcat 1:32 scale model</h2>
-  <p>This is a hobby project by Shawn Becker (with help from Claude Opus 5.5) to make the main landing gear of a 1/32 scale F4F-4 Wildcat model actually retract by manually moving the wheels up and down. Wherever this project says "kit parts" (C28, E12 and so on), it means parts from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots, with every length taken from the kit parts with 0.001" calipers.</p>
-  </div>
-</section>
 </main>
 <dialog id="pat" aria-labelledby="pattitle">
   <div class="pathead"><b id="pattitle">US 1,859,624 · L. R. Grumman · Retractable landing gear for airplanes (1932)</b><div class="row"><button type="button" class="btn" id="prevpg" aria-label="Previous page">‹</button><span id="pgn" class="note" aria-live="polite">Page 1 of 5</span><button type="button" class="btn" id="nextpg" aria-label="Next page">›</button><button type="button" class="btn" id="fitpg" aria-pressed="false">Whole page</button><button type="button" class="btn" id="closepat">Close</button></div></div>
