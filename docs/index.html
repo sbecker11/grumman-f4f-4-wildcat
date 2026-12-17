@@ -16,6 +16,10 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
 p{margin:0 0 10px;max-width:70ch}
 button{font:inherit}
+/* SVG colours as plain values per theme */
+[data-s=ink]{stroke:#141414}[data-f=ink]{fill:#141414}[data-s=bg]{stroke:#ffffff}[data-f=bg]{fill:#ffffff}[data-s=mute]{stroke:#5b5b5b}[data-f=mute]{fill:#5b5b5b}[data-s=line]{stroke:#d9d9d9}[data-f=line]{fill:#d9d9d9}[data-s=acc]{stroke:#c0261f}[data-f=acc]{fill:#c0261f}[data-s=acc2]{stroke:#e07b16}[data-f=acc2]{fill:#e07b16}[data-s=crank]{stroke:#1f5fbf}[data-f=crank]{fill:#1f5fbf}[data-s=fill]{stroke:#f2f2f2}[data-f=fill]{fill:#f2f2f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) [data-s=ink]{stroke:#eaf2ff}:root:not([data-theme=light]) [data-f=ink]{fill:#eaf2ff}:root:not([data-theme=light]) [data-s=bg]{stroke:#0f2a4a}:root:not([data-theme=light]) [data-f=bg]{fill:#0f2a4a}:root:not([data-theme=light]) [data-s=mute]{stroke:#9fb6d6}:root:not([data-theme=light]) [data-f=mute]{fill:#9fb6d6}:root:not([data-theme=light]) [data-s=line]{stroke:#2c4b72}:root:not([data-theme=light]) [data-f=line]{fill:#2c4b72}:root:not([data-theme=light]) [data-s=acc]{stroke:#ff8a73}:root:not([data-theme=light]) [data-f=acc]{fill:#ff8a73}:root:not([data-theme=light]) [data-s=acc2]{stroke:#ffc266}:root:not([data-theme=light]) [data-f=acc2]{fill:#ffc266}:root:not([data-theme=light]) [data-s=crank]{stroke:#8cc4ff}:root:not([data-theme=light]) [data-f=crank]{fill:#8cc4ff}:root:not([data-theme=light]) [data-s=fill]{stroke:#163659}:root:not([data-theme=light]) [data-f=fill]{fill:#163659}}
+:root[data-theme=dark] [data-s=ink]{stroke:#eaf2ff}:root[data-theme=dark] [data-f=ink]{fill:#eaf2ff}:root[data-theme=dark] [data-s=bg]{stroke:#0f2a4a}:root[data-theme=dark] [data-f=bg]{fill:#0f2a4a}:root[data-theme=dark] [data-s=mute]{stroke:#9fb6d6}:root[data-theme=dark] [data-f=mute]{fill:#9fb6d6}:root[data-theme=dark] [data-s=line]{stroke:#2c4b72}:root[data-theme=dark] [data-f=line]{fill:#2c4b72}:root[data-theme=dark] [data-s=acc]{stroke:#ff8a73}:root[data-theme=dark] [data-f=acc]{fill:#ff8a73}:root[data-theme=dark] [data-s=acc2]{stroke:#ffc266}:root[data-theme=dark] [data-f=acc2]{fill:#ffc266}:root[data-theme=dark] [data-s=crank]{stroke:#8cc4ff}:root[data-theme=dark] [data-f=crank]{fill:#8cc4ff}:root[data-theme=dark] [data-s=fill]{stroke:#163659}:root[data-theme=dark] [data-f=fill]{fill:#163659}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -195,24 +199,24 @@ const S={s:0,fig1:false,lab:'p',play:false,ov:true};
 const f=v=>v.toFixed(1);
 function leg(s,m,labels){
   const g=at(s),X=p=>f(m*p[0]),Y=p=>f(p[1]);
-  const L=(p,q,c,w)=>`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const J=(p,r=9)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" fill="var(--gw-bg)" stroke="var(--gw-ink)" stroke-width="3"/>`;
+  const L=(p,q,c,w)=>`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" data-s="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const J=(p,r=9)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" data-f="bg" data-s="ink" stroke-width="3"/>`;
   const d=g.ang*180/Math.PI-90,wdeg=m>0?d:-d;
-  let o=`<g class="wheel" data-leg="${m}" transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" fill="var(--gw-fill)" fill-opacity=".85" stroke="var(--gw-ink)" stroke-width="4"/></g>`;
-  o+=L(D3,g.Q,'var(--gw-acc2)',12)+L(g.P,g.Q,'var(--gw-acc2)',16);
-  o+=L(g.Q,g.W,'var(--gw-acc2)',10)+`<circle cx="${X(g.W)}" cy="${Y(g.W)}" r="14" fill="var(--gw-bg)" stroke="var(--gw-ink)" stroke-width="3"/>`; // axle stub out to the wheel hub
-  o+=L(D4,g.P,'var(--gw-acc)',12);
+  let o=`<g class="wheel" data-leg="${m}" transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" data-f="fill" fill-opacity=".85" data-s="ink" stroke-width="4"/></g>`;
+  o+=L(D3,g.Q,'acc2',12)+L(g.P,g.Q,'acc2',16);
+  o+=L(g.Q,g.W,'acc2',10)+`<circle cx="${X(g.W)}" cy="${Y(g.W)}" r="14" data-f="bg" data-s="ink" stroke-width="3"/>`; // axle stub out to the wheel hub
+  o+=L(D4,g.P,'acc',12);
   // oleo strut 5: cylinder hangs from hinge 16, polished piston slides up into it
   const len=hyp(g.H,g.P),ux=(g.P[0]-g.H[0])/len,uy=(g.P[1]-g.H[1])/len;
   const cyl=[g.H[0]+ux*C5*.58,g.H[1]+uy*C5*.58],pis=[g.P[0]-ux*C5*.5,g.P[1]-uy*C5*.5];
-  o+=L(pis,g.P,'var(--gw-mute)',10)+L(g.H,cyl,'var(--gw-ink)',20);
-  o+=L(A,g.H,'var(--gw-crank)',14);
+  o+=L(pis,g.P,'mute',10)+L(g.H,cyl,'ink',20);
+  o+=L(A,g.H,'crank',14);
   const sp=g.th-th0;
-  o+=`<circle cx="${X(A)}" cy="${Y(A)}" r="30" fill="none" stroke="var(--gw-crank)" stroke-width="6"/><line x1="${X(A)}" y1="${Y(A)}" x2="${f(m*(A[0]+30*Math.cos(g.th+Math.PI)))}" y2="${f(A[1]+30*Math.sin(g.th+Math.PI))}" stroke="var(--gw-crank)" stroke-width="5"/>`;
+  o+=`<circle cx="${X(A)}" cy="${Y(A)}" r="30" fill="none" data-s="crank" stroke-width="6"/><line x1="${X(A)}" y1="${Y(A)}" x2="${f(m*(A[0]+30*Math.cos(g.th+Math.PI)))}" y2="${f(A[1]+30*Math.sin(g.th+Math.PI))}" data-s="crank" stroke-width="5"/>`;
   o+=J(A,11)+J(D4,11)+J(D3,11)+J(g.H)+J(g.P)+J(g.Q);
   const k=S.lab==='k';
   if(labels){
-    const T=(p,dx,dy,s,end)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${end?'end':'start'}" font-size="30" font-weight="600" fill="var(--gw-ink)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${s}</text>`;
+    const T=(p,dx,dy,s,end)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${end?'end':'start'}" font-size="30" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${s}</text>`;
     const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
     o+=T(A,44,-40,k?'E12 crank?':'7 sheave');
     o+=T(mid(A,g.H),22,0,k?'E12 arm?':'6');
@@ -222,9 +226,9 @@ function leg(s,m,labels){
     o+=T(mid(D3,g.Q),-10,40,k?'C28 rod':'3',true);
   }
   {
-    const G=(p,dx,dy,t)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${m>0?'end':'start'}" font-size="27" font-weight="600" fill="var(--gw-acc)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${t}</text>`;
+    const G=(p,dx,dy,t)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${m>0?'end':'start'}" font-size="27" font-weight="600" data-f="acc" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
     o+=G(D4,-20,-20,k?'4 block':'4 pivot')+G(D3,-22,46,k?'3 block':'3 pivot');
-    const Ax=(p,dx,dy,t,anc)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${anc==='middle'?'middle':(m>0)===(anc==='end')?'end':'start'}" font-size="27" font-weight="600" fill="var(--gw-ink)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${t}</text>`;
+    const Ax=(p,dx,dy,t,anc)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${anc==='middle'?'middle':(m>0)===(anc==='end')?'end':'start'}" font-size="27" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
     const mPQ=[(g.P[0]+g.Q[0])/2,(g.P[1]+g.Q[1])/2];
     o+=Ax(g.P,-18,-18,k?'knee pin, top':'axle top','end')+Ax(g.Q,0,52,k?'knee pin, heel':'axle heel','middle')+Ax(mPQ,22,8,k?'C28 knee':'2 axle','start');
   }
@@ -234,46 +238,46 @@ function leg(s,m,labels){
 // Fig. 2: side view of the right leg. It shares the vertical axis with Fig. 1, shifted 70 units up.
 const DY=70,CX=606,B8=505,B9=705;
 function side(g,gy){
-  const y=v=>f(v-DY),Ln=(x1,y1,x2,y2,c,w,da='')=>`<line x1="${f(x1)}" y1="${y(y1)}" x2="${f(x2)}" y2="${y(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
-  const Tx=(x,yy,t,anc='start',c='var(--gw-ink)')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" fill="${c}" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${t}</text>`;
+  const y=v=>f(v-DY),Ln=(x1,y1,x2,y2,c,w,da='')=>`<line x1="${f(x1)}" y1="${y(y1)}" x2="${f(x2)}" y2="${y(y2)}" data-s="${c}" stroke-width="${w}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  const Tx=(x,yy,t,anc='start',c='ink')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" fill="${c}" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
   const k=S.lab==='k';
-  let o=`<rect x="312" y="305" width="588" height="583" fill="none" stroke="var(--gw-ink)" stroke-width="4"/>`;
-  o+=Ln(B8,395+DY,B8,812+DY,'var(--gw-ink)',4)+Ln(B9,395+DY,B9,812+DY,'var(--gw-ink)',4);
-  o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${WR}" fill="none" stroke="var(--gw-mute)" stroke-width="3" stroke-dasharray="14 8"/>`;
+  let o=`<rect x="312" y="305" width="588" height="583" fill="none" data-s="ink" stroke-width="4"/>`;
+  o+=Ln(B8,395+DY,B8,812+DY,'ink',4)+Ln(B9,395+DY,B9,812+DY,'ink',4);
+  o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${WR}" fill="none" data-s="mute" stroke-width="3" stroke-dasharray="14 8"/>`;
   const ry=WR*Math.abs(Math.cos(g.tilt*Math.PI/180));
-  o+=`<g class="wheel" data-leg="side"><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" fill="var(--gw-fill)" fill-opacity=".85" stroke="var(--gw-ink)" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" stroke="var(--gw-ink)" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" fill="var(--gw-bg)" stroke="var(--gw-ink)" stroke-width="3"/></g>`;
-  o+=Ln(B8,D3[1],CX,g.Q[1],'var(--gw-acc2)',10)+Ln(B9,D3[1],CX,g.Q[1],'var(--gw-acc2)',10);
-  o+=Ln(B8,D4[1],CX,g.P[1],'var(--gw-acc)',10)+Ln(B9,D4[1],CX,g.P[1],'var(--gw-acc)',10);
-  o+=Ln(CX,g.P[1],CX,g.Q[1],'var(--gw-acc2)',14);
+  o+=`<g class="wheel" data-leg="side"><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" data-f="fill" fill-opacity=".85" data-s="ink" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" data-s="ink" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" data-f="bg" data-s="ink" stroke-width="3"/></g>`;
+  o+=Ln(B8,D3[1],CX,g.Q[1],'acc2',10)+Ln(B9,D3[1],CX,g.Q[1],'acc2',10);
+  o+=Ln(B8,D4[1],CX,g.P[1],'acc',10)+Ln(B9,D4[1],CX,g.P[1],'acc',10);
+  o+=Ln(CX,g.P[1],CX,g.Q[1],'acc2',14);
   const len=g.P[1]-g.H[1],c1=g.H[1]+C5*.58*Math.sign(len)*Math.min(1,Math.abs(len)/C5),p1=g.P[1]-(len)*.5;
-  o+=Ln(CX,p1,CX,g.P[1],'var(--gw-mute)',14)+Ln(CX,g.H[1],CX,c1,'var(--gw-ink)',40);
+  o+=Ln(CX,p1,CX,g.P[1],'mute',14)+Ln(CX,g.H[1],CX,c1,'ink',40);
   const jy=A[1]+(g.H[1]-A[1])*.62;
-  o+=`<path d="M${B8+12} ${y(A[1])} L${CX} ${y(jy)} L${B9-12} ${y(A[1])}" fill="none" stroke="var(--gw-crank)" stroke-width="12" stroke-linejoin="round"/>`+Ln(CX,jy,CX,g.H[1],'var(--gw-crank)',16);
-  o+=Ln(B8+12,A[1],B9-12,A[1],'var(--gw-crank)',6);
-  o+=`<circle cx="${B8+8}" cy="${y(A[1])}" r="16" fill="none" stroke="var(--gw-crank)" stroke-width="5"/>`+Ln(B8+8,A[1]-16,B8+8,250+DY,'var(--gw-mute)',2.5);
-  const J=(x,yy)=>`<circle cx="${f(x)}" cy="${y(yy)}" r="9" fill="var(--gw-bg)" stroke="var(--gw-ink)" stroke-width="3"/>`;
+  o+=`<path d="M${B8+12} ${y(A[1])} L${CX} ${y(jy)} L${B9-12} ${y(A[1])}" fill="none" data-s="crank" stroke-width="12" stroke-linejoin="round"/>`+Ln(CX,jy,CX,g.H[1],'crank',16);
+  o+=Ln(B8+12,A[1],B9-12,A[1],'crank',6);
+  o+=`<circle cx="${B8+8}" cy="${y(A[1])}" r="16" fill="none" data-s="crank" stroke-width="5"/>`+Ln(B8+8,A[1]-16,B8+8,250+DY,'mute',2.5);
+  const J=(x,yy)=>`<circle cx="${f(x)}" cy="${y(yy)}" r="9" data-f="bg" data-s="ink" stroke-width="3"/>`;
   o+=J(B8,D4[1])+J(B9,D4[1])+J(B8,D3[1])+J(B9,D3[1])+J(CX,g.H[1])+J(CX,g.P[1])+J(CX,g.Q[1]);
   o+=Tx(B8-14,330+DY-60,k?'bay frame':'8','end')+Tx(B9+14,330+DY-60,k?'bay frame':'9');
   o+=Tx(B8-14,A[1]-DY-24,k?'E12?':'7 sheave','end',);
   o+=Tx(CX+28,jy-DY,k?'E12 arm?':'6');
   o+=Tx(CX+30,(g.H[1]+g.P[1])/2-DY,k?'C28 leg':'5');
-  o+=Tx(B9+14,D4[1]-DY+8,k?'C28 rod':'4','start','var(--gw-acc)')+Tx(B9+14,D3[1]-DY+8,k?'C28 rod':'3','start','var(--gw-acc2)');
-  o+=Tx(CX+222,T[N].W[1]-DY-120,k?'wheel well':'15 recess','start','var(--gw-mute)');
+  o+=Tx(B9+14,D4[1]-DY+8,k?'C28 rod':'4','start','acc')+Tx(B9+14,D3[1]-DY+8,k?'C28 rod':'3','start','acc2');
+  o+=Tx(CX+222,T[N].W[1]-DY-120,k?'wheel well':'15 recess','start','mute');
   o+=Tx(CX+200,g.W[1]-DY+150,'1 wheel');
-  if(gy!=null)o+=`<g class="gnd"><line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" stroke="var(--gw-ink)" stroke-opacity=".7" stroke-width="5"/><text x="300" y="${f(gy-DY-14)}" font-size="26" font-weight="600" fill="var(--gw-ink)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">ground</text></g>`;
+  if(gy!=null)o+=`<g class="gnd"><line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" data-s="ink" stroke-opacity=".7" stroke-width="5"/><text x="300" y="${f(gy-DY-14)}" font-size="26" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">ground</text></g>`;
   return o;
 }
-const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" stroke="var(--gw-ink)" stroke-width="4"/>
-<path d="M-117 790 L-117 720 L0 622 L125 715 L125 790" fill="none" stroke="var(--gw-mute)" stroke-width="3"/>
-<line x1="0" y1="330" x2="0" y2="1110" stroke="var(--gw-mute)" stroke-width="2" stroke-dasharray="24 10 5 10"/>`;
+const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" data-s="ink" stroke-width="4"/>
+<path d="M-117 790 L-117 720 L0 622 L125 715 L125 790" fill="none" data-s="mute" stroke-width="3"/>
+<line x1="0" y1="330" x2="0" y2="1110" data-s="mute" stroke-width="2" stroke-dasharray="24 10 5 10"/>`;
 let prevS=null,motion=1;
 function draw(){
   const r=S.fig1?SL:S.s,l=S.fig1?1000:S.s;
   const g=at(S.s);
   // the ground meets the wheels while they carry weight; once airborne it stays put
   const gy=f(S.fig1?T[0].bot:(S.s<SL?g.bot:T[0].bot));
-  const ground=`<g class="gnd"><line x1="-540" y1="${gy}" x2="580" y2="${gy}" stroke="var(--gw-ink)" stroke-opacity=".7" stroke-width="5"/><text x="-150" y="${gy-14}" text-anchor="middle" font-size="26" font-weight="600" fill="var(--gw-ink)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${!S.fig1&&S.s<SL?'ground':'ground (wheels just touching)'}</text></g>`;
-  $('mech').innerHTML=hull+leg(l,-1,false)+leg(r,1,true)+(S.fig1||S.s<=SL?ground:'')+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" fill="var(--gw-ink)" paint-order="stroke" stroke="var(--gw-bg)" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
+  const ground=`<g class="gnd"><line x1="-540" y1="${gy}" x2="580" y2="${gy}" data-s="ink" stroke-opacity=".7" stroke-width="5"/><text x="-150" y="${gy-14}" text-anchor="middle" font-size="26" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${!S.fig1&&S.s<SL?'ground':'ground (wheels just touching)'}</text></g>`;
+  $('mech').innerHTML=hull+leg(l,-1,false)+leg(r,1,true)+(S.fig1||S.s<=SL?ground:'')+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
   $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
   $('mech2').innerHTML=side(at(r),(S.fig1||S.s<=SL)?+gy:null);
   const p=S.s<SL?0:(S.s-SL)/(1000-SL);
