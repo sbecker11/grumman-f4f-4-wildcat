@@ -24,10 +24,12 @@ button{font:inherit}
 <style>
 .lede{color:var(--mute)}
 .doc{margin:0 0 4px}.linkbtn{background:none;border:0;padding:10px 0;min-height:44px;color:var(--crank);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkbtn:focus-visible{outline:3px solid var(--crank);outline-offset:2px}.doc .note a{color:var(--mute)}
-dialog#pat{width:min(960px,96vw);height:92vh;max-height:92vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog#pat{width:min(960px,96vw);height:92vh;max-height:92vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog#pat[open]{display:flex;flex-direction:column}
 dialog#pat::backdrop{background:rgb(0 0 0/.55)}
-.pathead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
-.pathead b{font-size:16px}.pages{padding:14px;display:grid;gap:14px}
+.pathead{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.pathead b{font-size:15px;flex:1 1 260px}.pathead .row{gap:6px}.pages{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;display:grid;gap:14px;justify-items:center}
+.pages.fit img{width:auto;max-width:100%;max-height:calc(92vh - 110px)}
 .pages img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:4px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pages img{filter:invert(.92) hue-rotate(180deg)}}
 :root[data-theme=dark] .pages img{filter:invert(.92) hue-rotate(180deg)}.doc a{color:var(--crank);font-weight:600;text-underline-offset:3px}.doc a:focus-visible{outline:3px solid var(--crank);outline-offset:2px}
@@ -129,13 +131,13 @@ h2{font-size:22px;margin:0 0 8px;line-height:1.2}
 </section>
 </main>
 <dialog id="pat" aria-labelledby="pattitle">
-  <div class="pathead"><b id="pattitle">US 1,859,624 · L. R. Grumman · Retractable landing gear for airplanes (1932)</b><button type="button" class="btn" id="closepat">Close</button></div>
+  <div class="pathead"><b id="pattitle">US 1,859,624 · L. R. Grumman · Retractable landing gear for airplanes (1932)</b><div class="row"><button type="button" class="btn" id="prevpg" aria-label="Previous page">‹</button><span id="pgn" class="note" aria-live="polite">Page 1 of 5</span><button type="button" class="btn" id="nextpg" aria-label="Next page">›</button><button type="button" class="btn" id="fitpg" aria-pressed="false">Whole page</button><button type="button" class="btn" id="closepat">Close</button></div></div>
   <div class="pages">
-    <img src="patent-pages/page1.png" alt="Patent page 1: drawing sheet with Fig. 1 and Fig. 2" loading="lazy" width="928" height="1364">
-    <img src="patent-pages/page2.png" alt="Patent page 2: specification" loading="lazy" width="928" height="1364">
-    <img src="patent-pages/page3.png" alt="Patent page 3: specification" loading="lazy" width="928" height="1364">
-    <img src="patent-pages/page4.png" alt="Patent page 4: claims" loading="lazy" width="928" height="1364">
-    <img src="patent-pages/page5.png" alt="Patent page 5: claims" loading="lazy" width="928" height="1364">
+    <img src="patent-pages/page1.png" alt="Patent page 1: drawing sheet with Fig. 1 and Fig. 2" width="928" height="1364">
+    <img src="patent-pages/page2.png" alt="Patent page 2: specification" width="928" height="1364">
+    <img src="patent-pages/page3.png" alt="Patent page 3: specification" width="928" height="1364">
+    <img src="patent-pages/page4.png" alt="Patent page 4: claims" width="928" height="1364">
+    <img src="patent-pages/page5.png" alt="Patent page 5: claims" width="928" height="1364">
   </div>
 </dialog>
 
@@ -278,7 +280,18 @@ function tick(ts){
   }
   draw();raf=requestAnimationFrame(tick);
 }
-{const d=$('pat');$('openpat').addEventListener('click',()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}d.querySelector('.pages').scrollTop=0});$('closepat').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+{const d=$('pat'),pg=d.querySelector('.pages'),imgs=[...pg.querySelectorAll('img')];
+ const cur=()=>{let i=0;const t=pg.scrollTop+pg.clientHeight*.35;imgs.forEach((m,k)=>{if(m.offsetTop-pg.offsetTop<=t)i=k});return i};
+ const show=()=>{$('pgn').textContent=`Page ${cur()+1} of ${imgs.length}`};
+ const go=k=>{const i=Math.max(0,Math.min(imgs.length-1,k));pg.scrollTo({top:imgs[i].offsetTop-pg.offsetTop-14,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ imgs.forEach(m=>m.loading='eager');
+ $('openpat').addEventListener('click',()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}pg.scrollTop=0;show()});
+ $('closepat').addEventListener('click',()=>d.close());
+ $('prevpg').addEventListener('click',()=>go(cur()-1));$('nextpg').addEventListener('click',()=>go(cur()+1));
+ $('fitpg').addEventListener('click',()=>{const i=cur(),on=pg.classList.toggle('fit');$('fitpg').setAttribute('aria-pressed',on);requestAnimationFrame(()=>go(i))});
+ pg.addEventListener('scroll',show,{passive:true});
+ d.addEventListener('keydown',e=>{if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
+ d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 function snap(){window.claude?.hot?.snapshot?.(()=>({s:S.s,fig1:S.fig1,lab:S.lab,ov:S.ov}))}
 $('p').addEventListener('input',e=>{S.s=+e.target.value;S.fig1=false;S.play=false;draw();snap()});
 $('play').addEventListener('click',()=>{S.play=!S.play;S.fig1=false;if(S.play){if(S.s>=1000)dir=-1;if(S.s<=0)dir=1;last=0;hold=0;if(!raf)raf=requestAnimationFrame(tick)}draw()});
