@@ -17,6 +17,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
+| `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
 ## The mechanism and its history
@@ -57,6 +58,8 @@ Open `docs/index.html`. Drag the **Gear position** slider or press **Play** to r
 5. Gear up at the up-stop (tire flush with the fuselage side).
 
 Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay, and **Patent numbers / Kit parts** to switch the labels.
+
+A 14-second square clip of the full cycle, made for sharing, is in [`media/F4F-Wildcat-gear-linkage.mp4`](media/F4F-Wildcat-gear-linkage.mp4).
 
 Or open `docs/index.html` locally; it has no outside dependencies except a Google Font.
 
