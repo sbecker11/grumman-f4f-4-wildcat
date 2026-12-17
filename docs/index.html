@@ -239,7 +239,7 @@ function leg(s,m,labels){
 const DY=70,CX=606,B8=505,B9=705;
 function side(g,gy){
   const y=v=>f(v-DY),Ln=(x1,y1,x2,y2,c,w,da='')=>`<line x1="${f(x1)}" y1="${y(y1)}" x2="${f(x2)}" y2="${y(y2)}" data-s="${c}" stroke-width="${w}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
-  const Tx=(x,yy,t,anc='start',c='ink')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" fill="${c}" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
+  const Tx=(x,yy,t,anc='start',c='ink')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" data-f="${c}" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
   const k=S.lab==='k';
   let o=`<rect x="312" y="305" width="588" height="583" fill="none" data-s="ink" stroke-width="4"/>`;
   o+=Ln(B8,395+DY,B8,812+DY,'ink',4)+Ln(B9,395+DY,B9,812+DY,'ink',4);
