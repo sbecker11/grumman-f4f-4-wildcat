@@ -40,6 +40,9 @@ dialog#pat::backdrop{background:rgb(0 0 0/.55)}
 figure{margin:0}figcaption{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
 svg#fig,svg#fig2{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 #under,#under2{mix-blend-mode:multiply}
+#fig *,#fig2 *{pointer-events:none}#fig .wheel,#fig .wheel *,#fig2 .wheel,#fig2 .wheel *{pointer-events:auto;cursor:grab}
+#fig,#fig2{touch-action:pan-y}.dragging,.dragging *{cursor:grabbing!important}
+#fig .wheel:hover rect,#fig2 .wheel:hover ellipse:first-child{stroke:var(--acc)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}}
 :root[data-theme=dark] :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}
 .ctl{display:flex;flex-direction:column;gap:14px}
@@ -100,6 +103,7 @@ td:last-child,th:last-child{text-align:right}
       <div><i style="background:var(--ink)"></i>Coupler: oleo (shock) strut 5</div>
       <div><i style="background:var(--acc)"></i>Rocker: yoke 4</div>
       <div><i style="background:var(--acc2)"></i>Guide: yoke 3 and axle 2</div>
+      <div class="note"><b>Tip:</b> drag any wheel up or down to move the gear by hand.</div>
       <div class="note">Yoke angles are measured from horizontal, positive when the outer end is higher. 4 pivot and 3 pivot are where the yokes hang from the airframe, on body bulkheads 8 and 9. The patent gives these points no numbers of their own.</div>
     </div>
   </div>
@@ -180,7 +184,7 @@ function leg(s,m,labels){
   const L=(p,q,c,w)=>`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const J=(p,r=9)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
   const d=g.ang*180/Math.PI-90,wdeg=m>0?d:-d;
-  let o=`<g transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/></g>`;
+  let o=`<g class="wheel" data-leg="${m}" transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/></g>`;
   o+=L(D3,g.Q,'var(--acc2)',12)+L(g.P,g.Q,'var(--acc2)',16);
   o+=L(g.Q,g.W,'var(--acc2)',10)+`<circle cx="${X(g.W)}" cy="${Y(g.W)}" r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`; // axle stub out to the wheel hub
   o+=L(D4,g.P,'var(--acc)',12);
@@ -223,7 +227,7 @@ function side(g,gy){
   o+=Ln(B8,395+DY,B8,812+DY,'var(--ink)',4)+Ln(B9,395+DY,B9,812+DY,'var(--ink)',4);
   o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${WR}" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="14 8"/>`;
   const ry=WR*Math.abs(Math.cos(g.tilt*Math.PI/180));
-  o+=`<ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+  o+=`<g class="wheel" data-leg="side"><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></g>`;
   o+=Ln(B8,D3[1],CX,g.Q[1],'var(--acc2)',10)+Ln(B9,D3[1],CX,g.Q[1],'var(--acc2)',10);
   o+=Ln(B8,D4[1],CX,g.P[1],'var(--acc)',10)+Ln(B9,D4[1],CX,g.P[1],'var(--acc)',10);
   o+=Ln(CX,g.P[1],CX,g.Q[1],'var(--acc2)',14);
@@ -293,6 +297,37 @@ function tick(ts){
  pg.addEventListener('scroll',show,{passive:true});
  d.addEventListener('keydown',e=>{if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+
+// drag a wheel: find the gear position whose wheel center is nearest the pointer, preferring nearby positions
+{
+  const PX=[],PY=[];for(let i=0;i<=1000;i++){const g=at(i);PX.push(g.W[0]);PY.push(g.W[1])}
+  let drag=null;
+  function toSvg(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+  function pick(e){
+    const p=toSvg(drag.svg,e);let best=S.s,bc=Infinity;const i0=Math.round(S.s);
+    for(let i=0;i<=1000;i++){
+      let d;
+      if(drag.leg==='side')d=Math.abs(PY[i]-DY-p.y);
+      else{const m=+drag.leg;d=Math.hypot(m*PX[i]-p.x,PY[i]-p.y)}
+      const c=d+0.12*Math.abs(i-i0);
+      if(c<bc){bc=c;best=i}
+    }
+    S.s=best;draw();
+  }
+  function down(e){
+    const w=e.target.closest('.wheel');if(!w)return;
+    e.preventDefault();S.play=false;S.fig1=false;
+    drag={svg:e.currentTarget,leg:w.dataset.leg};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    document.documentElement.classList.add('dragging');pick(e);
+  }
+  for(const id of['fig','fig2']){
+    const svg=$(id);
+    svg.addEventListener('pointerdown',down);
+    svg.addEventListener('pointermove',e=>{if(drag)pick(e)});
+    const up=()=>{if(!drag)return;drag=null;document.documentElement.classList.remove('dragging');snap()};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  }
+}
 function snap(){window.claude?.hot?.snapshot?.(()=>({s:S.s,fig1:S.fig1,lab:S.lab,ov:S.ov}))}
 $('p').addEventListener('input',e=>{S.s=+e.target.value;S.fig1=false;S.play=false;draw();snap()});
 $('play').addEventListener('click',()=>{S.play=!S.play;S.fig1=false;if(S.play){if(S.s>=1000)dir=-1;if(S.s<=0)dir=1;last=0;hold=0;if(!raf)raf=requestAnimationFrame(tick)}draw()});
