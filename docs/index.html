@@ -254,6 +254,7 @@ function side(g,gy){
 const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" stroke="var(--gw-ink)" stroke-width="4"/>
 <path d="M-117 790 L-117 720 L0 622 L125 715 L125 790" fill="none" stroke="var(--gw-mute)" stroke-width="3"/>
 <line x1="0" y1="330" x2="0" y2="1110" stroke="var(--gw-mute)" stroke-width="2" stroke-dasharray="24 10 5 10"/>`;
+let prevS=null,motion=1;
 function draw(){
   const r=S.fig1?SL:S.s,l=S.fig1?1000:S.s;
   const g=at(S.s);
@@ -264,7 +265,9 @@ function draw(){
   $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
   $('mech2').innerHTML=side(at(r),(S.fig1||S.s<=SL)?+gy:null);
   const p=S.s<SL?0:(S.s-SL)/(1000-SL);
-  $('pv').textContent=S.fig1?'Fig. 1 pose':S.s<1?'On the ground, full weight':S.s<SL?'Taking off: weight coming off':p<.003?'Airborne, gear down and locked':p>.997?'Gear up':`Retracting ${Math.round(p*100)}%`;
+  if(prevS!==null&&S.s!==prevS)motion=S.s>prevS?1:-1; // 1: gear going up, -1: coming down
+  prevS=S.s;
+  $('pv').textContent=S.fig1?'Fig. 1 pose':S.s<1?'On the ground, full weight':S.s<SL?(motion>0?'Taking off: weight coming off':'Touching down: weight coming on'):p<.003?'Airborne, gear down and locked':p>.997?'Gear up':`${motion>0?'Retracting':'Extending'} ${Math.round(p*100)}%`;
   $('turns').textContent=`${(p*30).toFixed(1)} / 30`;
   $('ang').textContent=`${Math.round((g.th-th0)*180/Math.PI)}°`;
   $('olc').textContent=`${Math.round(g.c*100)}%`;
