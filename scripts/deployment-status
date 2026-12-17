@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# deployment-status: report which commit GitHub Pages has deployed, and when.
+#
+# Usage (from anywhere inside the repo):
+#   scripts/deployment-status            # one report
+#   scripts/deployment-status --watch    # re-check every 15 s until the deploy matches your local HEAD
+#
+# Uses the GitHub CLI (gh) when it is installed and signed in; otherwise falls back to
+# GitHub's public REST API with curl (fine for public repos, limited to 60 requests/hour).
+# Needs python3 to read the JSON.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+remote=$(git remote get-url origin)
+slug=$(printf '%s\n' "$remote" | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##')
+owner=${slug%%/*}
+repo=${slug##*/}
+pages_url="https://${owner}.github.io/${repo}/"
+
+api() {  # api <path>  ->  JSON on stdout; stops with a message if GitHub can't be reached
+  local out
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    out=$(gh api "$1" 2>&1) || { echo "deployment-status: gh api $1 failed: $out" >&2; exit 3; }
+  else
+    out=$(curl -fsS -H "Accept: application/vnd.github+json" "https://api.github.com/$1" 2>&1) \
+      || { echo "deployment-status: GitHub API request failed ($1): $out" >&2
+           echo "  (unauthenticated calls are limited to 60/hour; installing and signing in to gh avoids that)" >&2; exit 3; }
+  fi
+  printf '%s' "$out"
+}
+
+json() {  # json <python expression on d>  (reads JSON from stdin)
+  python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"
+}
+
+local_time() {  # ISO-8601 UTC -> local time
+  python3 -c "import sys,datetime as t; print(t.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00')).astimezone().strftime('%Y-%m-%d %H:%M:%S %Z'))" "$1"
+}
+
+report() {
+  local dep id sha created state status_time commit cdate msg head ahead
+  dep=$(api "repos/$owner/$repo/deployments?environment=github-pages&per_page=1") || exit 3
+  if [ "$(printf '%s' "$dep" | json 'len(d)')" = "0" ]; then
+    echo "No GitHub Pages deployments yet for $owner/$repo."
+    echo "Turn Pages on: Settings > Pages > Deploy from a branch > main / docs"
+    return 2
+  fi
+  id=$(printf '%s' "$dep"      | json 'd[0]["id"]')
+  sha=$(printf '%s' "$dep"     | json 'd[0]["sha"]')
+  created=$(printf '%s' "$dep" | json 'd[0]["created_at"]')
+
+  local statuses
+  statuses=$(api "repos/$owner/$repo/deployments/$id/statuses?per_page=1") || exit 3
+  state=$(printf '%s' "$statuses"       | json 'd[0]["state"] if d else "pending"')
+  status_time=$(printf '%s' "$statuses" | json 'd[0]["created_at"] if d else ""')
+
+  commit=$(api "repos/$owner/$repo/commits/$sha") || exit 3
+  cdate=$(printf '%s' "$commit" | json 'd["commit"]["committer"]["date"]')
+  msg=$(printf '%s' "$commit"   | json 'd["commit"]["message"].splitlines()[0]')
+
+  echo "Site:        $pages_url"
+  echo "Deploy:      $state${status_time:+ at $(local_time "$status_time")}"
+  echo "Commit:      ${sha:0:7}  $msg"
+  echo "Committed:   $(local_time "$cdate")"
+  echo "Started:     $(local_time "$created")"
+
+  head=$(git rev-parse HEAD)
+  if [ "$sha" = "$head" ]; then
+    echo "Local HEAD:  ${head:0:7}  (matches: the site is up to date)"
+    [ "$state" = "success" ] && return 0 || return 1
+  elif git merge-base --is-ancestor "$sha" "$head" 2>/dev/null; then
+    ahead=$(git rev-list --count "$sha..$head")
+    echo "Local HEAD:  ${head:0:7}  ($ahead commit(s) newer than the site; push, then wait for the deploy)"
+  else
+    echo "Local HEAD:  ${head:0:7}  (the deployed commit isn't in your local history; try git fetch)"
+  fi
+  return 1
+}
+
+if [ "${1:-}" = "--watch" ]; then
+  until report; do echo "... checking again in 15 s (Ctrl-C to stop)"; echo; sleep 15; done
+else
+  report || true
+fi

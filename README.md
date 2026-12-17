@@ -16,6 +16,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
+| `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
 ## The mechanism and its history
@@ -58,6 +59,12 @@ Open `docs/index.html`. Drag the **Gear position** slider or press **Play** to r
 Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay, and **Patent numbers / Kit parts** to switch the labels.
 
 Or open `docs/index.html` locally; it has no outside dependencies except a Google Font.
+
+To check what's live after a push:
+
+```sh
+cd ~/workspace-wildcat/grumman-f4f-4-wildcat && scripts/deployment-status --watch
+```
 
 To rebuild the page after editing the template:
 
