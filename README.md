@@ -18,6 +18,19 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
+## The mechanism and its history
+
+**Where it came from.** Leroy Grumman patented this gear in 1930 (US 1,859,624, granted 1932) and first used it on the Grumman FF-1 two-seat biplane, delivered in 1931 and one of the first military aircraft with retracting gear. It carried over to the F2F and F3F biplanes, and the XF4F-2 kept the F3F's fuselage-mounted, hand-cranked gear when it became the F4F Wildcat monoplane. The F6F Hellcat finally dropped it for wide-set hydraulic gear that folds back into the wings.
+
+**What makes the linkage unusual:**
+
+- **Two 4-bars in series.** In the drive 4-bar, the sheave and upper strut (the crank) push the oleo strut, which swings yoke 4. In the guide 4-bar, yoke 4, the axle bracket and yoke 3 then steer the wheel. One crank input moves the wheel along a fixed, curved path up and into the side of the fuselage, keeping it nearly upright the whole way. The patent calls this a "pantograph motion".
+- **A toggle down-lock with no separate lock.** Gear down, the upper strut and oleo line up in one straight column. Their hinge is offset so it can fold inward but not outward, so landing loads push the column straight instead of collapsing it.
+- **No gear doors.** The tire itself closes the wheel well. Retracted, the tires sit flush with the fuselage sides and stay visible, the Wildcat's signature look.
+- **Braced fore and aft.** In side view, the upper strut is a wide Y-yoke and the yokes are V-shaped, each pivoting on two bulkheads, so the leg is stiff even though it folds in a single plane.
+- **Hand-cranked.** The pilot turned a crank about 30 times, driving a bicycle-style roller chain to the sheaves (the patent's FF-1 used cables). It was slow, could porpoise the airplane on climb-out, and a slipped grip could spin the crank back and injure a wrist.
+- **The trade-off.** Retracting into the fuselage kept the wings free to fold, but it left the Wildcat with a famously narrow track and a tricky airplane to handle on a pitching deck or a rough strip.
+
 ## Photo references
 
 Image searches for the real aircraft. These are links only; the photos belong to their photographers and aren't copied into this repo.
