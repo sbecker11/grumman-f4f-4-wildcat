@@ -42,7 +42,7 @@ svg#fig,svg#fig2{width:100%;height:auto;display:block;border:1px solid var(--lin
 #under,#under2{mix-blend-mode:multiply}
 #fig *,#fig2 *{pointer-events:none}#fig .wheel,#fig .wheel *,#fig2 .wheel,#fig2 .wheel *{pointer-events:auto;cursor:grab}
 #fig,#fig2{touch-action:pan-y}.dragging,.dragging *{cursor:grabbing!important}
-#fig .wheel:hover rect,#fig2 .wheel:hover ellipse:first-child{stroke:var(--acc)}
+#fig .wheel:hover rect,#fig2 .wheel:hover ellipse:first-child,.dragging .wheel rect,.dragging .wheel ellipse:first-child{stroke-width:10}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}}
 :root[data-theme=dark] :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}
 .ctl{display:flex;flex-direction:column;gap:14px}
@@ -103,7 +103,7 @@ td:last-child,th:last-child{text-align:right}
       <div><i style="background:var(--ink)"></i>Coupler: oleo (shock) strut 5</div>
       <div><i style="background:var(--acc)"></i>Rocker: yoke 4</div>
       <div><i style="background:var(--acc2)"></i>Guide: yoke 3 and axle 2</div>
-      <div class="note"><b>Tip:</b> drag any wheel up or down to move the gear by hand.</div>
+      <div class="note"><b>Tip:</b> drag any wheel. In the air, pulling it up retracts the gear; on the ground, pushing it up compresses the oleo.</div>
       <div class="note">Yoke angles are measured from horizontal, positive when the outer end is higher. 4 pivot and 3 pivot are where the yokes hang from the airframe, on body bulkheads 8 and 9. The patent gives these points no numbers of their own.</div>
     </div>
   </div>
@@ -303,22 +303,20 @@ function tick(ts){
   const PX=[],PY=[];for(let i=0;i<=1000;i++){const g=at(i);PX.push(g.W[0]);PY.push(g.W[1])}
   let drag=null;
   function toSvg(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+  const sp=i=>{i=Math.max(0,Math.min(999,Math.round(i)));return Math.max(.3,Math.hypot(PX[i+1]-PX[i],PY[i+1]-PY[i]))};
   function pick(e){
-    const p=toSvg(drag.svg,e);let best=S.s,bc=Infinity;const i0=Math.round(S.s);
-    for(let i=0;i<=1000;i++){
-      let d;
-      if(drag.leg==='side')d=Math.abs(PY[i]-DY-p.y);
-      else{const m=+drag.leg;d=Math.hypot(m*PX[i]-p.x,PY[i]-p.y)}
-      const c=d+0.12*Math.abs(i-i0);
-      if(c<bc){bc=c;best=i}
-    }
-    S.s=best;draw();
+    // the wheel travels along its own path as far as the pointer moved up or down,
+    // so the gear and the slider move smoothly and never jump
+    const p=toSvg(drag.svg,e);let dy=p.y-drag.y;drag.y=p.y;
+    const dir=(drag.gnd?1:-1)*Math.sign(dy);let left=Math.abs(dy),x=S.s;
+    while(left>1e-6){const v=sp(dir>0?x:x-1),st=Math.min(left,v);x+=dir*st/v;left-=st;if(x<=drag.lo){x=drag.lo;break}if(x>=drag.hi){x=drag.hi;break}}
+    if(x!==S.s){S.s=x;draw()}
   }
   function down(e){
     const w=e.target.closest('.wheel');if(!w)return;
     e.preventDefault();S.play=false;S.fig1=false;
-    drag={svg:e.currentTarget,leg:w.dataset.leg};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
-    document.documentElement.classList.add('dragging');pick(e);
+    const gnd=S.s<SL;drag={svg:e.currentTarget,leg:w.dataset.leg,gnd,lo:gnd?0:SL,hi:gnd?SL:1000,y:toSvg(e.currentTarget,e).y};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    document.documentElement.classList.add('dragging');
   }
   for(const id of['fig','fig2']){
     const svg=$(id);
