@@ -301,7 +301,11 @@ function tick(ts){
  $('fitpg').addEventListener('click',()=>{const i=cur(),on=pg.classList.toggle('fit');$('fitpg').setAttribute('aria-pressed',on);requestAnimationFrame(()=>go(i))});
  pg.addEventListener('scroll',show,{passive:true});
  d.addEventListener('keydown',e=>{if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
- d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ // deep link: #patent opens the patent viewer (the README links here)
+ const openFromHash=()=>{if(location.hash==='#patent'&&!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}pg.scrollTop=0;show()}};
+ d.addEventListener('close',()=>{if(location.hash==='#patent')history.replaceState(null,'',location.pathname+location.search)});
+ addEventListener('hashchange',openFromHash);openFromHash()}
 
 // drag a wheel: find the gear position whose wheel center is nearest the pointer, preferring nearby positions
 {

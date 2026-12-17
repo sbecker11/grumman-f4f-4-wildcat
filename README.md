@@ -4,7 +4,7 @@ A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wild
 
 ![Trumpeter 1:32 Grumman F4F-4 Wildcat, item 02223, box art](kit-reference/s-l1600.png)
 
-The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (filed 1930, granted 1932): [Google Patents page](https://patents.google.com/patent/US1859624A/en) · [original PDF](https://patentimages.storage.googleapis.com/3e/55/c1/e47111220b6789/US1859624.pdf) · [view the PDF in your browser](https://sbecker11.github.io/grumman-f4f-4-wildcat/US1859624.pdf) (copies are also in `patent/` and `docs/`). The Wildcat inherited that gear from the FF-1 and F3F.
+The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (filed 1930, granted 1932): [Google Patents page](https://patents.google.com/patent/US1859624A/en) · [original PDF](https://patentimages.storage.googleapis.com/3e/55/c1/e47111220b6789/US1859624.pdf) · [read it in the browser](https://sbecker11.github.io/grumman-f4f-4-wildcat/#patent) (page viewer on the project site; PDF copies are in `patent/` and `docs/`). The Wildcat inherited that gear from the FF-1 and F3F.
 
 ## What's here
 
