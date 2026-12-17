@@ -1,1 +1,50 @@
-# grumman-f4f-4-wildcat
+# Grumman F4F-4 Wildcat: working retractable main gear
+
+A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots, with every length taken from the kit parts with 0.001" calipers.
+
+The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (filed 1930, granted 1932). The Wildcat inherited that gear from the FF-1 and F3F.
+
+## What's here
+
+| Folder | Contents |
+|---|---|
+| `docs/index.html` | Self-contained animated linkage (Fig. 1 front view + Fig. 2 side view), traced over the patent drawings. Open it in a browser, or serve `docs/` with GitHub Pages. |
+| `docs/SESSION_NOTES.md` | Everything worked out so far: how the mechanism works, the kit-part mapping, the fitted geometry, the up-stop, oleo behavior on the ground, and the open questions. |
+| `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
+| `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
+| `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
+| `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
+
+## Animation
+
+**Live site:** https://sbecker11.github.io/grumman-f4f-4-wildcat/ (GitHub Pages, served from `docs/` on `main`)
+
+
+Open `docs/index.html`. Drag the **Gear position** slider or press **Play** to run the full cycle:
+
+1. On the ground (oleo compressed 15%, wheel vertical).
+2. Taking off (oleo extends, wheel leans out 7°).
+3. Gear down and locked.
+4. Retracting.
+5. Gear up at the up-stop (tire flush with the fuselage side).
+
+Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay, and **Patent numbers / Kit parts** to switch the labels.
+
+Or open `docs/index.html` locally; it has no outside dependencies except a Google Font.
+
+To rebuild the page after editing the template:
+
+```sh
+cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation.py
+```
+
+## Status
+
+- [x] Identify the mechanism: two 4-bars in series (drive + guide), per the patent
+- [x] Fit link lengths to patent Fig. 1 (agree within about 3% between the left and right legs)
+- [x] Animate front and side views, with the up-stop and the oleo under load
+- [ ] Caliper measurements of the kit parts (`measurements/kit-measurements.csv`)
+- [ ] Confirm the E12 = crank mapping (does a C28 top pin fit E12's collars?)
+- [ ] Does C28's center block have one pivot or two?
+- [ ] Re-solve the linkage at the kit's dimensions
+- [ ] Design printed clevis joints and the up-stop; choose K&S tube sizes; STEP + STL export

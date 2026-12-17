@@ -1,0 +1,15 @@
+"""Rebuild docs/index.html from animation_template.html.
+
+Embeds the two patent-drawing underlays as data URIs so the page is a single
+self-contained file (it opens straight from disk or GitHub Pages).
+
+    cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation.py
+"""
+import base64, pathlib
+here = pathlib.Path(__file__).resolve().parent
+uri = lambda p: "data:image/png;base64," + base64.b64encode((here / p).read_bytes()).decode()
+html = (here / "animation_template.html").read_text()
+html = html.replace("__IMG__", uri("fig1_underlay.png")).replace("__IMG2__", uri("fig2_underlay.png"))
+out = here.parent / "docs" / "index.html"
+out.write_text(html)
+print("wrote", out)

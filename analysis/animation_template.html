@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grumman gear linkage</title>
+<meta name="claude:search" content="An animated front-view diagram of Leroy Grumman's retractable landing gear from US patent 1,859,624, the mechanism the F4F Wildcat inherited, traced over the original patent drawing. Drag a slider or press play to fold the wheels up into the fuselage sides, toggle the patent drawing underlay, switch labels between patent numbers and model kit part numbers, and read the link lengths. Styled like a patent ink drawing, with a blueprint look at night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f2a4a);--ink:light-dark(#141414,#eaf2ff);--mute:light-dark(#5b5b5b,#9fb6d6);--line:light-dark(#d9d9d9,#2c4b72);--acc:light-dark(#c0261f,#ff8a73);--acc2:light-dark(#e07b16,#ffc266);--crank:light-dark(#1f5fbf,#8cc4ff);--fill:light-dark(#f2f2f2,#163659)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.lede{color:var(--mute)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;margin-top:14px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.figs{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+svg#fig,svg#fig2{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#under,#under2{mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}}
+:root[data-theme=dark] :is(#under,#under2){filter:invert(1);mix-blend-mode:screen}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--crank);outline-offset:2px}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px}
+.readout b{font-size:26px;line-height:1.1}
+.readout span{color:var(--mute);font-size:14px}
+.key{display:grid;gap:6px;font-size:14px}
+.key i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<h1>Grumman's gear, folding on its patent drawing</h1>
+<p class="lede">Front view, traced over Fig. 1 of US 1,859,624 (L. R. Grumman, 1932), the layout the F4F Wildcat inherited. Turn the crank and each leg folds up so the wheel ends in the fuselage side.</p>
+
+<div class="stage">
+  <div class="figs"><figure><figcaption>Fig. 1, front view</figcaption>
+  <svg id="fig" viewBox="-540 320 1120 800" role="img" aria-label="Animated front view of both main gear legs retracting into the fuselage, over the patent drawing">
+    <image id="under" href="__IMG__" x="-597" y="0" width="1392" height="1250" opacity=".45"/>
+    <g id="mech"></g>
+  </svg></figure>
+  <figure><figcaption>Fig. 2, side view of the right leg</figcaption>
+  <svg id="fig2" viewBox="250 180 860 900" role="img" aria-label="Animated side view of the right leg, between bulkheads 8 and 9">
+    <image id="under2" class="under" href="__IMG2__" x="250" y="180" width="860" height="900" opacity=".45"/>
+    <g id="mech2"></g>
+  </svg></figure></div>
+  <div class="ctl">
+    <label class="sl" for="p">Gear position <span id="pv" class="note">On the ground</span>
+      <input id="p" type="range" min="0" max="1000" value="0">
+    </label>
+    <div class="row">
+      <button class="btn" id="play" aria-pressed="false">Play</button>
+      <button class="btn" id="fig1" aria-pressed="false">Fig. 1 pose</button>
+      <button class="btn" id="ov" aria-pressed="true">Patent drawing</button>
+    </div>
+    <div class="row" role="group" aria-label="Labels">
+      <button class="btn" id="lp" aria-pressed="true">Patent numbers</button>
+      <button class="btn" id="lk" aria-pressed="false">Kit parts</button>
+    </div>
+    <div class="readout">
+      <span>Hand-crank turns</span><span>Sheave rotation</span>
+      <b id="turns">0 / 30</b><b id="ang">0°</b>
+      <span>Oleo compression</span><span>Wheel tilt</span>
+      <b id="olc">15%</b><b id="tilt">0°</b>
+      <span>Yoke 4 angle</span><span>Yoke 3 angle</span>
+      <b id="y4a">0°</b><b id="y3a">0°</b>
+    </div>
+    <div class="key">
+      <div><i style="background:var(--crank)"></i>Crank: upper strut 6 on sheave 7</div>
+      <div><i style="background:var(--ink)"></i>Coupler: oleo (shock) strut 5</div>
+      <div><i style="background:var(--acc)"></i>Rocker: yoke 4</div>
+      <div><i style="background:var(--acc2)"></i>Guide: yoke 3 and axle 2</div>
+      <div class="note">Yoke angles are measured from horizontal, positive when the outer end is higher. 4 pivot and 3 pivot are where the yokes hang from the airframe, on body bulkheads 8 and 9. The patent gives these points no numbers of their own.</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px}
+@media(max-width:860px){.links{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+</style>
+<section class="links">
+  <div>
+    <h2>Two linkages in series</h2>
+    <table>
+      <thead><tr><th>Link</th><th>Patent</th><th>Kit (to confirm)</th><th>Length</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <p class="note">Lengths are measured off the patent drawing and scaled so the shock strut equals 1.000. They agree to within about 3% between the extended right leg and the retracted left leg. Your caliper readings will replace them.</p>
+  </div>
+  <div>
+    <h2>How it moves</h2>
+    <p><b>The drive 4-bar.</b> The sheave (7) and upper strut (6) form the crank. The shock strut (5) is the coupler, and yoke 4 is the rocker. Gear down, 6 and 5 line up in one straight column: that toggle is the down-lock, and the offset hinge (16) only lets the column fold inward.</p>
+    <p><b>The guide 4-bar.</b> Yoke 4, the axle bracket (2) and yoke 3 make a second linkage hung from the same frame. It sets the wheel's angle, so the wheel rises nearly upright into its recess instead of tumbling.</p>
+    <p><b>The up-stop.</b> Nothing in the linkage ends the fold: keep cranking and the wheel tips its bottom edge inward past flush. The animation stops at 132.5° of sheave rotation, where the wheel stands upright with its tire flush with the side. In the model, a stop on the crank does the same job.</p>
+    <p><b>On the ground.</b> With the crank locked down, the airplane's weight shortens the oleo strut (5). That pulls the axle top up along yoke 4's arc while yoke 3 holds the heel, so the wheel goes from leaning out in flight to vertical at about 15% compression.</p>
+    <p><b>The side view.</b> Fig. 2 looks at the right leg from the side, between the fore and aft bulkheads (8, 9). Upper strut 6 is a wide Y-shaped yoke pivoted on both bulkheads, and yokes 3 and 4 are V-shaped, so each joint is braced fore and aft. The dashed circle is the wheel recess (15) in the fuselage side.</p>
+    <p class="note">On the F4F, a bicycle-style chain turned the sheave, from about 30 turns of the pilot's hand crank. The patent's FF-1 used cables.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const A=[217.5,485],D4=[141.5,784.5],D3=[225,827.5];
+const C6=186,C5=187.27,Y4=238.31,Y3=188,AX=93.77,CMAX=.15,SL=150;
+const P0=[378,822],Q0=[393,912];
+const th0=Math.atan2(P0[1]-A[1],P0[0]-A[0]),th1=197.03*Math.PI/180; // up-stop: wheel upright, tire flush
+const WA=112,WB=-60,WANG=196*Math.PI/180,WR=183,WT=33;
+const $=i=>document.getElementById(i),N=2000,NL=300;
+const hyp=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function circ(c1,r1,c2,r2,ref){
+  let d=hyp(c1,c2);const dx=(c2[0]-c1[0])/d,dy=(c2[1]-c1[1])/d;
+  if(d>r1+r2)d=r1+r2-1e-9;
+  const x=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(r1*r1-x*x,0));
+  const ex=c1[0]+x*dx,ey=c1[1]+x*dy,a=[ex-h*dy,ey+h*dx],b=[ex+h*dy,ey-h*dx];
+  return hyp(a,ref)<hyp(b,ref)?a:b;
+}
+function pose(th,H,P,Q,c){ // add wheel and derived numbers
+  const ux=(Q[0]-P[0])/AX,uy=(Q[1]-P[1])/AX,nx=-uy,ny=ux;
+  const W=[P[0]+WA*ux+WB*nx,P[1]+WA*uy+WB*ny],ang=Math.atan2(uy,ux)+WANG;
+  const tilt=Math.atan2(Math.cos(ang),-Math.sin(ang))*180/Math.PI;
+  const bot=W[1]+(WR-WT)*Math.abs(Math.sin(ang))+WT;
+  return {th,H,P,Q,c,W,ang,tilt,bot};
+}
+// retraction, crank turning, oleo at full length
+const T=[];{let P=P0,Q=Q0;for(let i=0;i<=N;i++){const th=th0+(th1-th0)*i/N;const H=[A[0]+C6*Math.cos(th),A[1]+C6*Math.sin(th)];P=circ(H,C5,D4,Y4,P);Q=circ(P,AX,D3,Y3,Q);T.push(pose(th,H,P,Q,0))}}
+// landing load, crank locked down, oleo shortening
+const LT=[];{const H=T[0].H;let P=P0,Q=Q0;for(let i=0;i<=NL;i++){const c=CMAX*i/NL;P=circ(H,C5*(1-c),D4,Y4,P);Q=circ(P,AX,D3,Y3,Q);LT.push(pose(th0,H,P,Q,c))}}
+// s runs 0..1000: 0-150 the oleo extends as weight comes off, 150-1000 the gear retracts
+function at(s){
+  if(s<SL)return LT[Math.round(NL*(1-s/SL))];
+  return T[Math.round(N*(s-SL)/(1000-SL))];
+}
+const S={s:0,fig1:false,lab:'p',play:false,ov:true};
+const f=v=>v.toFixed(1);
+function leg(s,m,labels){
+  const g=at(s),X=p=>f(m*p[0]),Y=p=>f(p[1]);
+  const L=(p,q,c,w)=>`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const J=(p,r=9)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+  const d=g.ang*180/Math.PI-90,wdeg=m>0?d:-d;
+  let o=`<g transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/></g>`;
+  o+=L(D3,g.Q,'var(--acc2)',12)+L(g.P,g.Q,'var(--acc2)',16);
+  o+=L(g.Q,g.W,'var(--acc2)',10)+`<circle cx="${X(g.W)}" cy="${Y(g.W)}" r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`; // axle stub out to the wheel hub
+  o+=L(D4,g.P,'var(--acc)',12);
+  // oleo strut 5: cylinder hangs from hinge 16, polished piston slides up into it
+  const len=hyp(g.H,g.P),ux=(g.P[0]-g.H[0])/len,uy=(g.P[1]-g.H[1])/len;
+  const cyl=[g.H[0]+ux*C5*.58,g.H[1]+uy*C5*.58],pis=[g.P[0]-ux*C5*.5,g.P[1]-uy*C5*.5];
+  o+=L(pis,g.P,'var(--mute)',10)+L(g.H,cyl,'var(--ink)',20);
+  o+=L(A,g.H,'var(--crank)',14);
+  const sp=g.th-th0;
+  o+=`<circle cx="${X(A)}" cy="${Y(A)}" r="30" fill="none" stroke="var(--crank)" stroke-width="6"/><line x1="${X(A)}" y1="${Y(A)}" x2="${f(m*(A[0]+30*Math.cos(g.th+Math.PI)))}" y2="${f(A[1]+30*Math.sin(g.th+Math.PI))}" stroke="var(--crank)" stroke-width="5"/>`;
+  o+=J(A,11)+J(D4,11)+J(D3,11)+J(g.H)+J(g.P)+J(g.Q);
+  const k=S.lab==='k';
+  if(labels){
+    const T=(p,dx,dy,s,end)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${end?'end':'start'}" font-size="30" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${s}</text>`;
+    const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    o+=T(A,44,-40,k?'E12 crank?':'7 sheave');
+    o+=T(mid(A,g.H),22,0,k?'E12 arm?':'6');
+    o+=T(g.H,22,12,k?'C28 top pin':'16 hinge');
+    o+=T(mid(g.H,g.P),24,10,k?'C28 leg':'5 oleo strut');
+    o+=T(mid(D4,g.P),-10,-18,k?'C28 rod':'4',true);
+    o+=T(mid(D3,g.Q),-10,40,k?'C28 rod':'3',true);
+  }
+  {
+    const G=(p,dx,dy,t)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${m>0?'end':'start'}" font-size="27" font-weight="600" fill="var(--acc)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${t}</text>`;
+    o+=G(D4,-20,-20,k?'4 block':'4 pivot')+G(D3,-22,46,k?'3 block':'3 pivot');
+    const Ax=(p,dx,dy,t,anc)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${anc==='middle'?'middle':(m>0)===(anc==='end')?'end':'start'}" font-size="27" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${t}</text>`;
+    const mPQ=[(g.P[0]+g.Q[0])/2,(g.P[1]+g.Q[1])/2];
+    o+=Ax(g.P,-18,-18,k?'knee pin, top':'axle top','end')+Ax(g.Q,0,52,k?'knee pin, heel':'axle heel','middle')+Ax(mPQ,22,8,k?'C28 knee':'2 axle','start');
+  }
+  return o;
+}
+
+// Fig. 2: side view of the right leg. It shares the vertical axis with Fig. 1, shifted 70 units up.
+const DY=70,CX=606,B8=505,B9=705;
+function side(g){
+  const y=v=>f(v-DY),Ln=(x1,y1,x2,y2,c,w,da='')=>`<line x1="${f(x1)}" y1="${y(y1)}" x2="${f(x2)}" y2="${y(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  const Tx=(x,yy,t,anc='start',c='var(--ink)')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${t}</text>`;
+  const k=S.lab==='k';
+  let o=`<rect x="312" y="305" width="588" height="583" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
+  o+=Ln(B8,395+DY,B8,812+DY,'var(--ink)',4)+Ln(B9,395+DY,B9,812+DY,'var(--ink)',4);
+  o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${WR}" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="14 8"/>`;
+  const ry=WR*Math.abs(Math.cos(g.tilt*Math.PI/180));
+  o+=`<ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" fill="var(--fill)" fill-opacity=".85" stroke="var(--ink)" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+  o+=Ln(B8,D3[1],CX,g.Q[1],'var(--acc2)',10)+Ln(B9,D3[1],CX,g.Q[1],'var(--acc2)',10);
+  o+=Ln(B8,D4[1],CX,g.P[1],'var(--acc)',10)+Ln(B9,D4[1],CX,g.P[1],'var(--acc)',10);
+  o+=Ln(CX,g.P[1],CX,g.Q[1],'var(--acc2)',14);
+  const len=g.P[1]-g.H[1],c1=g.H[1]+C5*.58*Math.sign(len)*Math.min(1,Math.abs(len)/C5),p1=g.P[1]-(len)*.5;
+  o+=Ln(CX,p1,CX,g.P[1],'var(--mute)',14)+Ln(CX,g.H[1],CX,c1,'var(--ink)',40);
+  const jy=A[1]+(g.H[1]-A[1])*.62;
+  o+=`<path d="M${B8+12} ${y(A[1])} L${CX} ${y(jy)} L${B9-12} ${y(A[1])}" fill="none" stroke="var(--crank)" stroke-width="12" stroke-linejoin="round"/>`+Ln(CX,jy,CX,g.H[1],'var(--crank)',16);
+  o+=Ln(B8+12,A[1],B9-12,A[1],'var(--crank)',6);
+  o+=`<circle cx="${B8+8}" cy="${y(A[1])}" r="16" fill="none" stroke="var(--crank)" stroke-width="5"/>`+Ln(B8+8,A[1]-16,B8+8,250+DY,'var(--mute)',2.5);
+  const J=(x,yy)=>`<circle cx="${f(x)}" cy="${y(yy)}" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+  o+=J(B8,D4[1])+J(B9,D4[1])+J(B8,D3[1])+J(B9,D3[1])+J(CX,g.H[1])+J(CX,g.P[1])+J(CX,g.Q[1]);
+  o+=Tx(B8-14,330+DY-60,k?'bay frame':'8','end')+Tx(B9+14,330+DY-60,k?'bay frame':'9');
+  o+=Tx(B8-14,A[1]-DY-24,k?'E12?':'7 sheave','end',);
+  o+=Tx(CX+28,jy-DY,k?'E12 arm?':'6');
+  o+=Tx(CX+30,(g.H[1]+g.P[1])/2-DY,k?'C28 leg':'5');
+  o+=Tx(B9+14,D4[1]-DY+8,k?'C28 rod':'4','start','var(--acc)')+Tx(B9+14,D3[1]-DY+8,k?'C28 rod':'3','start','var(--acc2)');
+  o+=Tx(CX+222,T[N].W[1]-DY-120,k?'wheel well':'15 recess','start','var(--mute)');
+  o+=Tx(CX+200,g.W[1]-DY+150,'1 wheel');
+  return o;
+}
+const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" stroke="var(--ink)" stroke-width="4"/>
+<path d="M-117 790 L-117 720 L0 622 L125 715 L125 790" fill="none" stroke="var(--mute)" stroke-width="3"/>
+<line x1="0" y1="330" x2="0" y2="1110" stroke="var(--mute)" stroke-width="2" stroke-dasharray="24 10 5 10"/>`;
+function draw(){
+  const r=S.fig1?SL:S.s,l=S.fig1?1000:S.s;
+  const g=at(S.s);
+  // the ground meets the wheels while they carry weight; once airborne it stays put
+  const gy=f(S.fig1?T[0].bot:(S.s<SL?g.bot:T[0].bot));
+  const ground=`<line x1="-540" y1="${gy}" x2="580" y2="${gy}" stroke="var(--mute)" stroke-width="3"/><text x="-530" y="${gy-12}" font-size="26" fill="var(--mute)">${!S.fig1&&S.s<SL?'ground':'ground (airborne: wheels clear)'}</text>`;
+  $('mech').innerHTML=hull+(S.fig1||S.s<=SL?ground:'')+leg(l,-1,false)+leg(r,1,true)+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
+  $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
+  $('mech2').innerHTML=side(at(r));
+  const p=S.s<SL?0:(S.s-SL)/(1000-SL);
+  $('pv').textContent=S.fig1?'Fig. 1 pose':S.s<1?'On the ground, full weight':S.s<SL?'Taking off: weight coming off':p<.003?'Airborne, gear down and locked':p>.997?'Gear up':`Retracting ${Math.round(p*100)}%`;
+  $('turns').textContent=`${(p*30).toFixed(1)} / 30`;
+  $('ang').textContent=`${Math.round((g.th-th0)*180/Math.PI)}°`;
+  $('olc').textContent=`${Math.round(g.c*100)}%`;
+  $('tilt').textContent=`${g.tilt>0.05?'+':''}${g.tilt.toFixed(1)}°`;
+  const ya=(D,E)=>Math.atan2(D[1]-E[1],E[0]-D[0])*180/Math.PI;
+  $('y4a').textContent=`${ya(D4,g.P).toFixed(1)}°`;$('y3a').textContent=`${ya(D3,g.Q).toFixed(1)}°`;
+  $('p').value=Math.round(S.s);
+  for(const[id,v]of[['fig1',S.fig1],['ov',S.ov],['lp',S.lab==='p'],['lk',S.lab==='k'],['play',S.play]])$(id).setAttribute('aria-pressed',v);
+  $('play').textContent=S.play?'Pause':'Play';
+}
+const rows=[['Crank','6 (on sheave 7)','E12 arm',C6],['Coupler','5 oleo strut, extended','C28 leg',C5],['Coupler','5 oleo strut, on the ground','C28 leg',C5*(1-CMAX)],['Rocker','yoke 4','C28 rod',Y4],['Guide','yoke 3','C28 rod',Y3],['Guide','axle bracket 2','C28 knee',AX],['Ground','sheave 7 to yoke 4 pivot','bay frame',hyp(A,D4)],['Ground','yoke 4 to yoke 3 pivot','center block',hyp(D4,D3)]];
+$('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${(r[3]/C5).toFixed(3)}</td></tr>`).join('');
+let dir=1,last=0,raf=0,hold=0;
+function tick(ts){
+  if(!S.play){raf=0;return}
+  const dt=last?Math.min(ts-last,50):16;last=ts;
+  if(hold>0){hold-=dt}else{
+    S.s+=dir*dt*(S.s<SL?0.12:0.25);
+    if(S.s>=1000){S.s=1000;dir=-1;hold=700}else if(S.s<=0){S.s=0;dir=1;hold=900}
+  }
+  draw();raf=requestAnimationFrame(tick);
+}
+function snap(){window.claude?.hot?.snapshot?.(()=>({s:S.s,fig1:S.fig1,lab:S.lab,ov:S.ov}))}
+$('p').addEventListener('input',e=>{S.s=+e.target.value;S.fig1=false;S.play=false;draw();snap()});
+$('play').addEventListener('click',()=>{S.play=!S.play;S.fig1=false;if(S.play){if(S.s>=1000)dir=-1;if(S.s<=0)dir=1;last=0;hold=0;if(!raf)raf=requestAnimationFrame(tick)}draw()});
+$('fig1').addEventListener('click',()=>{S.fig1=!S.fig1;S.play=false;draw();snap()});
+$('ov').addEventListener('click',()=>{S.ov=!S.ov;draw();snap()});
+$('lp').addEventListener('click',()=>{S.lab='p';draw();snap()});
+$('lk').addEventListener('click',()=>{S.lab='k';draw();snap()});
+function start(d){if(d&&typeof d.s==='number'){S.s=d.s;S.fig1=!!d.fig1;S.lab=d.lab==='k'?'k':'p';S.ov=d.ov!==false}draw()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
