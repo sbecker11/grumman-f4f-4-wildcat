@@ -246,7 +246,7 @@ function side(g,gy){
   o+=Tx(B9+14,D4[1]-DY+8,k?'C28 rod':'4','start','var(--acc)')+Tx(B9+14,D3[1]-DY+8,k?'C28 rod':'3','start','var(--acc2)');
   o+=Tx(CX+222,T[N].W[1]-DY-120,k?'wheel well':'15 recess','start','var(--mute)');
   o+=Tx(CX+200,g.W[1]-DY+150,'1 wheel');
-  if(gy!=null)o+=`<line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" stroke="var(--mute)" stroke-width="3"/><text x="262" y="${f(gy-DY-12)}" font-size="26" fill="var(--mute)">ground</text>`;
+  if(gy!=null)o+=`<g class="gnd"><line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" stroke="var(--ink)" stroke-opacity=".7" stroke-width="5"/><text x="300" y="${f(gy-DY-14)}" font-size="26" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">ground</text></g>`;
   return o;
 }
 const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" stroke="var(--ink)" stroke-width="4"/>
@@ -257,8 +257,8 @@ function draw(){
   const g=at(S.s);
   // the ground meets the wheels while they carry weight; once airborne it stays put
   const gy=f(S.fig1?T[0].bot:(S.s<SL?g.bot:T[0].bot));
-  const ground=`<line x1="-540" y1="${gy}" x2="580" y2="${gy}" stroke="var(--mute)" stroke-width="3"/><text x="-530" y="${gy-12}" font-size="26" fill="var(--mute)">${!S.fig1&&S.s<SL?'ground':'ground (airborne: wheels clear)'}</text>`;
-  $('mech').innerHTML=hull+(S.fig1||S.s<=SL?ground:'')+leg(l,-1,false)+leg(r,1,true)+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
+  const ground=`<g class="gnd"><line x1="-540" y1="${gy}" x2="580" y2="${gy}" stroke="var(--ink)" stroke-opacity=".7" stroke-width="5"/><text x="-150" y="${gy-14}" text-anchor="middle" font-size="26" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${!S.fig1&&S.s<SL?'ground':'ground (wheels just touching)'}</text></g>`;
+  $('mech').innerHTML=hull+leg(l,-1,false)+leg(r,1,true)+(S.fig1||S.s<=SL?ground:'')+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
   $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
   $('mech2').innerHTML=side(at(r),(S.fig1||S.s<=SL)?+gy:null);
   const p=S.s<SL?0:(S.s-SL)/(1000-SL);
