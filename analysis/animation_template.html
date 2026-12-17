@@ -35,9 +35,11 @@ dialog#pat::backdrop{background:rgb(0 0 0/.55)}
 :root[data-theme=dark] .pages img{filter:invert(.92) hue-rotate(180deg)}.doc a{color:var(--gw-crank);font-weight:600;text-underline-offset:3px}.doc a:focus-visible{outline:3px solid var(--gw-crank);outline-offset:2px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;margin-top:14px;align-items:start}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
-.figs{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+/* column widths in proportion to the viewBox widths (1120 : 860), and both views show the same 800 units of height,
+   so Fig. 1 and Fig. 2 draw at the same scale and every height, the ground line included, lines up across them */
+.figs{display:grid;grid-template-columns:minmax(0,1120fr) minmax(0,860fr);gap:12px;align-items:start}
 @media(max-width:560px){.figs{grid-template-columns:minmax(0,1fr)}}
-figure{margin:0}figcaption{font-size:14px;font-weight:600;color:var(--gw-mute);margin-bottom:4px}
+figure{margin:0}figcaption{font-size:14px;font-weight:600;color:var(--gw-mute);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg#fig,svg#fig2{width:100%;height:auto;display:block;border:1px solid var(--gw-line);border-radius:6px;background:var(--gw-bg)}
 #under,#under2{mix-blend-mode:multiply}
 #fig *,#fig2 *{pointer-events:none}#fig .wheel,#fig .wheel *,#fig2 .wheel,#fig2 .wheel *{pointer-events:auto;cursor:grab}
@@ -74,7 +76,7 @@ td:last-child,th:last-child{text-align:right}
     <g id="mech"></g>
   </svg></figure>
   <figure><figcaption>Fig. 2, side view of the right leg</figcaption>
-  <svg id="fig2" viewBox="250 180 860 900" role="img" aria-label="Animated side view of the right leg, between bulkheads 8 and 9">
+  <svg id="fig2" viewBox="250 250 860 800" role="img" aria-label="Animated side view of the right leg, between bulkheads 8 and 9">
     <image id="under2" class="under" href="__IMG2__" x="250" y="180" width="860" height="900" opacity=".45"/>
     <g id="mech2"></g>
   </svg></figure></div>
