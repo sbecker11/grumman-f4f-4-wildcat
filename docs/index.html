@@ -215,7 +215,7 @@ function leg(s,m,labels){
 
 // Fig. 2: side view of the right leg. It shares the vertical axis with Fig. 1, shifted 70 units up.
 const DY=70,CX=606,B8=505,B9=705;
-function side(g){
+function side(g,gy){
   const y=v=>f(v-DY),Ln=(x1,y1,x2,y2,c,w,da='')=>`<line x1="${f(x1)}" y1="${y(y1)}" x2="${f(x2)}" y2="${y(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
   const Tx=(x,yy,t,anc='start',c='var(--ink)')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${t}</text>`;
   const k=S.lab==='k';
@@ -242,6 +242,7 @@ function side(g){
   o+=Tx(B9+14,D4[1]-DY+8,k?'C28 rod':'4','start','var(--acc)')+Tx(B9+14,D3[1]-DY+8,k?'C28 rod':'3','start','var(--acc2)');
   o+=Tx(CX+222,T[N].W[1]-DY-120,k?'wheel well':'15 recess','start','var(--mute)');
   o+=Tx(CX+200,g.W[1]-DY+150,'1 wheel');
+  if(gy!=null)o+=`<line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" stroke="var(--mute)" stroke-width="3"/><text x="262" y="${f(gy-DY-12)}" font-size="26" fill="var(--mute)">ground</text>`;
   return o;
 }
 const hull=`<path d="M-298 442 Q0 296 303 442 L303 890 L0 955 L-298 890 Z" fill="none" stroke="var(--ink)" stroke-width="4"/>
@@ -255,7 +256,7 @@ function draw(){
   const ground=`<line x1="-540" y1="${gy}" x2="580" y2="${gy}" stroke="var(--mute)" stroke-width="3"/><text x="-530" y="${gy-12}" font-size="26" fill="var(--mute)">${!S.fig1&&S.s<SL?'ground':'ground (airborne: wheels clear)'}</text>`;
   $('mech').innerHTML=hull+(S.fig1||S.s<=SL?ground:'')+leg(l,-1,false)+leg(r,1,true)+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
   $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
-  $('mech2').innerHTML=side(at(r));
+  $('mech2').innerHTML=side(at(r),(S.fig1||S.s<=SL)?+gy:null);
   const p=S.s<SL?0:(S.s-SL)/(1000-SL);
   $('pv').textContent=S.fig1?'Fig. 1 pose':S.s<1?'On the ground, full weight':S.s<SL?'Taking off: weight coming off':p<.003?'Airborne, gear down and locked':p>.997?'Gear up':`Retracting ${Math.round(p*100)}%`;
   $('turns').textContent=`${(p*30).toFixed(1)} / 30`;
