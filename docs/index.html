@@ -56,7 +56,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--gw-acc)}
 .readout b{font-size:26px;line-height:1.1}
 .readout span{color:var(--gw-mute);font-size:14px}
 .key{display:grid;gap:6px;font-size:14px}
-.kit img{width:100%;height:auto;display:block;border-radius:4px;border:1px solid var(--gw-line)}.kit figcaption{font-size:13px;font-weight:400;color:var(--gw-mute);margin:6px 0 0}.kit figcaption b{color:var(--gw-ink)}
+.kitnote{font-size:13px;color:var(--gw-mute);margin:-6px 0 0}.kitnote b{color:var(--gw-ink)}
 .key i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--gw-line)}
@@ -91,10 +91,7 @@ td:last-child,th:last-child{text-align:right}
       <button class="btn" id="lp" aria-pressed="true">Patent numbers</button>
       <button class="btn" id="lk" aria-pressed="false">Kit parts</button>
     </div>
-    <figure class="kit">
-      <img src="kit-box.jpg" alt="Box art of Trumpeter's 1:32 scale Grumman F4F-4 Wildcat kit, item 02223" width="550" height="350">
-      <figcaption><b>Kit parts</b> are part numbers from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223.</figcaption>
-    </figure>
+    <p class="kitnote"><b>Kit parts</b> are part numbers from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223.</p>
     <div class="readout">
       <span>Hand-crank turns</span><span>Sheave rotation</span>
       <b id="turns">0 / 30</b><b id="ang">0°</b>

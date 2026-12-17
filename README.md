@@ -2,6 +2,8 @@
 
 A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. Wherever this repo says "kit parts" (C28, E12 and so on), it means parts from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots, with every length taken from the kit parts with 0.001" calipers.
 
+![Trumpeter 1:32 Grumman F4F-4 Wildcat, item 02223, box art](kit-reference/s-l1600.png)
+
 The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (filed 1930, granted 1932): [Google Patents page](https://patents.google.com/patent/US1859624A/en) · [original PDF](https://patentimages.storage.googleapis.com/3e/55/c1/e47111220b6789/US1859624.pdf) · [local copy](patent/US1859624.pdf). The Wildcat inherited that gear from the FF-1 and F3F.
 
 ## What's here
