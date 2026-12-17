@@ -11,6 +11,8 @@ uri = lambda p: "data:image/png;base64," + base64.b64encode((here / p).read_byte
 html = (here / "animation_template.html").read_text()
 html = html.replace("__IMG__", uri("fig1_underlay.png")).replace("__IMG2__", uri("fig2_underlay.png"))
 html = html.replace("__PDF__", "US1859624.pdf")  # served from docs/ next to the page
+for i in range(1, 6):  # in-page patent viewer: page images live in docs/patent-pages/
+    html = html.replace(f"__PG{i}__", f"patent-pages/page{i}.png")
 out = here.parent / "docs" / "index.html"
 out.write_text(html)
 print("wrote", out)

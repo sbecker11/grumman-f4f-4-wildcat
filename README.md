@@ -9,7 +9,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | Folder | Contents |
 |---|---|
 | `docs/index.html` | Self-contained animated linkage (Fig. 1 front view + Fig. 2 side view), traced over the patent drawings. Open it in a browser, or serve `docs/` with GitHub Pages. |
-| `docs/US1859624.pdf` | Copy of the patent, linked from the animation page so it's served on GitHub Pages. |
+| `docs/US1859624.pdf`, `docs/patent-pages/` | The patent PDF and its five pages as images. The page's **Read the original patent** link opens the images in an in-page viewer, and the PDF is offered as a download. |
 | `docs/SESSION_NOTES.md` | Everything worked out so far: how the mechanism works, the kit-part mapping, the fitted geometry, the up-stop, oleo behavior on the ground, and the open questions. |
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
