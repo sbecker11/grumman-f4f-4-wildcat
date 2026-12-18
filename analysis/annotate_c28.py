@@ -22,7 +22,9 @@ def label(p,txt,sub,side,ty,c):
     ey=ty-7  # mid-height of the title text
     tw=d.textlength(txt,font=fb)
     ex = tx+tw+10 if side=='L' else tx-tw-10
-    d.line([(x,y),(lx,ey),(ex,ey)],fill=c+(220,),width=3,joint='curve')
+    lw = 5 if c==PIN else 4
+    d.line([(x,y),(lx,ey),(ex,ey)],fill=(255,255,255,170),width=lw+4,joint='curve')  # light halo for contrast on the grey photo
+    d.line([(x,y),(lx,ey),(ex,ey)],fill=c+(255,),width=lw,joint='curve')
     d.ellipse([x-5,y-5,x+5,y+5],fill=c)
     anchor='ls' if side=='L' else 'rs'
     d.text((tx,ty+2),txt,font=fb,fill=c,anchor=anchor)
