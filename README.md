@@ -1,6 +1,6 @@
 # Grumman F4F-4 Wildcat: working retractable main gear
 
-A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. Wherever this repo says "kit parts" (C28, E12 and so on), it means parts from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots, with every length taken from the kit parts with 0.001" calipers.
+A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. The linkage is built from Grumman's patent drawing alone: its topology and proportions, scaled so the wheel matches a 26 in tire at 1:32 (20.6 mm). The kit's own gear parts are not used for the design. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.
 
 ![Trumpeter 1:32 Grumman F4F-4 Wildcat, item 02223, box art](kit-reference/s-l1600.png)
 
@@ -12,10 +12,10 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 |---|---|
 | `docs/index.html` | Self-contained animated linkage (Fig. 1 front view + Fig. 2 side view), traced over the patent drawings. Open it in a browser, or serve `docs/` with GitHub Pages. |
 | `docs/US1859624.pdf`, `docs/patent-pages/` | The patent PDF and its five pages as images. The page's **Read the original patent** link opens the images in an in-page viewer, and the PDF is offered as a download. |
-| `docs/SESSION_NOTES.md` | Everything worked out so far: how the mechanism works, the kit-part mapping, the fitted geometry, the up-stop, oleo behavior on the ground, and the open questions. |
+| `docs/SESSION_NOTES.md` | Everything worked out so far: how the mechanism works, the fitted geometry, the up-stop, oleo behavior on the ground, and the open questions. |
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
-| `measurements/kit-measurements.csv` | The caliper measurement checklist, 36 features by part number, ready to fill in. |
+| `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm at 1:32 (wheel = 20.6 mm). |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
@@ -57,7 +57,7 @@ Open `docs/index.html`. Drag the **Gear position** slider or press **Play** to r
 4. Retracting.
 5. Gear up at the up-stop (tire flush with the fuselage side).
 
-Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay, and **Patent numbers / Kit parts** to switch the labels.
+Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay.
 
 A 14-second square clip of the full cycle, made for sharing, is in [`media/F4F-Wildcat-gear-linkage.mp4`](media/F4F-Wildcat-gear-linkage.mp4).
 
@@ -80,8 +80,5 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 - [x] Identify the mechanism: two 4-bars in series (drive + guide), per the patent
 - [x] Fit link lengths to patent Fig. 1 (agree within about 3% between the left and right legs)
 - [x] Animate front and side views, with the up-stop and the oleo under load
-- [ ] Caliper measurements of the kit parts (`measurements/kit-measurements.csv`)
-- [ ] Confirm the E12 = crank mapping (does a C28 top pin fit E12's collars?)
-- [ ] Does C28's center block have one pivot or two?
-- [ ] Re-solve the linkage at the kit's dimensions
+- [x] Patent-only design: 1:32 build lengths scaled from the wheel diameter (26 in tire)
 - [ ] Design printed clevis joints and the up-stop; choose K&S tube sizes; STEP + STL export
