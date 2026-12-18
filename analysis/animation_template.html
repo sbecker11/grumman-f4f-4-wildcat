@@ -94,6 +94,7 @@ td:last-child,th:last-child{text-align:right}
   <div class="figs"><figure><figcaption>Fig. 1, front view</figcaption>
   <svg id="fig" viewBox="-540 320 1120 800" role="img" aria-label="Animated front view of both main gear legs retracting into the fuselage, over the patent drawing">
     <image id="under" href="__IMG__" x="-597" y="0" width="1392" height="1250" opacity=".45"/>
+    <image id="kitphoto" href="__KIT__" x="-384.5" y="291.8" width="821.6" height="739.4" opacity=".75" style="display:none" aria-hidden="true"/>
     <g id="mech"></g>
   </svg></figure>
   <figure><figcaption>Fig. 2, side view of the right leg</figcaption>
@@ -117,6 +118,7 @@ td:last-child,th:last-child{text-align:right}
       <div><i style="background:var(--gw-acc2)"></i>Guide: yoke 3 and axle 2</div>
     </div>
     <p class="note"><b>Tip:</b> drag any wheel. In the air, pulling it up retracts the gear; on the ground, pushing it up compresses the oleo.</p>
+    <p class="note"><b>Kit parts</b> also shows a photo of kit part C28 (semi-transparent, gear-down), scaled so its top pins sit near the sheave pivots and its knee pins near the axle points. Its proportions differ from the patent drawing, so it lines up only roughly until the linkage is rebuilt from caliper measurements.</p>
     <p class="note"><b>Kit parts</b> are part numbers from Trumpeter's 1:32 scale Grumman F4F-4 Wildcat plastic model kit, item no. 02223. Yoke angles are measured from horizontal, positive when the outer end is higher. 4 pivot and 3 pivot are where the yokes hang from the airframe, on body bulkheads 8 and 9; the patent gives these points no numbers of their own.</p>
   </div>
 </div>
@@ -278,7 +280,7 @@ function draw(){
   const gy=f(S.fig1?T[0].bot:(S.s<SL?g.bot:T[0].bot));
   const ground=`<g class="gnd"><line x1="-540" y1="${gy}" x2="580" y2="${gy}" data-s="ink" stroke-opacity=".7" stroke-width="5"/><text x="-150" y="${gy-14}" text-anchor="middle" font-size="26" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${!S.fig1&&S.s<SL?'ground':'ground (wheels just touching)'}</text></g>`;
   $('mech').innerHTML=hull+leg(l,-1,false)+leg(r,1,true)+(S.fig1||S.s<=SL?ground:'')+`<text x="${-A[0]-44}" y="${A[1]-40}" text-anchor="end" font-size="30" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${S.lab==='k'?'E12 crank?':'7 sheave'}</text>`;
-  $('under').style.display=S.ov?'':'none';$('under2').style.display=S.ov?'':'none';
+  $('under').style.display=S.ov?'':'none';$('kitphoto').style.display=S.lab==='k'?'':'none';$('under').style.opacity=S.lab==='k'?'.2':'';$('under2').style.display=S.ov?'':'none';
   $('mech2').innerHTML=side(at(r),(S.fig1||S.s<=SL)?+gy:null);
   const p=S.s<SL?0:(S.s-SL)/(1000-SL);
   if(prevS!==null&&S.s!==prevS)motion=S.s>prevS?1:-1; // 1: gear going up, -1: coming down
