@@ -19,7 +19,10 @@ def label(p,txt,sub,side,ty,c):
     x,y=P(*p)
     tx = 20 if side=='L' else W-20
     lx = ML-12 if side=='L' else ML+1150+12
-    d.line([(x,y),(lx,ty)],fill=c+(220,),width=3)
+    ey=ty-7  # mid-height of the title text
+    tw=d.textlength(txt,font=fb)
+    ex = tx+tw+10 if side=='L' else tx-tw-10
+    d.line([(x,y),(lx,ey),(ex,ey)],fill=c+(220,),width=3,joint='curve')
     d.ellipse([x-5,y-5,x+5,y+5],fill=c)
     anchor='ls' if side=='L' else 'rs'
     d.text((tx,ty+2),txt,font=fb,fill=c,anchor=anchor)
