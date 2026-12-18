@@ -130,10 +130,10 @@ h2{font-size:22px;margin:0 0 8px;line-height:1.2}
       <thead><tr><th>Link</th><th>Patent</th><th>Ratio</th><th>1:32 build</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
-    <p class="note">Lengths are measured off the patent drawing. Ratio is relative to the shock strut. The 1:32 build column scales the whole drawing so its wheel matches the kit wheel, 0.7840 in (19.91 mm) measured with calipers; every other length follows from the patent proportions. The kit's wheel well measures 0.7845 in across, so a retracted wheel has only about 0.0003 in of clearance all round.</p>
+    <p class="note">Lengths are measured off the patent drawing. Ratio is relative to the shock strut. The 1:32 build column scales the whole drawing so its wheel is a 25 in tire at 1:32 (0.781 in; the kit wheel measures 0.7840 in). Every other length follows from the patent proportions. The wheel well (15) is sized 26 in full scale, 0.8125 in on the model: a 0.5 in radial gap around the wheel, 0.016 in on the model.</p>
     <div class="project">
   <h2>Adding working retractable main gear to the Grumman F4F-4 Wildcat 1:32 scale model</h2>
-  <p>This is a hobby project by Shawn Becker (with help from Claude Opus 5.5) to make the main landing gear of a 1/32 scale F4F-4 Wildcat model actually retract by manually moving the wheels up and down. The model is Trumpeter's 1:32 scale F4F-4 Wildcat kit, item no. 02223. The linkage follows Grumman's patent drawing: its topology and proportions, scaled so its wheel matches the kit wheel (0.784 in). The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.</p>
+  <p>This is a hobby project by Shawn Becker (with help from Claude Opus 5.5) to make the main landing gear of a 1/32 scale F4F-4 Wildcat model actually retract by manually moving the wheels up and down. The model is Trumpeter's 1:32 scale F4F-4 Wildcat kit, item no. 02223. The linkage follows Grumman's patent drawing: its topology and proportions, scaled so its wheel is a 25 in tire at 1:32 (0.781 in), with a 26 in wheel well (0.8125 in). The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.</p>
     </div>
   </div>
   <div>
@@ -237,7 +237,7 @@ function side(g,gy){
   const Tx=(x,yy,t,anc='start',c='ink')=>`<text x="${f(x)}" y="${f(yy)}" text-anchor="${anc}" font-size="28" font-weight="600" data-f="${c}" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
   let o=`<rect x="312" y="305" width="588" height="583" fill="none" data-s="ink" stroke-width="4"/>`;
   o+=Ln(B8,395+DY,B8,812+DY,'ink',4)+Ln(B9,395+DY,B9,812+DY,'ink',4);
-  o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${WR}" fill="none" data-s="mute" stroke-width="3" stroke-dasharray="14 8"/>`;
+  o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${f(WR*26/25)}" fill="none" data-s="mute" stroke-width="3" stroke-dasharray="14 8"/>`;
   const ry=WR*Math.abs(Math.cos(g.tilt*Math.PI/180));
   o+=`<g class="wheel" data-leg="side"><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" data-f="fill" fill-opacity=".85" data-s="ink" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" data-s="ink" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" data-f="bg" data-s="ink" stroke-width="3"/></g>`;
   o+=Ln(B8,D3[1],CX,g.Q[1],'acc2',10)+Ln(B9,D3[1],CX,g.Q[1],'acc2',10);
@@ -288,8 +288,8 @@ function draw(){
   for(const[id,v]of[['fig1',S.fig1],['ov',S.ov],['play',S.play]])$(id).setAttribute('aria-pressed',v);
   $('play').textContent=S.play?'Pause':'Play';
 }
-const MM=0.7840*25.4/(2*WR); // 1:32 build scale: patent wheel = kit wheel, 0.7840 in (19.91 mm) measured
-const rows=[['Crank','6 (on sheave 7)',C6],['Coupler','5 oleo strut, extended',C5],['Coupler','5 oleo strut, on the ground',C5*(1-CMAX)],['Rocker','yoke 4',Y4],['Guide','yoke 3',Y3],['Guide','axle bracket 2',AX],['Ground','sheave 7 to yoke 4 pivot',hyp(A,D4)],['Ground','yoke 4 to yoke 3 pivot',hyp(D4,D3)],['Wheel','1 wheel diameter',2*WR]];
+const MM=25/32*25.4/(2*WR); // 1:32 build scale: patent wheel = 25 in tire / 32 = 0.781 in (kit wheel measures 0.7840 in)
+const rows=[['Crank','6 (on sheave 7)',C6],['Coupler','5 oleo strut, extended',C5],['Coupler','5 oleo strut, on the ground',C5*(1-CMAX)],['Rocker','yoke 4',Y4],['Guide','yoke 3',Y3],['Guide','axle bracket 2',AX],['Ground','sheave 7 to yoke 4 pivot',hyp(A,D4)],['Ground','yoke 4 to yoke 3 pivot',hyp(D4,D3)],['Wheel','1 wheel diameter (25 in tire)',2*WR],['Recess','15 wheel well (26 in, 0.5 in gap)',2*WR*26/25]];
 $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${(r[2]/C5).toFixed(3)}</td><td>${(r[2]*MM).toFixed(2)} mm · ${(r[2]*MM/25.4).toFixed(3)}"</td></tr>`).join('');
 let dir=1,last=0,raf=0,hold=0;
 function tick(ts){

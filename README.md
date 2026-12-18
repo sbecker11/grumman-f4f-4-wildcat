@@ -1,6 +1,6 @@
 # Grumman F4F-4 Wildcat: working retractable main gear
 
-A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. The linkage is built from Grumman's patent drawing alone: its topology and proportions, scaled so its wheel matches the kit wheel (0.7840 in measured; the kit's wheel well is 0.7845 in). The kit's own gear parts are not used for the design. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.
+A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. The linkage is built from Grumman's patent drawing alone: its topology and proportions, scaled so its wheel is a 25 in tire at 1:32 (0.781 in; the kit wheel measures 0.7840 in), in a 26 in wheel well (0.8125 in, a 0.5 in radial gap at full scale). The kit's own gear parts are not used for the design. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.
 
 ![Trumpeter 1:32 Grumman F4F-4 Wildcat, item 02223, box art](kit-reference/s-l1600.png)
 
@@ -15,7 +15,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `docs/SESSION_NOTES.md` | Everything worked out so far: how the mechanism works, the fitted geometry, the up-stop, oleo behavior on the ground, and the open questions. |
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
-| `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel = the kit wheel (0.7840 in). |
+| `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
@@ -80,5 +80,5 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 - [x] Identify the mechanism: two 4-bars in series (drive + guide), per the patent
 - [x] Fit link lengths to patent Fig. 1 (agree within about 3% between the left and right legs)
 - [x] Animate front and side views, with the up-stop and the oleo under load
-- [x] Patent-only design: build lengths scaled from the kit wheel diameter (0.7840 in)
+- [x] Patent-only design: build lengths scaled from a 25 in wheel (0.781 in) with a 26 in wheel well
 - [ ] Design printed clevis joints and the up-stop; choose K&S tube sizes; STEP + STL export

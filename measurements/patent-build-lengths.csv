@@ -1,12 +1,13 @@
 role,patent link,drawing units (Fig. 1 at 300 dpi),ratio to strut 5,length (mm),length (in)
-Crank,6 upper strut (on sheave 7),186.00,0.993,10.12,0.398
-Coupler,5 oleo strut extended,187.27,1.000,10.19,0.401
-Coupler,5 oleo strut on the ground (15% compressed),159.18,0.850,8.66,0.341
-Rocker,yoke 4,238.31,1.273,12.97,0.510
-Guide,yoke 3,188.00,1.004,10.23,0.403
-Guide,axle bracket 2 (axle top to heel),93.77,0.501,5.10,0.201
-Ground,sheave 7 pivot to yoke 4 pivot,308.99,1.650,16.81,0.662
-Ground,yoke 4 pivot to yoke 3 pivot,93.92,0.502,5.11,0.201
-Wheel,1 wheel diameter (= kit wheel),366.00,1.954,19.91,0.784
-Wheel,1 wheel width,66.00,0.352,3.59,0.141
-# scale: patent wheel diameter = kit wheel 0.7840 in (19.91 mm); kit wheel well 0.7845 in
+Crank,6 upper strut (on sheave 7),186.00,0.993,10.08,0.3970
+Coupler,5 oleo strut extended,187.27,1.000,10.15,0.3997
+Coupler,5 oleo strut on the ground (15% compressed),159.18,0.850,8.63,0.3398
+Rocker,yoke 4,238.31,1.273,12.92,0.5087
+Guide,yoke 3,188.00,1.004,10.19,0.4013
+Guide,axle bracket 2 (axle top to heel),93.77,0.501,5.08,0.2002
+Ground,sheave 7 pivot to yoke 4 pivot,308.99,1.650,16.75,0.6596
+Ground,yoke 4 pivot to yoke 3 pivot,93.92,0.502,5.09,0.2005
+Wheel,1 wheel diameter (25 in tire),366.00,1.954,19.84,0.7812
+Wheel,1 wheel width,66.00,0.352,3.58,0.1409
+Recess,15 wheel well diameter (26 in; 0.5 in radial gap),380.64,2.033,20.64,0.8125
+# scale: patent wheel = 25 in tire at 1:32 (0.7813 in; kit wheel measured 0.7840 in); wheel well 26 in = 0.8125 in
