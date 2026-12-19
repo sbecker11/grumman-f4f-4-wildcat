@@ -4,6 +4,7 @@ from assy2 import *
 d=json.load(open('anim_data2.json'))
 new=S.out   # freshly built meshes/poses (same poses as the sweep)
 for b in ('oleo','ofoot'): d['bodies'][b]=new['bodies'][b]
+for n in ('plate_aft','plate_fore'): d['fixed'][n]=new['fixed'][n]
 S.BODY_OF  # noqa
 d['poses']=new['poses']
 # ground under the tires while the gear carries load (k < NL)

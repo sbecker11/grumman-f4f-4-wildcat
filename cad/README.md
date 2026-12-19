@@ -42,7 +42,7 @@ The wheel axle sits exactly on the patent line through the heel Q. The heel pin 
 | oleo_cap (carries the 1/16 cylinder) | 2 |
 | oleo_foot (socket for the 0.020 rod) | 2 |
 | axle_bracket_2 | 2 |
-| pivot_plate_8_9 (notched where the wheels pass) | 2 |
+| pivot_plate_8_9 (straight sides, top and bottom bowed 3.5 mm to suggest the round fuselage; notched where the wheels pass) | 2 |
 
 Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is the service minimum. Drill each one to **#60 (0.040")** with a pin vise for a free fit on the 0.039" wire.
 

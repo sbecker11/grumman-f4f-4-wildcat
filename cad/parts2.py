@@ -80,7 +80,13 @@ def bracket(hd, axle_hd):
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint
     pts=[w(p) for p in (A,D4,D3)]; pts+=[(-x,z) for x,z in pts]
-    poly=MultiPoint(pts).convex_hull.buffer(2.8,quad_segs=12)
+    hull=MultiPoint(pts).convex_hull.buffer(2.8,quad_segs=12)
+    # barrel outline: straight sides, top and bottom bowed outward like the fuselage's round cross-section
+    from shapely.geometry import Polygon
+    x0,z0,x1,z1=hull.bounds; SAG=3.5; n=24
+    top=[(x0+(x1-x0)*i/n, z1+SAG*math.sin(math.pi*i/n)) for i in range(n+1)]
+    bot=[(x1-(x1-x0)*i/n, z0-SAG*math.sin(math.pi*i/n)) for i in range(n+1)]
+    poly=Polygon(top+bot).buffer(-1.0).buffer(1.0)          # small round corners
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
     for x,z in pts: s=s.cut(yhole(x,z,hd))
