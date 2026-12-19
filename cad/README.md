@@ -5,7 +5,7 @@ Everything here comes from the patent drawing (US 1,859,624, Fig. 1 and 2), scal
 Regenerate from the scripts in this folder (CadQuery):
 
 ```sh
-cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && pip install cadquery shapely trimesh && python3 export.py && python3 sweep2.py && python3 build_animation.py
+cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && pip install cadquery shapely trimesh && python3 export.py && python3 sweep2.py && python3 patch_data.py && python3 build_animation.py
 ```
 
 ## How it goes together
@@ -14,7 +14,7 @@ Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft. The link
 
 | Layer | Distance from centre | What's in it |
 |---|---|---|
-| Centre | 0 to 1.98 mm | Oleo strut 5 (5/32 tube between two printed ends); axle block of bracket 2 |
+| Centre | 0 to 1.98 mm | Oleo strut 5 (5/32 cylinder over a sliding 4/32 piston, on printed end fittings); axle block of bracket 2 |
 | 1 | 2.13 to 2.93 mm | Crank 6 links (A to hinge 16); side plates of bracket 2 (P to Q) |
 | 2 | 3.08 to 3.88 mm | Yoke 4 links (D4 to P); the bracket's bosses at Q |
 | 3 | 4.03 to 4.83 mm | Yoke 3 links (D3 to Q) |
@@ -26,7 +26,7 @@ The wheel axle sits exactly on the patent line through the heel Q. The heel pin 
 
 **Tire:** 0.2 in wide, with rounded shoulders and a dished hub. Its inner face is where the patent wheel's was, and the extra width grows outward, away from the fuselage.
 
-**Oleo:** the animation shows it compressing 15% on the ground (wheels vertical). The parts as drawn are fixed at the extended length; both end plugs are short enough (2.0 mm) to leave room for the tube to slide 1.5 mm if you make the oleo work.
+**Oleo:** a working slide. A 4.4 mm piece of 5/32 tube (the cylinder) is glued onto the cap, and a 3.4 mm piece of 4/32 tube (the piston) is glued onto the foot and slides inside it. It travels 1.52 mm, from 10.15 mm extended to 8.63 mm fully loaded (15%), where the wheels stand vertical. At full load 0.23 mm is left at both ends, and at full extension 1.65 mm of the piston is still inside the cylinder. There's no spring yet, so the model sits at full load under its own weight.
 
 ## Overlap check
 
@@ -39,7 +39,8 @@ The wheel axle sits exactly on the patent line through the heel Q. The heel pin 
 | crank_6_link (with bearing boss) | 4 |
 | yoke_4_link (with bearing boss) | 4 |
 | yoke_3_link | 4 |
-| oleo_end (the cap and the foot are the same part) | 4 |
+| oleo_cap (carries the 5/32 cylinder) | 2 |
+| oleo_foot (carries the 4/32 piston) | 2 |
 | axle_bracket_2 | 2 |
 | pivot_plate_8_9 (notched where the wheels pass) | 2 |
 
@@ -56,7 +57,8 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 | Stub pin D3, glued in plate | 0.039" music wire | 4 | 1.95 mm (0.077") |
 | Shaft A (sheave 7), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm (0.471") + drive |
 | Wheel axle | 0.039" music wire | 2 | about 7 mm (0.28") |
-| Oleo cylinder 5 | 5/32 tube | 2 | 6.15 mm (0.242") |
+| Oleo cylinder 5 | 5/32 tube | 2 | 4.40 mm (0.173") |
+| Oleo piston 5 | 4/32 tube | 2 | 3.40 mm (0.134") |
 
 ## Not done yet
 

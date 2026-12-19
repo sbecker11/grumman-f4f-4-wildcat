@@ -64,7 +64,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Wheel wells</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 5/32 cylinder over a sliding 4/32 piston</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -137,7 +137,7 @@ for(const side of ['R','L']){
 const gz=D.ground_z;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshStandardMaterial({color:0x6b7d5a,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));
 ground.rotation.x=-Math.PI/2;ground.position.set(0,gz,0);scene.add(ground);
-const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33}));gline.position.set(0,gz,0);scene.add(gline);
+const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
 // wheel wells: cavity 1/32 in around the stowed tire, from its floor out to the fuselage skin line (assumed at the patent flush line)
 const GAP=25.4/32, SKIN=1.79;
 const wells=[];
@@ -199,9 +199,7 @@ function setView(v){
 function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=30;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
-  const L0=D.poses[0].oleo_len,sh=D.oleo_sh,sc=(P.oleo_len-2*sh)/(L0-2*sh);
-  tubeAdj.makeTranslation(sh,0,0).multiply(new THREE.Matrix4().makeScale(sc,1,1)).multiply(new THREE.Matrix4().makeTranslation(-sh,0,0));
-  for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);if(m.userData.tube)m.matrix.multiply(tubeAdj);m.material=m.userData.base}
+  for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
   for(const p of plates)p.visible=st.plates;
@@ -209,6 +207,9 @@ function update(){
   if(k<D.NL)$('posv').textContent=`on the ground, ${Math.round(P.load*100)}% load${k===0?' (wheels vertical)':''}`;
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
+  // ground: only while the gear carries the aircraft, under the tires, strongest at full load
+  const onG=k<D.NL; ground.visible=gline.visible=onG;
+  if(onG){const z=D.ground_k[k];ground.position.y=gline.position.y=z;ground.material.opacity=0.28*P.load;gline.material.opacity=P.load}
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
   $('clr').textContent=r.minclr.toFixed(2)+' mm';

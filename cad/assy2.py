@@ -12,7 +12,7 @@ WASHER=0.4    # wheel stands 0.4 mm further out on its axle (washer) to clear th
 def library(hd,axle_hd):
     br,bi=bracket(hd,axle_hd)
     return dict(crank=flat_link(C6*K,hd,boss=Y_PIN-(Y_L1+TL/2)),y4=flat_link(Y4*K,hd,boss=Y_PIN-(Y_L2+TL/2)),y3=flat_link(Y3*K,hd),
-                oend=oleo_end(hd),bracket=br,bi=bi)
+                ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))
 # wheel: 0.2 in wide tire with rounded shoulders, hub dished so the axle bracket sits inside it.
@@ -51,11 +51,14 @@ def leg(lib,g,side=1):
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_D3_'+n]=ypin(D3w,s*(Y_L3-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_Q_'+n]=ypin(Q,s*(PIN_D/2+0.75+0.05),s*(Y_L3+TL/2))
-    o['oleo_cap']=place(lib['oend'],H,0,sub(P,H))
-    o['oleo_foot']=place(lib['oend'],P,0,sub(H,P))
+    o['oleo_cap']=place(lib['ocap'],H,0,sub(P,H))
+    o['oleo_foot']=place(lib['ofoot'],P,0,sub(H,P))
     d=sub(P,H); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
-    o['oleo_tube']=cyl(R_OLEO,(H[0]+u[0]*OLEO_SH,0,H[1]+u[1]*OLEO_SH),(u[0],0,u[1]),L-2*OLEO_SH).cut(
-                   cyl(ID532/2,(H[0],0,H[1]),(u[0],0,u[1]),L))
+    T432=0.125*25.4
+    o['oleo_tube']=cyl(R_OLEO,(H[0]+u[0]*OLEO_SH,0,H[1]+u[1]*OLEO_SH),(u[0],0,u[1]),OLEO_CYL).cut(
+                   cyl(ID532/2,(H[0],0,H[1]),(u[0],0,u[1]),L))                       # cylinder, fixed to the cap
+    o['oleo_piston']=cyl(T432/2,(P[0]-u[0]*OLEO_SH,0,P[1]-u[1]*OLEO_SH),(-u[0],0,-u[1]),OLEO_PISTON).cut(
+                   cyl(ID432/2,(P[0],0,P[1]),(-u[0],0,-u[1]),L))                     # piston, fixed to the foot
     o['bracket']=place(lib['bracket'],P,0,sub(Q,P))
     o['pin_H']=ypin(H,-(Y_L1+TL/2),Y_L1+TL/2)
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
