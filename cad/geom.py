@@ -25,3 +25,11 @@ def poses(n=2000):
     return out
 def w(p):  # drawing (x right, y down) -> world (x outboard, z up), mm
     return (p[0]*K, -p[1]*K)
+
+def loaded(c):
+    """Gear down on the ground: crank locked at th0, oleo shortened by fraction c (0.15 = fully loaded)."""
+    H=(A[0]+C6*math.cos(th0),A[1]+C6*math.sin(th0))
+    P=circ(H,C5*(1-c),D4,Y4,P0); Q=circ(P,AX,D3,Y3,Q0)
+    ux=(Q[0]-P[0])/AX; uy=(Q[1]-P[1])/AX; nx=-uy; ny=ux
+    W=(P[0]+WA*ux+WB*nx,P[1]+WA*uy+WB*ny); ang=math.atan2(uy,ux)+WANG
+    return dict(i=-1,th=th0,H=H,P=P,Q=Q,W=W,ang=ang,c=c)

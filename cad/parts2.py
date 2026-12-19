@@ -3,10 +3,11 @@ import math, cadquery as cq
 from cadquery import Solid, Vector as V
 from geom import *
 
-PIN_D=1.5875; DRILL_D=1.60; PRINT_D=1.30
+PIN_D=0.039*25.4; DRILL_D=0.040*25.4; PRINT_D=1.00   # 0.039" (1 mm) music wire, #60 drill, 1.0 mm printed (service minimum)
 T332,T532=0.093*25.4,0.15625*25.4; WALL_T=0.014*25.4
 ID532=T532-2*WALL_T                  # 3.26 mm
-RE=1.45; TL=0.80; LW=1.0             # eye radius, link thickness, link half-width
+RE=1.10; TL=0.80; LW=0.80             # eye radius, link thickness, link half-width
+RB=0.85                              # bearing boss radius (replaces the tube spacers)
 CLR=0.15
 R_OLEO=T532/2                        # 1.98
 # half-side layers |y| (centres)
@@ -27,9 +28,11 @@ def fuse(*s):
     return r.clean()
 def eye(y,t,x=0,z=0,r=RE): return cyl(r,(x,y-t/2,z),(0,1,0),t)
 
-def flat_link(L,hd):
-    """Flat link, pin-to-pin L, centred on y=0 (thickness TL). Printed, or flattened 3/32 tube."""
+def flat_link(L,hd,boss=0.0):
+    """Flat link, pin-to-pin L, centred on y=0 (thickness TL). Optional bearing boss on the +y face
+    at the x=0 eye, reaching across to the pivot plate (replaces a spacer)."""
     s=fuse(eye(0,TL),eye(0,TL,x=L),box(0,L,-TL/2,TL/2,-LW,LW))
+    if boss>0: s=s.fuse(cyl(RB,(0,TL/2-0.05,0),(0,1,0),boss+0.05))
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
 def oleo_end(hd):
@@ -37,7 +40,7 @@ def oleo_end(hd):
     r=R_OLEO
     # small rounded end (r=RE) so the two hinge-16 ends pass each other near the centre line when retracted
     s=fuse(cyl(RE,(0,-r,0),(0,1,0),2*r), Solid.makeCone(RE-0.05,r,1.45,V(-0.25,0,0),V(1,0,0)), cyl(r,(1.15,0,0),(1,0,0),OLEO_SH-1.15),
-           cyl(ID532/2-0.06,(OLEO_SH-0.1,0,0),(1,0,0),2.6))
+           cyl(ID532/2-0.06,(OLEO_SH-0.1,0,0),(1,0,0),2.1))   # 2.0 mm plug: both plugs still fit at full oleo compression
     return s.cut(yhole(0,0,hd))
 
 def bracket(hd, axle_hd):
@@ -53,11 +56,12 @@ def bracket(hd, axle_hd):
     yi=Y_L1-TL/2                                          # 2.13: inner face of the side plates
     plates=[fuse(eye(s*Y_L1,TL),eye(s*Y_L1,TL,x=L),box(0,L,s*Y_L1-TL/2,s*Y_L1+TL/2,-RE,RE)) for s in (1,-1)]
     blk=fuse(cyl(RE+0.1,(L,-yi,0),(0,1,0),2*yi),
-             cyl(1.55,(L-0.6*al[0],0,-0.6*al[1]),(al[0],0,al[1]),0.6+t_face))
-    s=fuse(*plates,blk)
+             cyl(1.15,(L-0.6*al[0],0,-0.6*al[1]),(al[0],0,al[1]),0.6+t_face))
+    qb=[cyl(RB,(L,sg*(Y_L1+TL/2-0.05) if sg>0 else -(Y_L3-TL/2),0),(0,1,0),(Y_L3-TL/2)-(Y_L1+TL/2)+0.05) for sg in (1,-1)]
+    s=fuse(*plates,blk,*qb)
     s=s.cut(yhole(0,0,hd))                                               # P pin (through)
     for sg in (1,-1):                                                    # Q stub pins: blind, stop 0.75 mm from the axle bore
-        y0=sg*(axle_hd/2+0.75); s=s.cut(cyl(hd/2,(L,min(y0,sg*10),0),(0,1,0),abs(sg*10-y0)))
+        y0=sg*(axle_hd/2+0.55); s=s.cut(cyl(hd/2,(L,min(y0,sg*10),0),(0,1,0),abs(sg*10-y0)))
     s=s.cut(cyl(axle_hd/2,(L-1.2*al[0],0,-1.2*al[1]),(al[0],0,al[1]),t_face+3))   # axle bore, open toward the wheel
     return s, dict(L=L,al=al,t_face=t_face)
 
