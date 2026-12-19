@@ -49,10 +49,11 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <p class="sub">The printed links, oleo, axle bracket, pins and spacers from <code>cad/</code>, moving through the patent retraction. At every one of 201 steps every pair of solids was tested for overlap, and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
-      <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag to orbit · scroll or pinch to zoom</div></div>
+      <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos"><span>Gear position <span id="posv" class="k">0% (down)</span></span><input id="pos" type="range" min="0" max="200" value="0"></label>
+        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">1×</span></span><input id="spd" type="range" min="0" max="6" step="1" value="3"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
         <button type="button" data-v="front" aria-pressed="true">Front</button>
@@ -124,7 +125,8 @@ function bodyMatrix(o,ang,side){
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
-let st={k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+const SPEEDS=[0.125,0.25,0.5,1,2,4,8];
+let st={speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see table':'none in 201 steps';$('ovall').className=anyInter?'bad':'ok';
 function chart(){
@@ -172,6 +174,28 @@ function update(){
   $('play').textContent=st.play?'Pause':'Play';$('play').setAttribute('aria-pressed',st.play);
   $('plates').setAttribute('aria-pressed',st.plates);$('hl').setAttribute('aria-pressed',st.hl);
 }
+$('spd').addEventListener('input',e=>{st.speed=SPEEDS[+e.target.value];$('spdv').textContent=(st.speed<1?'1/'+(1/st.speed):st.speed)+'×'});
+// ---- drag a wheel (or any moving part) to move the gear; drag elsewhere orbits
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$('cv');
+const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);
+const grabbable=bodies;   // every moving part can be grabbed
+const wc=(()=>{const g=wheels[0].geometry;g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);return c})(); // wheel centre, bracket frame (cad coords)
+function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
+  const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
+function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const h=ray.intersectObjects(grabbable,false)[0];return h?h.object:null}
+let drag=null;
+view.addEventListener('pointerdown',e=>{const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
+  e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
+  drag={side:o.userData.side,x:e.clientX,y:e.clientY};view.style.cursor='grabbing';update()},{capture:true});
+view.addEventListener('pointermove',e=>{
+  if(!drag){view.style.cursor=pick(e)?'grab':'';return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  const k=Math.round(st.k),a=wheelScreen(k-1,drag.side),b=wheelScreen(k+1,drag.side),tx=(b[0]-a[0])/2,ty=(b[1]-a[1])/2,t2=tx*tx+ty*ty;
+  if(t2>1e-6){st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-8,Math.min(8,(dx*tx+dy*ty)/t2))))}
+  update()},{capture:true});
+function endDrag(e){if(!drag)return;drag=null;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
+view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('pos').addEventListener('input',e=>{st.play=false;st.k=+e.target.value;update()});
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
@@ -180,7 +204,7 @@ for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',
 addEventListener('resize',resize);
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
-  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=900}}update()}
+  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=900}}update()}
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
 resize();setView('front');update();requestAnimationFrame(loop);
 </script>
