@@ -26,7 +26,7 @@ The wheel axle sits exactly on the patent line through the heel Q. The heel pin 
 
 **Tire:** 0.2 in wide, with rounded shoulders and a dished hub. Its inner face is where the patent wheel's was, and the extra width grows outward, away from the fuselage.
 
-**Oleo:** a working slide. A 4.4 mm piece of 5/32 tube (the cylinder) is glued onto the cap, and a 3.4 mm piece of 4/32 tube (the piston) is glued onto the foot and slides inside it. It travels 1.52 mm, from 10.15 mm extended to 8.63 mm fully loaded (15%), where the wheels stand vertical. At full load 0.23 mm is left at both ends, and at full extension 1.65 mm of the piston is still inside the cylinder. There's no spring yet, so the model sits at full load under its own weight.
+**Oleo:** a working slide. A 3.3 mm piece of 5/32 tube (the cylinder) is glued onto the cap, and a 3.8 mm piece of 4/32 tube (the piston) is glued onto the foot and slides inside it. Between 1.3 and 2.9 mm of piston shows below the cylinder. It travels 1.52 mm, from 10.15 mm extended to 8.63 mm fully loaded (15%), where the wheels stand vertical. At full load 0.23 mm is left at the top. At full extension only 0.95 mm of piston is still inside the cylinder, so it relies on the linkage to stay in line. The cap's plug is 0.6 mm long. There's no spring yet, so the model sits at full load under its own weight.
 
 ## Overlap check
 
@@ -57,8 +57,8 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 | Stub pin D3, glued in plate | 0.039" music wire | 4 | 1.95 mm (0.077") |
 | Shaft A (sheave 7), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm (0.471") + drive |
 | Wheel axle | 0.039" music wire | 2 | about 7 mm (0.28") |
-| Oleo cylinder 5 | 5/32 tube | 2 | 4.40 mm (0.173") |
-| Oleo piston 5 | 4/32 tube | 2 | 3.40 mm (0.134") |
+| Oleo cylinder 5 | 5/32 tube | 2 | 3.30 mm (0.130") |
+| Oleo piston 5 | 4/32 tube | 2 | 3.80 mm (0.150") |
 
 ## Not done yet
 
