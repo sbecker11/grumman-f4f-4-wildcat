@@ -46,13 +46,13 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <body>
 <main>
   <h1>F4F gear, 1:32 build parts in motion</h1>
-  <p class="sub">The printed links, oleo, axle bracket, pins and spacers from <code>cad/</code>, moving through the patent retraction. At every one of 201 steps every pair of solids was tested for overlap, and the closest approach between parts was measured.</p>
+  <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
       <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
-        <label class="slide" for="pos"><span>Gear position <span id="posv" class="k">0% (down)</span></span><input id="pos" type="range" min="0" max="200" value="0"></label>
+        <label class="slide" for="pos"><span>Gear position <span id="posv" class="k"></span></span><input id="pos" type="range" min="0" max="230" value="0"></label>
         <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">1×</span></span><input id="spd" type="range" min="0" max="6" step="1" value="3"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
@@ -62,8 +62,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="top" aria-pressed="false">Top</button>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
+        <button type="button" id="well" aria-pressed="true">Wheel wells</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#e6c27a"></i>printed resin</span><span><i class="sw" style="background:#b9c2cf"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>wheel (25 in at 1:32)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#e6c27a"></i>printed resin</span><span><i class="sw" style="background:#b9c2cf"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -71,6 +72,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <div class="stat"><span>Overlap anywhere in the sweep</span><b id="ovall"></b></div>
         <div class="stat"><span>Closest approach now</span><b id="clr"></b></div>
         <div class="k" id="pair" style="padding:2px 0 6px"></div>
+        <div class="stat"><span>Oleo strut 5 length</span><b id="olen"></b></div>
         <div class="stat"><span>Sheave rotation</span><b id="crk"></b></div>
       </div>
       <div class="card">
@@ -84,7 +86,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       </div>
     </div>
   </div>
-  <p class="note">Dimensions in mm, from the patent drawing scaled to a 25 in wheel at 1:32. Both legs are drawn; the numbers include left-to-right checks. Pins and the wheel axle are modelled 0.01 mm under the drilled hole size so they never count as overlap.</p>
+  <p class="note">Dimensions in mm, from the patent drawing scaled to a 25 in wheel at 1:32. Both legs are drawn; the numbers include left-to-right checks. Pins and the wheel axle are modelled 0.01 mm under the drilled hole size so they never count as overlap. Parts that bear on each other by design (link bosses on the pivot plates, the yoke 3 links on the bracket boss, the oleo tube on its end fittings) are not counted as the closest pair.</p>
+  <p class="note" id="wellnote"></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -96,7 +99,8 @@ const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.len
 // cad world (x right, y aft, z up) -> three (x, z, y)
 const S=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
 const MX=new THREE.Matrix4().makeScale(-1,1,1);
-const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand out in both themes
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
@@ -104,17 +108,51 @@ const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=tru
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-60);scene.add(sun2);
-const COLORS={part:0xe6c27a,metal:0xb9c2cf,wheel:0x2b2d33,plate:0x9fb7d9};
+const COLORS={part:0xe6c27a,metal:0x9aa4b2,wheel:0x2b2d33,plate:0x9fb7d9};
 const mats={};
 function mat(kind){if(!mats[kind]){const m=new THREE.MeshStandardMaterial({color:COLORS[kind],metalness:kind==='metal'?0.55:0.05,roughness:kind==='metal'?0.35:0.6,side:THREE.DoubleSide});if(kind==='plate'){m.transparent=true;m.opacity=0.32;m.depthWrite=false}mats[kind]=m}return mats[kind]}
 const HL=new THREE.MeshStandardMaterial({color:0xff5a4e,roughness:.5,side:THREE.DoubleSide,emissive:0x551111});
 function geo(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(dec(p.t,Uint32Array),1));g.computeVertexNormals();return g}
 const byName={}; const bodies=[]; const plates=[];
+// tire: rounded profile revolved about the axle, cross-hatched tread
+const hatch=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#3a3d44';x.fillRect(0,0,64,64);
+  x.strokeStyle='#1d1f24';x.lineWidth=7;for(const d of [1,-1]){x.beginPath();for(let i=-64;i<=128;i+=32){x.moveTo(i,d>0?0:64);x.lineTo(i+64,d>0?64:0)}x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(56,4);t.anisotropy=4;return t})();
+const tireMat=new THREE.MeshStandardMaterial({map:hatch,roughness:.85,metalness:0,side:THREE.DoubleSide});
+const tireGeo=new THREE.LatheGeometry(D.wheel.profile.map(p=>new THREE.Vector2(p[0],p[1])),96);
+const hubGeo=new THREE.CylinderGeometry(D.wheel.rim+0.05,D.wheel.rim+0.05,D.wheel.hub[1]-D.wheel.hub[0],48);hubGeo.translate(0,(D.wheel.hub[0]+D.wheel.hub[1])/2,0);
+const hubMat=new THREE.MeshStandardMaterial({color:0x8d96a3,metalness:.5,roughness:.4,side:THREE.DoubleSide});
+function axisFrame(c,d){const X=new THREE.Vector3(0,1,0),Y=new THREE.Vector3(...d).normalize(),Z=new THREE.Vector3().crossVectors(X,Y);
+  return new THREE.Matrix4().makeBasis(X,Y,Z).setPosition(c[0],c[1],c[2])}
+const WLOC=axisFrame(D.wheel.c,D.wheel.d);
+const tubeAdj=new THREE.Matrix4();
 for(const side of ['R','L']){
   for(const [b,parts] of Object.entries(D.bodies)){
-    for(const p of parts){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;m.userData={side,body:b,base:mat(p.kind)};scene.add(m);bodies.push(m);byName[side+'.'+p.name]=m}
+    for(const p of parts){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;m.userData={side,body:b,base:mat(p.kind),tube:p.name==='oleo_tube'};scene.add(m);bodies.push(m);byName[side+'.'+p.name]=m}
   }
+  const t=new THREE.Mesh(tireGeo,tireMat);t.matrixAutoUpdate=false;t.userData={side,body:'bracket',base:tireMat,local:WLOC};scene.add(t);bodies.push(t);byName[side+'.wheel']=t;
+  const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC};scene.add(h);bodies.push(h);
 }
+// ground: where the fully loaded tires touch
+const gz=D.ground_z;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshStandardMaterial({color:0x6b7d5a,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,gz,0);scene.add(ground);
+const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33}));gline.position.set(0,gz,0);scene.add(gline);
+// wheel wells: cavity 1/32 in around the stowed tire, from its floor out to the fuselage skin line (assumed at the patent flush line)
+const GAP=25.4/32, SKIN=1.79;
+const wells=[];
+(()=>{const st=D.stowed,ax=st.axis,c=st.center,tw=D.wheel.profile.reduce((m,p)=>Math.max(m,p[1]),0),R=Math.max(...D.wheel.profile.map(p=>p[0]))+GAP;
+  const inner=-tw/2-GAP, outer=-tw/2+SKIN, depth=outer-inner;
+  for(const sgn of [1,-1]){
+    const g=new THREE.Group();
+    const cup=new THREE.Mesh(new THREE.CylinderGeometry(R,R,depth,72,1,true),new THREE.MeshStandardMaterial({color:0x7fa7d8,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));cup.position.y=inner+depth/2;
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(R,72),cup.material);floor.rotation.x=Math.PI/2;floor.position.y=inner;
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(R,0.22,8,96),new THREE.MeshBasicMaterial({color:0x2f5f9e}));rim.rotation.x=Math.PI/2;rim.position.y=outer;
+    g.add(cup,floor,rim);g.matrixAutoUpdate=false;
+    const M=new THREE.Matrix4().copy(S);if(sgn<0)M.multiply(MX);M.multiply(axisFrame(c,ax));g.matrix.copy(M);scene.add(g);wells.push(g);
+  }
+  $('wellnote').textContent=`Wheel wells: a ${(2*R/25.4).toFixed(3)} in (${(2*R).toFixed(2)} mm) cutout, ${(depth/25.4).toFixed(3)} in (${depth.toFixed(2)} mm) deep, leaving 1/32 in around the rounded tire. The fuselage skin is assumed at the patent's flush line, so the stowed 0.2 in tire stands ${((tw-SKIN)/25.4).toFixed(2)} in proud of it.`;
+})();
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;
@@ -126,15 +164,16 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
 const SPEEDS=[0.125,0.25,0.5,1,2,4,8];
-let st={speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+let st={well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
-$('ovall').textContent=anyInter?'yes, see table':'none in 201 steps';$('ovall').className=anyInter?'bad':'ok';
+$('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
   const W=320,H=150,l=34,r=8,t=10,b=26,vals=D.sweep.map(r=>r.minclr),free=D.sweep.map(r=>r.free);
   const ymax=Math.max(0.5,Math.ceil(Math.max(...free)*4)/4);
   const X=k=>l+(W-l-r)*k/D.N,Y=v=>t+(H-t-b)*(1-Math.min(v,ymax)/ymax);
   let s='';for(let v=0;v<=ymax+1e-9;v+=ymax/4){s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".7">${v.toFixed(2)}</text>`}
-  s+=`<text x="${l}" y="${H-6}" font-size="10" fill="currentColor" fill-opacity=".7">down</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".7">up</text><text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">gap, mm</text>`;
+  s+=`<rect x="${X(0)}" y="${t}" width="${X(D.NL)-X(0)}" height="${H-t-b}" fill="#6b7d5a" fill-opacity=".15"/><text x="${X(D.NL/2)}" y="${t+10}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".7">ground</text>`;
+  s+=`<text x="${l}" y="${H-6}" font-size="10" fill="currentColor" fill-opacity=".7">loaded</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".7">up</text><text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">gap, mm</text>`;
   s+=`<polyline fill="none" stroke="#1f63c6" stroke-width="1.6" stroke-dasharray="4 3" points="${free.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`;
   s+=`<polyline fill="none" stroke="currentColor" stroke-width="2" points="${vals.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`;
   D.sweep.forEach((r,k)=>{if(r.inter.length)s+=`<circle cx="${X(k)}" cy="${Y(0)}" r="3" fill="#c62828"/>`});
@@ -149,7 +188,7 @@ function sharesPin(a,b){const [sa,na]=a.split('.'),[sb,nb]=b.split('.');
   if(sa!==sb)return false;return ADJ.has([BOD[na],BOD[nb]].sort().join('|'))}
 const rows=D.pairs.map(p=>({a:p[0],b:p[1],d:p[2],k:p[3],pin:sharesPin(p[0],p[1])}));
 const free=rows.filter(r=>!r.pin).slice(0,6), pinned=rows.filter(r=>r.pin).slice(0,4);
-$('tb').innerHTML=[...free,...pinned].map(r=>`<tr data-k="${r.k}"><td>${nice(r.a)} / ${nice(r.b)}${r.pin?' <span class="k">(same pin)</span>':''}</td><td>${(r.k/D.N*100).toFixed(0)}%</td><td>${r.d.toFixed(2)} mm</td></tr>`).join('');
+$('tb').innerHTML=[...free,...pinned].map(r=>`<tr data-k="${r.k}"><td>${nice(r.a)} / ${nice(r.b)}${r.pin?' <span class="k">(same pin)</span>':''}</td><td>${r.k<D.NL?'ground':Math.round((r.k-D.NL)/(D.N-D.NL)*100)+'%'}</td><td>${r.d.toFixed(2)} mm</td></tr>`).join('');
 for(const tr of document.querySelectorAll('#tb tr'))tr.addEventListener('click',()=>{st.play=false;st.k=+tr.dataset.k;update()});
 function setView(v){
   st.view=v;const d=120;
@@ -160,11 +199,17 @@ function setView(v){
 function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=30;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
-  for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));m.material=m.userData.base}
+  const L0=D.poses[0].oleo_len,sh=D.oleo_sh,sc=(P.oleo_len-2*sh)/(L0-2*sh);
+  tubeAdj.makeTranslation(sh,0,0).multiply(new THREE.Matrix4().makeScale(sc,1,1)).multiply(new THREE.Matrix4().makeTranslation(-sh,0,0));
+  for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);if(m.userData.tube)m.matrix.multiply(tubeAdj);m.material=m.userData.base}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
-  if(st.hl){for(const n of [r.a,r.b]){if(byName[n])byName[n].material=HL}}
+  if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
   for(const p of plates)p.visible=st.plates;
-  $('pos').value=k;const pct=Math.round(k/D.N*100);$('posv').textContent=pct+'%'+(pct===0?' (down)':pct===100?' (up)':'');
+  $('pos').value=k;
+  if(k<D.NL)$('posv').textContent=`on the ground, ${Math.round(P.load*100)}% load${k===0?' (wheels vertical)':''}`;
+  else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
+  $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
+  for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
   $('clr').textContent=r.minclr.toFixed(2)+' mm';
   $('pair').textContent=nice(r.a)+' and '+nice(r.b);
@@ -179,7 +224,7 @@ $('spd').addEventListener('input',e=>{st.speed=SPEEDS[+e.target.value];$('spdv')
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$('cv');
 const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);
 const grabbable=bodies;   // every moving part can be grabbed
-const wc=(()=>{const g=wheels[0].geometry;g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);return c})(); // wheel centre, bracket frame (cad coords)
+const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
 function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
 function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
@@ -200,13 +245,14 @@ $('pos').addEventListener('input',e=>{st.play=false;st.k=+e.target.value;update(
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
 $('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
+$('well').addEventListener('click',()=>{st.well=!st.well;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 addEventListener('resize',resize);
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=900}}update()}
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
-resize();setView('front');update();requestAnimationFrame(loop);
+$('pos').max=D.N;resize();setView('front');update();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
