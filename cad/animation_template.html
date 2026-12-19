@@ -53,7 +53,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos"><span>Gear position <span id="posv" class="k"></span></span><input id="pos" type="range" min="0" max="230" value="0"></label>
-        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">1×</span></span><input id="spd" type="range" min="0" max="6" step="1" value="3"></label>
+        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">0.8×</span></span><input id="spd" type="range" min="0" max="7" step="1" value="3"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
         <button type="button" data-v="front" aria-pressed="true">Front</button>
@@ -64,7 +64,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Wheel wells</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 5/32 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 4/32 piston</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 4/32 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 3/32 piston</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -164,8 +164,8 @@ function bodyMatrix(o,ang,side){
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
-const SPEEDS=[0.125,0.25,0.5,1,2,4,8];
-let st={well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+const SPEEDS=[0.125,0.25,0.5,0.8,1,2,4,8];
+let st={well:true,speed:0.8,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
@@ -223,7 +223,7 @@ function update(){
   $('play').textContent=st.play?'Pause':'Play';$('play').setAttribute('aria-pressed',st.play);
   $('plates').setAttribute('aria-pressed',st.plates);$('hl').setAttribute('aria-pressed',st.hl);
 }
-$('spd').addEventListener('input',e=>{st.speed=SPEEDS[+e.target.value];$('spdv').textContent=(st.speed<1?'1/'+(1/st.speed):st.speed)+'×'});
+$('spd').addEventListener('input',e=>{st.speed=SPEEDS[+e.target.value];$('spdv').textContent=(st.speed<1&&Number.isInteger(1/st.speed)?'1/'+(1/st.speed):st.speed)+'×'});
 // ---- drag a wheel (or any moving part) to move the gear; drag elsewhere orbits
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$('cv');
 const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);

@@ -55,10 +55,10 @@ def leg(lib,g,side=1):
     o['oleo_foot']=place(lib['ofoot'],P,0,sub(H,P))
     d=sub(P,H); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
     T432=0.125*25.4
-    o['oleo_tube']=cyl(R_OLEO,(H[0]+u[0]*OLEO_SH,0,H[1]+u[1]*OLEO_SH),(u[0],0,u[1]),OLEO_CYL).cut(
-                   cyl(ID532/2,(H[0],0,H[1]),(u[0],0,u[1]),L))                       # cylinder, fixed to the cap
-    o['oleo_piston']=cyl(T432/2,(P[0]-u[0]*OLEO_SH,0,P[1]-u[1]*OLEO_SH),(-u[0],0,-u[1]),OLEO_PISTON).cut(
-                   cyl(ID432/2,(P[0],0,P[1]),(-u[0],0,-u[1]),L))                     # piston, fixed to the foot
+    o['oleo_tube']=cyl(T432/2,(H[0]+u[0]*OLEO_SH,0,H[1]+u[1]*OLEO_SH),(u[0],0,u[1]),OLEO_CYL).cut(
+                   cyl(ID432/2,(H[0],0,H[1]),(u[0],0,u[1]),L))                       # 4/32 cylinder, fixed to the cap
+    o['oleo_piston']=cyl(T332/2,(P[0]-u[0]*OLEO_SH,0,P[1]-u[1]*OLEO_SH),(-u[0],0,-u[1]),OLEO_PISTON).cut(
+                   cyl(ID332/2,(P[0],0,P[1]),(-u[0],0,-u[1]),L))                     # 3/32 piston, fixed to the foot
     o['bracket']=place(lib['bracket'],P,0,sub(Q,P))
     o['pin_H']=ypin(H,-(Y_L1+TL/2),Y_L1+TL/2)
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)

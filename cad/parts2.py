@@ -36,18 +36,20 @@ def flat_link(L,hd,boss=0.0):
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
 ID432=0.125*25.4-2*WALL_T            # 2.46 mm
-OLEO_CYL=3.3                         # 5/32 cylinder, glued on the cap (fixed length)
-OLEO_PISTON=3.8                      # 4/32 piston, glued on the foot, slides inside the cylinder
+OLEO_CYL=2.8                         # 4/32 cylinder, glued on the cap (fixed length)
+OLEO_PISTON=4.0                      # 3/32 piston, glued on the foot, slides inside the cylinder
+ID332=T332-2*WALL_T                  # 1.65 mm
+R_BARREL=0.125*25.4/2                # oleo end fittings match the 4/32 cylinder
 PLUG=1.0
 def oleo_end(hd, plug_d=None, plug=PLUG):
-    """Oleo cap / foot: round barrel (OD = 5/32 tube) with a cross hole and a short plug for the tube it carries."""
-    r=R_OLEO; plug_d=plug_d or ID532
+    """Oleo cap / foot: round barrel (OD = 4/32 tube) with a cross hole and a short plug for the tube it carries."""
+    r=R_BARREL; plug_d=plug_d or ID432
     # small rounded end (r=RE) so the two hinge-16 ends pass each other near the centre line when retracted
     s=fuse(cyl(RE,(0,-r,0),(0,1,0),2*r), Solid.makeCone(RE-0.05,r,1.45,V(-0.25,0,0),V(1,0,0)), cyl(r,(1.15,0,0),(1,0,0),OLEO_SH-1.15),
            cyl(plug_d/2-0.06,(OLEO_SH-0.1,0,0),(1,0,0),plug+0.1))
     return s.cut(yhole(0,0,hd))
-def oleo_cap(hd): return oleo_end(hd, ID532, 0.6)   # carries the 5/32 cylinder; short plug leaves room for the piston
-def oleo_foot(hd): return oleo_end(hd, ID432)    # carries the 4/32 piston
+def oleo_cap(hd): return oleo_end(hd, ID432, 0.4)   # carries the 4/32 cylinder; short plug leaves room for the piston
+def oleo_foot(hd): return oleo_end(hd, ID332)    # carries the 3/32 piston
 
 def bracket(hd, axle_hd):
     """Axle bracket 2 (local: P at origin, X toward Q). Two side plates in layer 1,
