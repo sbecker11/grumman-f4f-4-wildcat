@@ -64,7 +64,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Wheel wells</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#e6c27a"></i>printed resin</span><span><i class="sw" style="background:#b9c2cf"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -108,7 +108,7 @@ const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=tru
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-60);scene.add(sun2);
-const COLORS={part:0xe6c27a,metal:0x9aa4b2,wheel:0x2b2d33,plate:0x9fb7d9};
+const COLORS={part:0x8c5e1a,metal:0x77818e,wheel:0x2b2d33,plate:0x9fb7d9};
 const mats={};
 function mat(kind){if(!mats[kind]){const m=new THREE.MeshStandardMaterial({color:COLORS[kind],metalness:kind==='metal'?0.55:0.05,roughness:kind==='metal'?0.35:0.6,side:THREE.DoubleSide});if(kind==='plate'){m.transparent=true;m.opacity=0.32;m.depthWrite=false}mats[kind]=m}return mats[kind]}
 const HL=new THREE.MeshStandardMaterial({color:0xff5a4e,roughness:.5,side:THREE.DoubleSide,emissive:0x551111});
