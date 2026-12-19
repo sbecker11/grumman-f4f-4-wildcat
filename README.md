@@ -16,7 +16,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
-| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. |
+| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. A 3D animation of the parts with an overlap check is at `docs/cad-animation.html`. |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |

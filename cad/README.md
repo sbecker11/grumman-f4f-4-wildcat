@@ -26,6 +26,12 @@ The wheel axle sits exactly on the patent line through the heel Q. The heel pin 
 
 Checked in `check2.py`: both legs swept through the whole retraction in 41 steps, and no two parts touch at any step. The plates are notched where the wheel passes.
 
+## 3D animation with clearance check
+
+`docs/cad-animation.html` (live at https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html) moves these exact parts through the retraction. `sweep.py` tests every pair of solids for overlap at 201 steps and measures the closest approach; `build_animation.py` writes the page from its output.
+
+Result: **no overlap at any step**. The closest gaps are the designed 0.15 mm side clearances between layers; the closest the two legs come to each other is 0.52 mm (the crank links, near gear up).
+
 ## Printed parts (`print/`, STEP and STL)
 
 | File | Qty | Size (mm) |
