@@ -63,4 +63,4 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 ## Not done yet
 
 - The drive (a sheave or crank arm on shaft A) and the up-stop at 132.5°.
-- The fuselage skin line. The wheel wells in the animation assume the skin sits at the patent's flush line.
+- Fuselage width: to keep the stowed 0.2 in tire fully inside (1/32 in below the skin), each fuselage side sits 0.161 in outboard of the patent's flush line (0.322 in wider overall). The wheel wells are a 0.844 in cutout, 0.263 in deep.

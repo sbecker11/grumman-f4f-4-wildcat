@@ -140,9 +140,10 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshStandar
 ground.rotation.x=-Math.PI/2;ground.position.set(0,gz,0);scene.add(ground);
 const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
 // wheel wells: cavity 1/32 in around the stowed tire, from its floor out to the fuselage skin line (assumed at the patent flush line)
-const GAP=25.4/32, SKIN=1.79;
+const GAP=25.4/32, FLUSH=1.79;   // patent flush line, from the tire's inner face
 const wells=[];
 (()=>{const st=D.stowed,ax=st.axis,c=st.center,tw=D.wheel.profile.reduce((m,p)=>Math.max(m,p[1]),0),R=Math.max(...D.wheel.profile.map(p=>p[0]))+GAP;
+  const SKIN=tw+GAP;                // fuselage side moved out: stowed tire sits 1/32 in inside the skin
   const inner=-tw/2-GAP, outer=-tw/2+SKIN, depth=outer-inner;
   for(const sgn of [1,-1]){
     const g=new THREE.Group();
@@ -152,7 +153,7 @@ const wells=[];
     g.add(cup,floor,rim);g.matrixAutoUpdate=false;
     const M=new THREE.Matrix4().copy(S);if(sgn<0)M.multiply(MX);M.multiply(axisFrame(c,ax));g.matrix.copy(M);scene.add(g);wells.push(g);
   }
-  $('wellnote').textContent=`Wheel wells: a ${(2*R/25.4).toFixed(3)} in (${(2*R).toFixed(2)} mm) cutout, ${(depth/25.4).toFixed(3)} in (${depth.toFixed(2)} mm) deep, leaving 1/32 in around the rounded tire. The fuselage skin is assumed at the patent's flush line, so the stowed 0.2 in tire stands ${((tw-SKIN)/25.4).toFixed(2)} in proud of it.`;
+  $('wellnote').textContent=`Wheel wells: a ${(2*R/25.4).toFixed(3)} in (${(2*R).toFixed(2)} mm) cutout, ${(depth/25.4).toFixed(3)} in (${depth.toFixed(2)} mm) deep, leaving 1/32 in around the rounded tire. The fuselage sides are moved out so the stowed 0.2 in tire sits fully inside, 1/32 in below the skin: ${((SKIN-FLUSH)/25.4).toFixed(3)} in per side, ${(2*(SKIN-FLUSH)/25.4).toFixed(3)} in wider overall than the patent's flush line.`;
 })();
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
