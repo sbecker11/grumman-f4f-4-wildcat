@@ -165,7 +165,7 @@ function bodyMatrix(o,ang,side){
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
-const FULL_MS=3000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
+const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
 let st={well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
