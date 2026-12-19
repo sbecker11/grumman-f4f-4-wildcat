@@ -15,7 +15,7 @@ for g in ps[::40]:
     for m in (s,s.mirror('YZ')):
         for dy in (-Y_PIN,Y_PIN+PLATE_T): pl=pl.cut(m.translate(V(0,dy,0)))
 FR=frame(lib,pl)
-BODY_OF={'crank':['crank_aft','crank_fore','pin_H'],'oleo':['oleo_cap','oleo_tube','oleo_gland'],'ofoot':['oleo_foot','oleo_piston'],
+BODY_OF={'crank':['crank_aft','crank_fore','pin_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
          'bracket':['bracket','wheel','axle','pin_P','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore'],'yoke3':['y3_aft','y3_fore']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('P','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
