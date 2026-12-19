@@ -62,9 +62,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="top" aria-pressed="false">Top</button>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
-        <button type="button" id="well" aria-pressed="true">Wheel wells</button>
+        <button type="button" id="well" aria-pressed="true">Fuselage</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#7fa7d8"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -104,14 +104,14 @@ renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
-const FIT_W=33, FIT_H=25, CY=-40;   // half-extents of the assembly to keep in view, and its centre height
+const FIT_W=34, FIT_H=32, CY=-30;   // half-extents of the assembly to keep in view, and its centre height
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-60);scene.add(sun2);
-const COLORS={chrome:0xe4e8ee,part:0x8c5e1a,metal:0x77818e,wheel:0x2b2d33,plate:0x9fb7d9};
+const COLORS={fuselage:0xb9c6d6,well:0x6f9ad3,chrome:0xe4e8ee,part:0x8c5e1a,metal:0x77818e,wheel:0x2b2d33,plate:0x9fb7d9};
 const mats={};
-function mat(kind){if(!mats[kind]){const m=new THREE.MeshStandardMaterial({color:COLORS[kind],metalness:kind==='metal'?0.55:kind==='chrome'?0.3:0.05,roughness:kind==='metal'?0.35:kind==='chrome'?0.15:0.6,side:THREE.DoubleSide});if(kind==='plate'){m.transparent=true;m.opacity=0.32;m.depthWrite=false}mats[kind]=m}return mats[kind]}
+function mat(kind){if(!mats[kind]){const m=new THREE.MeshStandardMaterial({color:COLORS[kind],metalness:kind==='metal'?0.55:kind==='chrome'?0.3:0.05,roughness:kind==='metal'?0.35:kind==='chrome'?0.15:0.6,side:THREE.DoubleSide});if(kind==='plate'){m.transparent=true;m.opacity=0.32;m.depthWrite=false}if(kind==='fuselage'){m.transparent=true;m.opacity=0.18;m.depthWrite=false}if(kind==='well'){m.transparent=true;m.opacity=0.38;m.depthWrite=false}mats[kind]=m}return mats[kind]}
 const HL=new THREE.MeshStandardMaterial({color:0xff5a4e,roughness:.5,side:THREE.DoubleSide,emissive:0x551111});
 function geo(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(dec(p.t,Uint32Array),1));g.computeVertexNormals();return g}
 const byName={}; const bodies=[]; const plates=[];
@@ -139,22 +139,10 @@ const gz=D.ground_z;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshStandardMaterial({color:0x6b7d5a,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));
 ground.rotation.x=-Math.PI/2;ground.position.set(0,gz,0);scene.add(ground);
 const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
-// wheel wells: cavity 1/32 in around the stowed tire, from its floor out to the fuselage skin line (assumed at the patent flush line)
-const GAP=25.4/32, FLUSH=1.79;   // patent flush line, from the tire's inner face
+// round fuselage and wheel wells (fixed meshes from cad/fus_mesh.py)
 const wells=[];
-(()=>{const st=D.stowed,ax=st.axis,c=st.center,tw=D.wheel.profile.reduce((m,p)=>Math.max(m,p[1]),0),R=Math.max(...D.wheel.profile.map(p=>p[0]))+GAP;
-  const SKIN=tw;                    // fuselage side flush with the stowed tire's outer face
-  const inner=-tw/2-GAP, outer=-tw/2+SKIN, depth=outer-inner;
-  for(const sgn of [1,-1]){
-    const g=new THREE.Group();
-    const cup=new THREE.Mesh(new THREE.CylinderGeometry(R,R,depth,72,1,true),new THREE.MeshStandardMaterial({color:0x7fa7d8,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));cup.position.y=inner+depth/2;
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(R,72),cup.material);floor.rotation.x=Math.PI/2;floor.position.y=inner;
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(R,0.22,8,96),new THREE.MeshBasicMaterial({color:0x2f5f9e}));rim.rotation.x=Math.PI/2;rim.position.y=outer;
-    g.add(cup,floor,rim);g.matrixAutoUpdate=false;
-    const M=new THREE.Matrix4().copy(S);if(sgn<0)M.multiply(MX);M.multiply(axisFrame(c,ax));g.matrix.copy(M);scene.add(g);wells.push(g);
-  }
-  $('wellnote').textContent=`Wheel wells: a ${(2*R/25.4).toFixed(3)} in (${(2*R).toFixed(2)} mm) cutout, ${(depth/25.4).toFixed(3)} in (${depth.toFixed(2)} mm) deep, leaving 1/32 in around the rounded tire. The fuselage sides are flush with the outer face of the stowed 0.2 in tire: ${((SKIN-FLUSH)/25.4).toFixed(3)} in per side, ${(2*(SKIN-FLUSH)/25.4).toFixed(3)} in wider overall than the patent's flush line.`;
-})();
+for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}
+$('wellnote').textContent=`Round fuselage, ${(2*D.fus.R/25.4).toFixed(3)} in diameter (${(2*D.fus.R/25.4*32/12).toFixed(1)} ft full scale). Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from the horizontal radius down to 45°, with 1/32 in around the tire. The stowed wheel tilts ${D.fus.tilt.toFixed(1)}° to lie along the skin. To get that tilt the build departs from the patent: the crank pivot A is 0.171 in further outboard and yoke 4's pivot D4 0.171 in further inboard (crank 6 is 9.10 mm, yoke 4 is 17.28 mm, up-stop at 111° of crank travel).`;
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;

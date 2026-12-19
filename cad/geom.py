@@ -6,6 +6,13 @@ C6,C5,Y4,Y3,AX = 186,187.27,238.31,188,93.77
 P0=(378,822); Q0=(393,912)
 WA,WB,WANG,WR,WT = 112,-60,math.radians(196),183,33
 th0=math.atan2(P0[1]-A[1],P0[0]-A[0]); th1=math.radians(197.03)
+# ---- build geometry (departs from the patent so the stowed wheel tilts 22.3 deg to follow the round fuselage):
+# crank pivot A moved 80 units (4.34 mm) outboard, yoke-4 pivot D4 moved 80 units inboard; hinge 16, P0 and Q0
+# in the gear-down pose are unchanged, so crank 6 and yoke 4 lengths are re-derived; up-stop at 111 deg of crank travel.
+_H0=(A[0]+C6*math.cos(th0),A[1]+C6*math.sin(th0))
+A=(A[0]+80,A[1]); D4=(D4[0]-80,D4[1])
+C6=math.hypot(_H0[0]-A[0],_H0[1]-A[1]); Y4=math.hypot(P0[0]-D4[0],P0[1]-D4[1])
+th0=math.atan2(_H0[1]-A[1],_H0[0]-A[0]); th1=th0+math.radians(111.0)
 def hyp(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
 def circ(c1,r1,c2,r2,ref):
     d=hyp(c1,c2); dx=(c2[0]-c1[0])/d; dy=(c2[1]-c1[1])/d
@@ -23,8 +30,11 @@ def poses(n=2000):
         W=(P[0]+WA*ux+WB*nx,P[1]+WA*uy+WB*ny); ang=math.atan2(uy,ux)+WANG
         out.append(dict(i=i,th=th,H=H,P=P,Q=Q,W=W,ang=ang))
     return out
+XSHIFT = 2.019   # each leg moved outboard (mm) so the stowed, tilted tire lies on the fuselage skin
+R_FUS = 28.001   # round fuselage radius (mm): wheel well spans 0..45 deg below horizontal, 1/32 in around the tire
+ZC = -28.161     # fuselage centre height (mm)
 def w(p):  # drawing (x right, y down) -> world (x outboard, z up), mm
-    return (p[0]*K, -p[1]*K)
+    return (p[0]*K + XSHIFT, -p[1]*K)
 
 def loaded(c):
     """Gear down on the ground: crank locked at th0, oleo shortened by fraction c (0.15 = fully loaded)."""
