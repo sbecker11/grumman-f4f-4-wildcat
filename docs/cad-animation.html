@@ -53,7 +53,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos"><span>Gear position <span id="posv" class="k"></span></span><input id="pos" type="range" min="0" max="230" value="0"></label>
-        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">1000%</span></span><input id="spd" type="range" min="10" max="1000" step="10" value="1000"></label>
+        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
         <button type="button" data-v="front" aria-pressed="true">Front</button>
@@ -165,7 +165,8 @@ function bodyMatrix(o,ang,side){
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
-let st={well:true,speed:10,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+const FULL_MS=3000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
+let st={well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
@@ -223,7 +224,8 @@ function update(){
   $('play').textContent=st.play?'Pause':'Play';$('play').setAttribute('aria-pressed',st.play);
   $('plates').setAttribute('aria-pressed',st.plates);$('hl').setAttribute('aria-pressed',st.hl);
 }
-$('spd').addEventListener('input',e=>{st.speed=+e.target.value/100;$('spdv').textContent=e.target.value+'%'});
+function spdLabel(){$('spdv').textContent=`${Math.round(st.speed*100)}% · ${(FULL_MS/1000/st.speed).toFixed(1)} s fuselage to ground`}
+$('spd').addEventListener('input',e=>{st.speed=+e.target.value/100;spdLabel()});spdLabel();
 // ---- drag a wheel (or any moving part) to move the gear; drag elsewhere orbits
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$('cv');
 const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);
@@ -255,7 +257,7 @@ addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
-  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
+  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
 $('pos').max=D.N;resize();setView('front');update();requestAnimationFrame(loop);
 </script>
