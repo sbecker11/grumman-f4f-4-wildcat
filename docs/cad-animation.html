@@ -208,8 +208,8 @@ function update(){
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
   // ground: only while the gear carries the aircraft, under the tires, strongest at full load
-  const onG=k<D.NL; ground.visible=gline.visible=onG;
-  if(onG){const z=D.ground_k[k];ground.position.y=gline.position.y=z;ground.material.opacity=0.28*P.load;gline.material.opacity=P.load}
+  const onG=k===0; ground.visible=gline.visible=onG;     // on the ground, full load, tires perpendicular to it
+  if(onG){ground.position.y=gline.position.y=D.ground_k[0];ground.material.opacity=0.3;gline.material.opacity=1}
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
   $('clr').textContent=r.minclr.toFixed(2)+' mm';
@@ -251,7 +251,7 @@ for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',
 addEventListener('resize',resize);
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
-  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=900}}update()}
+  if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
 $('pos').max=D.N;resize();setView('front');update();requestAnimationFrame(loop);
 </script>
