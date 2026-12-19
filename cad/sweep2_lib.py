@@ -15,12 +15,12 @@ for g in ps[::40]:
     for m in (s,s.mirror('YZ')):
         for dy in (-Y_PIN,Y_PIN+PLATE_T): pl=pl.cut(m.translate(V(0,dy,0)))
 FR=frame(lib,pl)
-BODY_OF={'crank':['crank_aft','crank_fore','pin_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
+BODY_OF={'crank':['crank_aft','crank_fore','pin_H'],'oleo':['oleo_cap','oleo_tube','oleo_gland'],'ofoot':['oleo_foot','oleo_piston'],
          'bracket':['bracket','wheel','axle','pin_P','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore'],'yoke3':['y3_aft','y3_fore']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('P','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
-LABEL={'crank_aft':'crank 6 link (aft)','crank_fore':'crank 6 link (fore)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston',
+LABEL={'crank_aft':'crank 6 link (aft)','crank_fore':'crank 6 link (fore)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'axle bracket 2','wheel':'wheel','y4_aft':'yoke 4 link (aft)','y4_fore':'yoke 4 link (fore)','y3_aft':'yoke 3 link (aft)','y3_fore':'yoke 3 link (fore)',
  'plate_aft':'pivot plate 9 (aft)','plate_fore':'pivot plate 8 (fore)'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),P=w(g['P']),Q=w(g['Q']))

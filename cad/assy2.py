@@ -57,8 +57,9 @@ def leg(lib,g,side=1):
     T432=0.125*25.4
     o['oleo_tube']=cyl(T432/2,(H[0]+u[0]*OLEO_SH,0,H[1]+u[1]*OLEO_SH),(u[0],0,u[1]),OLEO_CYL).cut(
                    cyl(ID432/2,(H[0],0,H[1]),(u[0],0,u[1]),L))                       # 4/32 cylinder, fixed to the cap
-    o['oleo_piston']=cyl(T332/2,(P[0]-u[0]*OLEO_SH,0,P[1]-u[1]*OLEO_SH),(-u[0],0,-u[1]),OLEO_PISTON).cut(
-                   cyl(ID332/2,(P[0],0,P[1]),(-u[0],0,-u[1]),L))                     # 3/32 piston, fixed to the foot
+    o['oleo_piston']=cyl(ROD_D/2-0.005,(P[0]-u[0]*(OLEO_SH-1.0),0,P[1]-u[1]*(OLEO_SH-1.0)),(-u[0],0,-u[1]),OLEO_PISTON+1.0)   # 1/16 rod, fixed to the foot
+    gb=OLEO_SH+OLEO_CYL-GLAND
+    o['oleo_gland']=cyl(T332/2,(H[0]+u[0]*gb,0,H[1]+u[1]*gb),(u[0],0,u[1]),GLAND).cut(cyl(ID332/2,(H[0],0,H[1]),(u[0],0,u[1]),L))   # sleeve inside the cylinder
     o['bracket']=place(lib['bracket'],P,0,sub(Q,P))
     o['pin_H']=ypin(H,-(Y_L1+TL/2),Y_L1+TL/2)
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
