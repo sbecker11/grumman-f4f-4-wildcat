@@ -104,7 +104,8 @@ renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
-const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,-36,0);
+const FIT_W=33, FIT_H=25, CY=-40;   // half-extents of the assembly to keep in view, and its centre height
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-60);scene.add(sun2);
@@ -192,11 +193,13 @@ $('tb').innerHTML=[...free,...pinned].map(r=>`<tr data-k="${r.k}"><td>${nice(r.a
 for(const tr of document.querySelectorAll('#tb tr'))tr.addEventListener('click',()=>{st.play=false;st.k=+tr.dataset.k;update()});
 function setView(v){
   st.view=v;const d=120;
-  const P={front:[0,-36,d],side:[d,-36,0.01],iso:[d*.62,-36+d*.42,d*.66],top:[0,-36+d,0.01]}[v];
-  cam.position.set(...P);cam.up.set(0,1,0);ctl.target.set(0,-36,0);ctl.update();
+  const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d*.62,CY+d*.42,d*.66],top:[0,CY+d,0.01]}[v];
+  cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
-function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=30;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix()}
+// fit the whole assembly (both wheels, ground to pivot plates) whatever the panel's shape
+function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=Math.max(FIT_H,FIT_W/a);
+  cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
   for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
@@ -249,6 +252,7 @@ $('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 addEventListener('resize',resize);
+new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*0.02*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
