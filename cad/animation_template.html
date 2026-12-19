@@ -53,7 +53,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos"><span>Gear position <span id="posv" class="k"></span></span><input id="pos" type="range" min="0" max="230" value="0"></label>
-        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">90%</span></span><input id="spd" type="range" min="10" max="1000" step="10" value="90"></label>
+        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k">1000%</span></span><input id="spd" type="range" min="10" max="1000" step="10" value="1000"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
         <button type="button" data-v="front" aria-pressed="true">Front</button>
@@ -165,7 +165,7 @@ function bodyMatrix(o,ang,side){
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
-let st={well:true,speed:0.9,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+let st={well:true,speed:10,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
