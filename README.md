@@ -16,6 +16,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
+| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
@@ -81,4 +82,5 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 - [x] Fit link lengths to patent Fig. 1 (agree within about 3% between the left and right legs)
 - [x] Animate front and side views, with the up-stop and the oleo under load
 - [x] Patent-only design: build lengths scaled from a 25 in wheel (0.781 in) with a 26 in wheel well
-- [ ] Design printed clevis joints and the up-stop; choose K&S tube sizes; STEP + STL export
+- [x] Printed parts + hardware list, STEP + STL export, full-sweep collision check (`cad/`)
+- [ ] Drive (sheave / crank on shaft A) and the up-stop

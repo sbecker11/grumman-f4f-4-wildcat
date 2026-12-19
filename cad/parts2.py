@@ -1,0 +1,71 @@
+# Printed parts, v2: flat links in fore/aft layers. Units mm.
+import math, cadquery as cq
+from cadquery import Solid, Vector as V
+from geom import *
+
+PIN_D=1.5875; DRILL_D=1.60; PRINT_D=1.30
+T332,T532=0.093*25.4,0.15625*25.4; WALL_T=0.014*25.4
+ID532=T532-2*WALL_T                  # 3.26 mm
+RE=1.45; TL=0.80; LW=1.0             # eye radius, link thickness, link half-width
+CLR=0.15
+R_OLEO=T532/2                        # 1.98
+# half-side layers |y| (centres)
+Y_L1=R_OLEO+CLR+TL/2                 # 2.53 crank bars (H..A) and bracket plates (P..Q)
+Y_L2=Y_L1+TL/2+CLR+TL/2              # 3.48 yoke 4 (P..D4) ; spacer at Q
+Y_L3=Y_L2+TL/2+CLR+TL/2              # 4.43 yoke 3 (Q..D3)
+Y_PIN=Y_L3+TL/2+CLR                  # 4.98 plate inner face
+PLATE_T=1.0
+OLEO_SH=2.0                          # oleo end shoulder from the pin centre
+OLEO_TUBE=C5*K-2*OLEO_SH
+
+def cyl(r,p,d,L): return Solid.makeCylinder(r,L,V(*p),V(*d).normalized())
+def box(x0,x1,y0,y1,z0,z1): return Solid.makeBox(x1-x0,y1-y0,z1-z0,V(x0,y0,z0))
+def yhole(x,z,hd,y0=-30,y1=30): return cyl(hd/2,(x,y0,z),(0,1,0),y1-y0)
+def fuse(*s):
+    r=s[0]
+    for t in s[1:]: r=r.fuse(t)
+    return r.clean()
+def eye(y,t,x=0,z=0,r=RE): return cyl(r,(x,y-t/2,z),(0,1,0),t)
+
+def flat_link(L,hd):
+    """Flat link, pin-to-pin L, centred on y=0 (thickness TL). Printed, or flattened 3/32 tube."""
+    s=fuse(eye(0,TL),eye(0,TL,x=L),box(0,L,-TL/2,TL/2,-LW,LW))
+    return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
+
+def oleo_end(hd):
+    """Oleo cap / foot: round barrel (OD = 5/32 tube) with a cross hole, plug into the 5/32 tube."""
+    r=R_OLEO
+    # small rounded end (r=RE) so the two hinge-16 ends pass each other near the centre line when retracted
+    s=fuse(cyl(RE,(0,-r,0),(0,1,0),2*r), Solid.makeCone(RE-0.05,r,1.45,V(-0.25,0,0),V(1,0,0)), cyl(r,(1.15,0,0),(1,0,0),OLEO_SH-1.15),
+           cyl(ID532/2-0.06,(OLEO_SH-0.1,0,0),(1,0,0),2.6))
+    return s.cut(yhole(0,0,hd))
+
+def bracket(hd, axle_hd):
+    """Axle bracket 2 (local: P at origin, X toward Q). Two side plates in layer 1,
+    a centre block at Q carrying the wheel axle on the patent line, stub pins at Q from each side."""
+    g=poses(4)[0]; P=w(g['P']); Q=w(g['Q']); L=AX*K
+    ux=(Q[0]-P[0])/L; uz=(Q[1]-P[1])/L
+    loc=lambda vx,vz:(vx*ux+vz*uz, -vx*uz+vz*ux)
+    a=g['ang']+math.pi/2; al=loc(math.cos(a),-math.sin(a))
+    W=w(g['W']); Wl=loc(W[0]-P[0],W[1]-P[1])
+    if (Wl[0]-L)*al[0]+Wl[1]*al[1]<0: al=(-al[0],-al[1])
+    t_face=(Wl[0]-L)*al[0]+Wl[1]*al[1]-WT*K/2-0.25       # from Q along the axle to 0.25 short of the wheel
+    yi=Y_L1-TL/2                                          # 2.13: inner face of the side plates
+    plates=[fuse(eye(s*Y_L1,TL),eye(s*Y_L1,TL,x=L),box(0,L,s*Y_L1-TL/2,s*Y_L1+TL/2,-RE,RE)) for s in (1,-1)]
+    blk=fuse(cyl(RE+0.1,(L,-yi,0),(0,1,0),2*yi),
+             cyl(1.55,(L-0.6*al[0],0,-0.6*al[1]),(al[0],0,al[1]),0.6+t_face))
+    s=fuse(*plates,blk)
+    s=s.cut(yhole(0,0,hd))                                               # P pin (through)
+    for sg in (1,-1):                                                    # Q stub pins: blind, stop 0.75 mm from the axle bore
+        y0=sg*(axle_hd/2+0.75); s=s.cut(cyl(hd/2,(L,min(y0,sg*10),0),(0,1,0),abs(sg*10-y0)))
+    s=s.cut(cyl(axle_hd/2,(L-1.2*al[0],0,-1.2*al[1]),(al[0],0,al[1]),t_face+3))   # axle bore, open toward the wheel
+    return s, dict(L=L,al=al,t_face=t_face)
+
+def plate(hd, wheel_cut=None):
+    from shapely.geometry import MultiPoint
+    pts=[w(p) for p in (A,D4,D3)]; pts+=[(-x,z) for x,z in pts]
+    poly=MultiPoint(pts).convex_hull.buffer(2.8,quad_segs=12)
+    s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
+    if wheel_cut is not None: s=s.cut(wheel_cut)
+    for x,z in pts: s=s.cut(yhole(x,z,hd))
+    return s
