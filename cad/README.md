@@ -1,24 +1,44 @@
-# Printed parts for the patent gear, 1:32
+# Printed parts for the photo-fitted gear, 1:32
 
-Everything here comes from the patent drawing (US 1,859,624, Fig. 1 and 2), scaled so the wheel is a 25 in tire at 1:32 (0.781 in). There is one deliberate change from the patent, so the stowed wheel follows a round fuselage (see below). Units in all files are **mm**.
+The gear is designed to match the real airplane at rest. The reference is US Navy photo **NH 97483**, a head-on shot of a parked F4F-3 (public domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grumman_F4F-3_Wildcat_front_view,_in_1942-1943_(NH_97483).jpg)). The patent's proportions are no longer used. Units in all files are **mm**. The wheel is a 25 in tire at 1:32 (0.781 in), 0.2 in wide.
 
-## Round fuselage and the one change from the patent
+## What the photo gives
 
-The fuselage is circular, **2.205 in (56.0 mm) in diameter** (70.6 in full scale). Each wheel well is a 0.844 in cutout (the tire plus 1/32 in all round). In the front view it runs from the horizontal radius down to 45°. A wheel lying along that part of the skin has to stow tilted about 22.5° (top outward), but the patent linkage can only tilt it about 7°.
+Measured on the 3840 px original at 0.1034 mm per pixel on the model. The scale is the average of the tire diameter and the 38 ft span, which agree within about 8%.
 
-So the build moves two pivots and keeps everything else:
+| Full scale | From the photo | Model |
+|---|---|---|
+| Track, tire centre to centre | 84.6 in | 67.4 mm (84.9 in) |
+| Belly to ground, loaded | 39.2 in | 31.3 mm (39.5 in) |
+| Fuselage width at the gear | 60.7 in | round, 48.18 mm (1.897 in) diameter |
 
-- **Crank pivot A** (sheave 7) moves **0.171 in (4.34 mm) outboard**.
-- **Yoke 4's fuselage pivot D4** moves **0.171 in (4.34 mm) inboard**.
-- Hinge 16, the axle top P and the heel Q stay exactly where the patent has them in the gear-down pose. So **crank 6 becomes 9.10 mm** (was 10.08) and **yoke 4 becomes 17.28 mm** (was 12.92). Yoke 3, the oleo and bracket 2 are unchanged.
-- The wheels still stand vertical at full load (0.2°). The up-stop is now at **111° of crank travel** (was 132.5°), where the stowed wheel is tilted 22.6°.
-- Both legs sit 2.02 mm further outboard, so the stowed tire lies on the skin.
+The visible joints are fixed to the photo in the loaded (on-the-ground) pose: oleo bottom **J1**, top of the knuckle **J2**, knuckle/lower-tube joint **J3**, the wheel, and the directions of the oleo, both upper tubes and the lower tube. The page shows an outline traced from the photo under the animated parts (front view, **Photo outline** button).
 
-Regenerate from the scripts in this folder (CadQuery):
+## The linkage (as seen in the photo)
+
+- **Oleo** (one per side): from a hidden **crank** (sheave) near the top of the fuselage down to J1. 23.64 mm extended, 20.10 mm loaded (15% stroke).
+- **Upper frame**: a rigid triangle pivoting on the keel inside the fuselage at **D4**, with eyes at J1 and J2. This is the photo's two upper tubes plus the short J1–J2 member. D4 to J1 is 22.48 mm.
+- **Axle knuckle**: hinges on the upper frame at J2. J2 to J3 is 6.07 mm. The axle sits below and outboard of J3, as on the real airplane.
+- **Lower tubes**: J3 to **D3**, 28.11 mm. D3 is on the keel fitting just under the belly (the photo's lightened plates). The pivot plates have a tab below the belly to carry it.
+- **Crank**: 19.90 mm. It turns **123°** from gear down to gear up.
+
+The hidden pivots (crank A, D4, D3) and the strut lengths were fitted by `fit2.py` (on top of `fit_photo.py`) so the gear folds into the round fuselage. The fit enforces these rules:
+- every part clears the tires and the other leg;
+- nothing crosses the skin except at a wheel well or the strut slot;
+- the pivots sit on the plates;
+- the stowed tire lies flush in the fuselage side.
+
+`show3.py` prints the pivots and poses.
+
+**Stowed**, the wheel sits in a side well just below the wing root, 20.8° from vertical. Each well is a 0.844 in cutout, the tire plus 1/32 in all round, from 1° to 54° below horizontal. Below it, a strut slot 0.206 in wide (fore and aft) runs from 50° to 80° below horizontal.
+
+## Regenerate
 
 ```sh
-cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && pip install cadquery shapely trimesh && python3 export.py && python3 sweep2.py && python3 patch_data.py && python3 build_animation.py
+cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && pip install cadquery shapely scipy numba && python3 fit2.py 2 120 && python3 export.py && python3 fus_mesh.py && for a in $(seq 0 4 115); do python3 sweep_chunk.py $a $((a+4)); done && python3 sweep_merge.py && python3 patch_fus.py && python3 build_animation.py
 ```
+
+`fit2.py` writes `fit2_<seed>.json`. `geom.py` holds the chosen fit (seed 2) as literals. `sweep_chunk.py` runs the overlap/clearance sweep in chunks so it can run in parallel; `sweep_merge.py` collects them into `anim_data2.json`.
 
 ## How it goes together
 
@@ -26,35 +46,27 @@ Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft. The link
 
 | Layer | Distance from centre | What's in it |
 |---|---|---|
-| Centre | 0 to 1.98 mm | Oleo strut 5 (1/16 cylinder over a sliding 0.020 in rod, on printed end fittings); axle block of bracket 2 |
-| 1 | 2.13 to 2.93 mm | Crank 6 links (A to hinge 16); side plates of bracket 2 (P to Q) |
-| 2 | 3.08 to 3.88 mm | Yoke 4 links (D4 to P); the bracket's bosses at Q |
-| 3 | 4.03 to 4.83 mm | Yoke 3 links (D3 to Q) |
-| Plate | 4.98 to 5.98 mm | Pivot plates for bulkheads 8 and 9, which carry A, D4 and D3 for both legs |
+| Centre | 0 to 1.98 mm | Oleo (1/16 cylinder over a sliding 0.020 in rod, on printed end fittings); knuckle web and axle boss |
+| 1 | 2.13 to 2.93 mm | Crank links (A to H); knuckle side plates (J2 to J3) |
+| 2 | 3.08 to 3.88 mm | Upper frame (D4, J1, J2) |
+| 3 | 4.03 to 4.83 mm | Lower tube links (D3 to J3) |
+| Plate | 4.98 to 5.98 mm | Pivot plates for both legs, carrying A, D4 and D3 |
 
-There are no loose spacers. The crank and yoke 4 links have a bearing boss that runs on the pivot plate, and the bracket has bosses at Q that the yoke 3 links bear on. Each yoke and crank is a **pair** of identical links: the fore one is the aft one flipped over. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
+The crank links and the upper frames have a bearing boss that runs on the pivot plate. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
 
-The wheel axle sits exactly on the patent line through the heel Q. The heel pin is therefore split into two stub pins, one glued into each side of the bracket.
+**Oleo:** a working slide. The 1/16" tube cylinder (15.50 mm) is glued onto the cap. The 0.020" music-wire piston is glued 1 mm deep into the foot and shows 15.45 mm. It travels 3.55 mm from extended to fully loaded. There's no spring yet, so the model sits at full load under its own weight.
 
-**Tire:** 0.2 in wide, with rounded shoulders and a dished hub. Its inner face is where the patent wheel's was, and the extra width grows outward, away from the fuselage.
+## Printed parts (`print/`, STEP and STL; run `export.py`)
 
-**Oleo:** a working slide. A 2.8 mm piece of 1/16" tube (the cylinder) is glued onto the cap. The piston is 0.020" music wire glued 1 mm deep into a socket in the foot. It slides loosely in the cylinder's 0.88 mm bore and is kept in line by the linkage. The end fittings are 1/16" in diameter to match. Between 1.8 and 3.4 mm of rod shows below the cylinder. It travels 1.52 mm, from 10.15 mm extended to 8.63 mm fully loaded (15%), where the wheels stand vertical. At full load 0.23 mm is left at the top. At full extension 0.65 mm of rod is still inside the cylinder, so it relies on the linkage to stay in line (or glue it at the loaded length for a static model). The cap's plug is 0.4 mm long. There's no spring yet, so the model sits at full load under its own weight.
-
-## Overlap check
-
-`sweep2.py` moves both legs from fully loaded on the ground, through liftoff, to gear up (231 steps). At every step it tests every pair of solids for overlap and measures the closest approach. `build_animation.py` writes the result into `docs/cad-animation.html`.
-
-## Printed parts (`print/`, STEP and STL)
-
-| File | Qty |
+| Part | Qty |
 |---|---|
-| crank_6_link (with bearing boss), 9.10 mm pin to pin | 4 |
-| yoke_4_link (with bearing boss), 17.28 mm pin to pin | 4 |
-| yoke_3_link | 4 |
-| oleo_cap (carries the 1/16 cylinder) | 2 |
-| oleo_foot (socket for the 0.020 rod) | 2 |
-| axle_bracket_2 | 2 |
-| pivot_plate_8_9 (round bulkhead disc, 54.4 mm (2.14 in) across, just inside the fuselage skin; notched where the wheels pass) | 2 |
+| crank link (with bearing boss), 19.90 mm pin to pin | 4 |
+| upper frame, triangle D4–J1–J2, D4 to J1 22.48 mm (2 with the boss aft, 2 with it fore) | 4 |
+| lower tube link, 28.11 mm pin to pin | 4 |
+| oleo cap (carries the 1/16 cylinder) | 2 |
+| oleo foot (socket for the 0.020 rod) | 2 |
+| axle knuckle | 2 |
+| pivot plate (round bulkhead disc just inside the skin, keel tab for D3, notched where the wheels pass) | 2 |
 
 Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is the service minimum. Drill each one to **#60 (0.040")** with a pin vise for a free fit on the 0.039" wire.
 
@@ -62,17 +74,19 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 
 | Item | Stock | Qty | Length |
 |---|---|---|---|
-| Pin H (hinge 16) | 0.039" music wire | 2 | 5.87 mm (0.231") |
-| Pin P (axle top) | 0.039" music wire | 2 | 7.77 mm (0.306") |
-| Stub pin Q (axle heel), glued in bracket | 0.039" music wire | 4 | 3.79 mm (0.149") |
-| Stub pin D4, glued in plate | 0.039" music wire | 4 | 2.90 mm (0.114") |
-| Stub pin D3, glued in plate | 0.039" music wire | 4 | 1.95 mm (0.077") |
-| Shaft A (sheave 7), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm (0.471") + drive |
-| Wheel axle | 0.039" music wire | 2 | about 7 mm (0.28") |
-| Oleo cylinder 5 | 1/16" tube | 2 | 2.80 mm (0.110") |
-| Oleo piston rod 5 | 0.020" music wire | 2 | 5.00 mm (0.197"), 1.0 mm of it in the foot |
+| Pin H (crank to oleo) | 0.039" music wire | 2 | 5.87 mm |
+| Pin J1 (oleo foot, upper frame) | 0.039" music wire | 2 | 7.77 mm |
+| Pin J2 (knuckle hinge) | 0.039" music wire | 2 | 7.77 mm |
+| Stub pin J3, glued in the knuckle | 0.039" music wire | 4 | 3.54 mm |
+| Stub pin D4, glued in plate | 0.039" music wire | 4 | 2.90 mm |
+| Stub pin D3, glued in plate | 0.039" music wire | 4 | 1.95 mm |
+| Shaft A (sheave), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm + drive |
+| Wheel axle | 0.039" music wire | 2 | about 7.3 mm |
+| Oleo cylinder | 1/16" tube | 2 | 15.50 mm |
+| Oleo piston rod | 0.020" music wire | 2 | 16.45 mm (1.0 mm of it in the foot) |
 
 ## Not done yet
 
-- The drive (a sheave or crank arm on shaft A) and the up-stop at 111°.
-- Cutting the wheel wells into the kit fuselage at the positions and tilt shown in the animation (`fus_mesh.py` builds the shell and wells).
+- The drive (a sheave or crank arm on shaft A) and the up-stop at 123°.
+- Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
+- Re-running `export.py` for the new printed parts (`print/` still holds the old patent-based parts).

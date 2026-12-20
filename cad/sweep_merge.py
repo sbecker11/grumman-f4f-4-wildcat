@@ -1,6 +1,6 @@
 # Combine sweep_parts/*.json with the meshes/poses from sweep2_lib into anim_data2.json
 import json, glob
-from sweep2_lib import out, N
+from sweep2_lib import out, N, LABEL
 res=[]; pm={}
 for f in sorted(glob.glob('sweep_parts/*.json')):
     d=json.load(open(f)); res+=d['res']
@@ -9,7 +9,7 @@ for f in sorted(glob.glob('sweep_parts/*.json')):
 res.sort(key=lambda r:r['k']); assert [r['k'] for r in res]==list(range(N+1)), 'missing poses'
 out['sweep']=res
 out['pairs']=sorted([[*k.split('|'),round(d,4),kk] for k,(d,kk) in pm.items()],key=lambda r:r[2])[:40]
-out['labels']['oleo_tube']='oleo cylinder'; out['labels']['oleo_piston']='oleo piston'; out['labels']['bracket']='axle knuckle 2'
+out['labels']=dict(LABEL); out['labels']['oleo_tube']='oleo cylinder'; out['labels']['oleo_piston']='oleo piston'; out['labels']['bracket']='axle knuckle 2'
 # ground under the tires while the gear carries load
 from sweep2_lib import POSES, lib, NL
 from assy2 import wheel_solid
