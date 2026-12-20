@@ -25,6 +25,9 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:v
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .slide{flex:1 1 280px;display:flex;flex-direction:column;gap:2px;font-weight:600}
 input[type=range]{width:100%;accent-color:var(--acc)}
+.posw{position:relative;display:block;padding-top:14px}
+#pos{height:30px;margin:0;display:block}
+.diamond{position:absolute;top:3px;width:10px;height:10px;background:#d9480f;transform:translateX(-50%) rotate(45deg);pointer-events:none;border-radius:1px}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .stat:last-child{border-bottom:0}
 .stat b{font-variant-numeric:tabular-nums}
@@ -52,7 +55,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
-        <label class="slide" for="pos"><span>Gear position <span id="posv" class="k"></span></span><input id="pos" type="range" min="0" max="230" value="0"></label>
+        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><i id="posA" class="diamond" title="A: touchdown / liftoff (snaps here)"></i></span></label>
         <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
@@ -105,7 +108,7 @@ renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
-const FIT_W=46, FIT_H=44, CY=-40;   // half-extents of the assembly to keep in view, and its centre height
+const FIT_W=46, FIT_H=48, CY=-42;   // half-extents of the assembly to keep in view, and its centre height
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
@@ -229,9 +232,11 @@ function update(){
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
   // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
   // (k = NL, oleo fully extended, tires just touching). It sits under the tires at every step in between.
-  const kf=k, onG=kf<=D.NL+1e-6; ground.visible=gline.visible=onG;
-  if(onG){const G=D.ground_k,n=G.length,i=Math.min(Math.floor(kf),n-2),f=kf-i,gzk=G[i]+(G[i+1]-G[i])*f;   // interpolated; extrapolated past n-1 up to NL
-    ground.position.y=gline.position.y=gzk;ground.material.opacity=0.3;gline.material.opacity=1}
+  // and for 10% of the whole sequence beyond A (just after liftoff / just before touchdown), falling away and fading.
+  const AIR=Math.round(0.1*D.N), kf=k, onG=kf<=D.NL+AIR+1e-6; ground.visible=gline.visible=onG;
+  if(onG){const G=D.ground_k,n=G.length,gk=x=>{const i=Math.min(Math.floor(x),n-2),f=x-i;return G[i]+(G[i+1]-G[i])*f};   // interpolated; extrapolated past n-1 up to NL
+    if(kf<=D.NL){ground.position.y=gline.position.y=gk(kf);ground.material.opacity=0.3;gline.material.opacity=1}
+    else{const u=(kf-D.NL)/AIR;ground.position.y=gline.position.y=gk(D.NL)-5*u*u;ground.material.opacity=0.3*(1-0.7*u);gline.material.opacity=1-0.7*u}}
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
@@ -272,7 +277,7 @@ view.addEventListener('pointermove',e=>{
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
-$('pos').addEventListener('input',e=>{st.play=false;st.k=+e.target.value;update()});
+$('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;if(Math.abs(v-D.NL)<=Math.max(1,Math.round(D.N*0.025)))v=D.NL;st.k=v;update()});   // snaps to A (touchdown / liftoff)
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
 $('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
@@ -285,7 +290,9 @@ let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
-$('pos').max=D.N;resize();setView('front');update();requestAnimationFrame(loop);
+$('pos').max=D.N;
+{const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
+resize();setView('front');update();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
