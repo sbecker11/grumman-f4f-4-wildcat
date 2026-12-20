@@ -35,6 +35,19 @@ if ztop<1e9:
     ztop-=0.6                                             # and the top of the band, 0.6 mm clear of the crank, oleo and knuckle hinge
     cup=cup.cut(box(-60,60,-30,30,ztop,200))
 print('well band kept between z = %.2f and %.2f mm'%(zcut,ztop))
+# trim away the parts of the band that the upper frames (the top struts) sweep through: subtract the frame, grown by
+# 0.6 mm all round, at every 20th step of the retraction and through the oleo stroke (right leg; the left well mirrors)
+import parts2 as P2
+_sv=(P2.TL,P2.LW,P2.RE); P2.TL,P2.LW,P2.RE=P2.TL+1.2,P2.LW+0.6,P2.RE+0.6
+fat=P2.flat_tri(Y4*K,J2_LOCAL,DRILL_D); P2.TL,P2.LW,P2.RE=_sv
+ncut=0
+for gg in [loaded(0.15*(1-j/5)) for j in range(6)]+poses(2000)[::20]:
+    for sy in (1,-1):
+        c=place(fat,w(D4),sy*Y_L2,sub(w(gg['P']),w(D4)))
+        cb=cup.BoundingBox(); bb=c.BoundingBox()
+        if bb.xmax<cb.xmin or bb.xmin>cb.xmax or bb.zmax<cb.zmin or bb.zmin>cb.zmax or bb.ymax<cb.ymin or bb.ymin>cb.ymax: continue
+        if cup.intersect(c).Volume()>1e-6: cup=cup.cut(c); ncut+=1
+print('well band trimmed along the upper-frame path (%d cuts)'%ncut)
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
 pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
