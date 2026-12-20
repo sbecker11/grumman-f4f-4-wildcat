@@ -95,6 +95,13 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 | Oleo cylinder | 1/16" tube | 2 | 15.50 mm |
 | Oleo piston rod | 0.020" music wire | 2 | 16.45 mm (1.0 mm of it in the foot) |
 
+## Tweaks to revisit after test-fitting in the kit
+
+More adjustments are expected once the built gear is fitted into the Trumpeter fuselage. Noted so far:
+
+- **Stowed tire should sit slightly proud.** When fully retracted, both outer rim edges of each tire should be flush with the fuselage skin, or up to 1/32 in (0.79 mm) outside it. Now the upper edge is 1.47 mm inside and the lower edge 0.30 mm outside (tilt 20.8 deg). Stopping the crank early can't fix it, because the edges stay about 1.8 mm apart. The stowed tilt is about 5 deg off the skin's slope there. Fix: refit the hidden pivots with a stowed target of both rim edges at the skin + 0.79 mm, keeping the photo-matched down pose, then rerun the sweep (about 1 hour). Stopping the crank early does **not** meet this goal: it only moves the wheel along its path, and the edges stay 1.8 to 2.8 mm apart (at about 98.5% of the travel they are about 1 mm inside and 1.2 mm outside). Only the refit makes both edges equally proud.
+- **Kit backplate geometry.** The bulkhead now matches the kit's backplate size (1.7265 x 1.8055 in). The kit puts each leg's chain-driven sheave about 15.5 mm off centre and about 5 mm above the middle, but the fitted crank pivot A is 2.5 mm off centre. This is kept deliberately for now; revisit if the drive has to use the kit's chain layout.
+
 ## Not done yet
 
 - Possible future extension, parked: a keel fitting that retracts with the gear, so the lower pivots and the photo's triangular covers fold up inside the fuselage in flight. See `experiments/moving-keel/README.md` (prescribed motion: promising) and `experiments/keel-rocker/README.md` (a real rocker mechanism: blocked by collisions around the crank shaft and D4).

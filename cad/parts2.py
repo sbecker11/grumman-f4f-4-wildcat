@@ -93,10 +93,13 @@ def bracket(hd, axle_hd):
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint
     pts=[w(p) for p in (A,)]; pts+=[(-x,z) for x,z in pts]
-    # bulkhead plate: a disc just inside the round fuselage skin
+    # bulkhead: the kit's backplate, 1.7265 x 1.8055 in (43.85 x 45.86 mm), sitting flush on the inside of the
+    # fuselage bottom (its lower edge on the skin), modelled as an ellipse of those sizes
     from shapely.geometry import Point
-    poly=Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48)
-    # (plain disc: the lower-tube pivots D3 are carried by the keel web E7 below it)
+    from shapely import affinity
+    BP_W,BP_H,SKIN=1.7265*25.4,1.8055*25.4,0.35
+    poly=affinity.scale(Point(0,0).buffer(1.0,quad_segs=64),BP_W/2,BP_H/2).buffer(0)
+    poly=affinity.translate(poly,0,BELLY+SKIN+BP_H/2)
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
     for x,z in pts: s=s.cut(yhole(x,z,hd))
