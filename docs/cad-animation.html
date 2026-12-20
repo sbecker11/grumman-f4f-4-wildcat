@@ -29,6 +29,10 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 #pos{height:30px;margin:0;display:block}
 .diamond{position:absolute;top:1px;width:12px;height:12px;background:#d9480f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:0;padding:0}
 .diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
+.diamond.near{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
+.diamond.at{background:#ff6a2b;box-shadow:0 0 0 3px #ffb000,0 0 10px 3px rgba(255,176,0,.8)}
+.diamond.flash{animation:dflash .5s ease-out}
+@keyframes dflash{0%{box-shadow:0 0 0 0 rgba(255,176,0,1);transform:translateX(-50%) rotate(45deg) scale(1.6)}100%{box-shadow:0 0 0 10px rgba(255,176,0,0);transform:translateX(-50%) rotate(45deg) scale(1)}}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .stat:last-child{border-bottom:0}
 .stat b{font-variant-numeric:tabular-nums}
@@ -227,6 +231,9 @@ function update(){
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
   for(const p of plates)p.visible=st.plates;
   $('pos').value=k;
+  {const d=$('posA');d.classList.toggle('at',k===D.NL);                       // lit while the gear sits at A
+   if(update.pk!==undefined&&(update.pk-D.NL)*(k-D.NL)<0){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}   // flash when the gear passes A
+   update.pk=k}
   if(k<D.NL)$('posv').textContent=`on the ground, ${Math.round(P.load*100)}% load${k===0?' (wheels vertical)':''}`;
   else if(k===D.NL)$('posv').textContent='tires just touching the ground (touchdown / liftoff), oleo fully extended';
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
@@ -279,6 +286,9 @@ view.addEventListener('pointermove',e=>{
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
+{const wrap=document.querySelector('.posw'),d=$('posA');                     // diamond lights up when the cursor comes within 16 px of it
+ const near=e=>{const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;d.classList.toggle('near',Math.hypot(e.clientX-cx,(e.clientY-cy)*0.5)<16)};
+ wrap.addEventListener('pointermove',near);wrap.addEventListener('pointerleave',()=>d.classList.remove('near'))}
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;if(Math.abs(v-D.NL)<=Math.max(1,Math.round(D.N*0.025)))v=D.NL;st.k=v;update()});   // snaps to A (touchdown / liftoff)
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
