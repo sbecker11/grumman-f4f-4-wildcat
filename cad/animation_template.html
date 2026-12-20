@@ -162,13 +162,14 @@ const PHOTO=(()=>{const BW=D.fus.ZC-D.fus.R, ZB=0;   // placed in the plane of t
 const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
 // round fuselage and wheel wells (fixed meshes from cad/fus_mesh.py)
 const wells=[];
-for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}
+// (filled in after the fixed meshes are created below)
 $('wellnote').textContent=`Geometry fitted to the real airplane at rest (US Navy photo NH 97483): track ${(D.fus.track/25.4*32).toFixed(0)} in and belly ${(D.fus.belly/25.4*32).toFixed(0)} in off the ground, full scale. Round fuselage, ${(2*D.fus.R/25.4).toFixed(3)} in diameter (${(2*D.fus.R/25.4*32).toFixed(1)} in full scale). Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from ${(-D.fus.well[0]).toFixed(0)}° above to ${D.fus.well[1].toFixed(0)}° below horizontal, with 1/32 in around the tire; the stowed wheel stands ${Math.abs(D.fus.tilt).toFixed(1)}° from vertical. Below each well a ${(D.fus.slot[2]/25.4).toFixed(3)} in wide slot runs down to ${D.fus.slot[1]}° below horizontal for the struts.`;
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;
     const M=new THREE.Matrix4().copy(S);if(side==='L')M.multiply(MX);m.matrix.copy(M);m.userData={base:mat(p.kind)};scene.add(m);byName[side+'.'+n]=m;if(p.kind==='plate')plates.push(m)}
 }
+for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}   // fuselage shell and wells, for the Fuselage button
 {const bb=new THREE.Box3();for(const p of plates){p.updateMatrixWorld(true);bb.expandByObject(p)}if(!bb.isEmpty())PHOTO.position.z=bb.max.z+0.02}   // photo outline lies on the front face of the pivot plate
 function bodyMatrix(o,ang,side){
   const c=Math.cos(ang),s=Math.sin(ang);

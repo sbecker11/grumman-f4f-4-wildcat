@@ -9,8 +9,25 @@ GAP=25.4/32; RW=AM.TIRE_R+GAP; L=16.0
 inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0], Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])     # well floor centre
 fus=cyl(R_FUS,(0,-L,ZC),(0,1,0),2*L); fus_in=cyl(R_FUS-0.35,(0,-L,ZC),(0,1,0),2*L)
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
-wellR_in=cyl(RW-0.3,(inner[0]+0.3*ad[0],0,inner[1]+0.3*ad[1]),(ad[0],0,ad[1]),30)
-cup=wellR.cut(wellR_in).intersect(fus)
+# well wall: only the band of the cylinder that the stowed tire sits in (inner face - 1/32 in to outer face + 1/32 in),
+# trimmed to the inside of the fuselage; no floor
+BAND=AM.TIRE_W+2*GAP
+band=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),BAND).cut(cyl(RW-0.3,(inner[0]-ad[0],0,inner[1]-ad[1]),(ad[0],0,ad[1]),BAND+2))
+cup=band.intersect(fus)
+# cut away the bottom of the band where the lower struts (lower tube pair) pass through it during the sweep (both legs; the left well mirrors)
+lib2=library(DRILL_D,DRILL_D); zcut=-1e9
+for gg in [loaded(0.15*(1-j/5)) for j in range(6)]+poses(2000)[::25]:
+    for side in (1,-1):
+        for k,sol in leg(lib2,gg,side).items():
+            if not k.startswith('y3_'): continue
+            bb=sol.BoundingBox(); cb=cup.BoundingBox()
+            if bb.xmax<cb.xmin or bb.xmin>cb.xmax or bb.zmax<cb.zmin or bb.zmin>cb.zmax: continue
+            x=cup.intersect(sol)
+            if x.Volume()>1e-5: zcut=max(zcut,x.BoundingBox().zmax)
+if zcut>-1e9:
+    zcut+=0.6                                             # 0.6 mm clear of the highest strut crossing
+    cup=cup.cut(box(-60,60,-30,30,-200,zcut))
+print('well band cut below z = %.2f mm'%zcut if zcut>-1e9 else 'no strut crosses the well band')
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
 pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
