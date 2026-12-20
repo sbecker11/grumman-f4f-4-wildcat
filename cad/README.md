@@ -50,15 +50,19 @@ Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft. The link
 | 1 | 2.13 to 2.93 mm | Crank links (A to H); knuckle side plates (J2 to J3) |
 | 2 | 3.08 to 3.88 mm | Upper frame (D4, J1, J2) |
 | 3 | 4.03 to 4.83 mm | Lower tube links (D3 to J3) |
-| Plate | 4.98 to 5.98 mm | Pivot plates for both legs, carrying A and D4; E7's ears, carrying D3 |
+| Ears | 4.98 to 5.98 mm | Ears of the keel web E7 (carrying D3 and D4) and of the spine web (carrying A), fore and aft of the links |
 
-The crank links and the upper frames have a bearing boss that runs on the pivot plate. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
+The crank links and the upper frames have a bearing boss that runs on the web ears. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
 
 **Oleo:** a working slide. The 1/16" tube cylinder (15.50 mm) is glued onto the cap. The 0.020" music-wire piston is glued 1 mm deep into the foot and shows 15.45 mm. It travels 3.55 mm from extended to fully loaded. There's no spring yet, so the model sits at full load under its own weight.
 
-## Keel web E7
+## Bulkhead, keel web E7 and spine web
 
-Like the kit's part E7, a vertical web on the centre line, **0.882 in (22.4 mm) long fore and aft**, 1.0 mm thick, glued at right angles to the bottom of both round pivot plates. It reaches 4.9 mm below the belly. In the plane of each plate it carries an ear holding both legs' lower-tube pivots D3. The kit's own E7 can stand in for the web if its holes are redrilled. Its size and position are otherwise free, since everything here is fabricated. The lightened triangular fins in the photo belong to the lower frames (kit part C35), not to the keel.
+- **Round bulkhead**: one disc just inside the skin, **aft of the wheel wells**, its front face 11.0 mm aft of the gear's centre plane. It needs no wheel notches. The sheave shafts A pass through it, so the drive can sit behind it.
+- **Keel web E7**: like the kit's part E7, a vertical web on the centre line, **0.882 in (22.4 mm) long**, 1.0 mm thick, running forward from the bottom of the bulkhead at right angles to it. It reaches 4.9 mm below the belly. Its two ears, in the planes fore and aft of the links, carry both legs' lower-tube pivots D3 and upper-frame pivots D4.
+- **Spine web**: the same along the top of the fuselage, its ears carrying both legs' crank (sheave) pivots A.
+
+The webs' size and position are otherwise free, since everything here is fabricated. The kit's own E7 can stand in for the keel web if its holes are redrilled. The lightened triangular fins in the photo belong to the lower frames (kit part C35), not to the keel.
 
 ## Printed parts (`print/`, STEP and STL; run `export.py`)
 
@@ -70,8 +74,9 @@ Like the kit's part E7, a vertical web on the centre line, **0.882 in (22.4 mm) 
 | oleo cap (carries the 1/16 cylinder) | 2 |
 | oleo foot (socket for the 0.020 rod) | 2 |
 | axle knuckle | 2 |
-| pivot plate (round bulkhead disc just inside the skin, notched where the wheels pass) | 2 |
+| round bulkhead, just inside the skin, aft of the wheel wells (hole for each sheave shaft) | 1 |
 | keel web E7 (see below) | 1 |
+| spine web (see below) | 1 |
 
 Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is the service minimum. Drill each one to **#60 (0.040")** with a pin vise for a free fit on the 0.039" wire.
 
@@ -83,9 +88,9 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 | Pin J1 (oleo foot, upper frame) | 0.039" music wire | 2 | 7.77 mm |
 | Pin J2 (knuckle hinge) | 0.039" music wire | 2 | 7.77 mm |
 | Stub pin J3, glued in the knuckle | 0.039" music wire | 4 | 3.54 mm |
-| Stub pin D4, glued in plate | 0.039" music wire | 4 | 2.90 mm |
+| Stub pin D4, glued in E7's ears | 0.039" music wire | 4 | 2.90 mm |
 | Stub pin D3, glued in E7's ears | 0.039" music wire | 4 | 1.95 mm |
-| Shaft A (sheave), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm + drive |
+| Shaft A (sheave), from the spine's fore ear through the bulkhead, plus whatever the drive needs | 0.039" music wire | 2 | 19.0 mm + drive |
 | Wheel axle | 0.039" music wire | 2 | about 7.3 mm |
 | Oleo cylinder | 1/16" tube | 2 | 15.50 mm |
 | Oleo piston rod | 0.020" music wire | 2 | 16.45 mm (1.0 mm of it in the foot) |

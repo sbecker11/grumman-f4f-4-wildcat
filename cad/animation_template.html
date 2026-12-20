@@ -177,7 +177,7 @@ for(const [n,p] of Object.entries(D.fixed)){
     const M=new THREE.Matrix4().copy(S);if(side==='L')M.multiply(MX);m.matrix.copy(M);m.userData={base:mat(p.kind)};scene.add(m);byName[side+'.'+n]=m;if(p.kind==='plate')plates.push(m)}
 }
 for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}   // fuselage shell and wells, for the Fuselage button
-{const bb=new THREE.Box3();for(const p of plates){p.updateMatrixWorld(true);bb.expandByObject(p)}if(!bb.isEmpty())PHOTO.position.z=bb.max.z+0.02}   // photo outline lies on the front face of the pivot plate
+{const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
 function bodyMatrix(o,ang,side){
   const c=Math.cos(ang),s=Math.sin(ang);
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords

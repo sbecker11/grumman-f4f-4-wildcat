@@ -68,6 +68,7 @@ def leg(lib,g,side=1):
     return o
 def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D),'spine':spine_web(DRILL_D)}   # one round bulkhead aft of the wells; the webs carry the pivots
+    # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-(Y_PIN+PLATE_T),Y_AFT+PLATE_T+1.0)   # fore ear to through the bulkhead (drive aft of it)
-    return o
+    return {k:v.mirror('XZ') for k,v in o.items()}

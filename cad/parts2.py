@@ -123,7 +123,8 @@ def keel_e7(hd):
     """Keel web E7 (like the kit's part): runs forward from the bottom of the round bulkhead along the keel, 22.4 mm,
     1 mm thick; its ears carry both legs' lower-tube pivots D3 and upper-frame pivots D4."""
     d3,d4=w(D3),w(D4); bot=d3[1]-2.0
-    return _ears_web(hd,[d3,d4],bot,ZC-R_FUS+0.6,ear_bot=bot)
+    return _ears_web(hd,[d3,d4],bot,d4[1]+1.0,ear_bot=bot+2.0)    # web from 2 mm below D3 up past D4; ears end at the web bottom
 def spine_web(hd):
     """Spine web: the same at the top of the bulkhead, its ears carrying both legs' crank (sheave) shafts A."""
-    a=w(A); return _ears_web(hd,[a],a[1]-2.6,ZC+R_FUS-0.6,ear_top=ZC+R_FUS-0.8)
+    a=w(A); s=_ears_web(hd,[a],a[1]-2.6,ZC+R_FUS-0.6,ear_top=ZC+R_FUS-2.8)   # ears stay 0.8 mm inside the skin
+    return s.cut(box(-1.0,1.0,-1.6,1.6,ZC+R_FUS-4.2,ZC+R_FUS+1.0))   # notch at the top centre: the stowed oleo caps meet here
