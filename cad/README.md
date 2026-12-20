@@ -97,6 +97,8 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 
 ## Not done yet
 
+- Possible future extension, parked: a keel fitting that retracts with the gear, so the lower pivots and the photo's triangular covers fold up inside the fuselage in flight. See `experiments/moving-keel/README.md` (prescribed motion: promising) and `experiments/keel-rocker/README.md` (a real rocker mechanism: blocked by collisions around the crank shaft and D4).
+
 - The drive (a sheave or crank arm on shaft A) and the up-stop at 123°.
 - Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
 - Re-running `export.py` for the new printed parts (`print/` still holds the old patent-based parts).
