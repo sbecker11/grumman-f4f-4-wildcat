@@ -27,7 +27,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 input[type=range]{width:100%;accent-color:var(--acc)}
 .posw{position:relative;display:block;padding-top:14px}
 #pos{height:30px;margin:0;display:block}
-.diamond{position:absolute;top:3px;width:10px;height:10px;background:#d9480f;transform:translateX(-50%) rotate(45deg);pointer-events:none;border-radius:1px}
+.diamond{position:absolute;top:1px;width:12px;height:12px;background:#d9480f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:0;padding:0}
+.diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .stat:last-child{border-bottom:0}
 .stat b{font-variant-numeric:tabular-nums}
@@ -55,7 +56,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
-        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><i id="posA" class="diamond" title="A: touchdown / liftoff (snaps here)"></i></span></label>
+        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button></span></label>
         <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
@@ -277,6 +278,7 @@ view.addEventListener('pointermove',e=>{
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
+$('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;if(Math.abs(v-D.NL)<=Math.max(1,Math.round(D.N*0.025)))v=D.NL;st.k=v;update()});   // snaps to A (touchdown / liftoff)
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
