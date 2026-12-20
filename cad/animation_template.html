@@ -233,9 +233,12 @@ function update(){
   $('pos').value=k;
   {const d=$('posA');d.classList.toggle('at',k===D.NL);                       // lit while the gear sits at A
    if(update.pk!==undefined&&(update.pk-D.NL)*(k-D.NL)<0){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}   // flash when the gear passes A
+   if(update.pk!==undefined&&k!==update.pk)update.dir=Math.sign(k-update.pk);  // +1 toward gear-up (takeoff), -1 toward the ground (landing)
    update.pk=k}
-  if(k<D.NL)$('posv').textContent=`on the ground, ${Math.round(P.load*100)}% load${k===0?' (wheels vertical)':''}`;
-  else if(k===D.NL)$('posv').textContent='tires just touching the ground (touchdown / liftoff), oleo fully extended';
+  const pct=Math.round(P.load*100);
+  if(k===0)$('posv').textContent='oleo fully compressed: the gear carries the full weight (wheels vertical)';
+  else if(k<D.NL)$('posv').textContent=(update.dir<0?'oleo compressing as the gear takes on more weight':'oleo expanding as the gear takes on less weight')+` (${pct}% of the weight)`;
+  else if(k===D.NL)$('posv').textContent='oleo fully expanded: the gear carries zero weight (touchdown / liftoff)';
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
   // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
