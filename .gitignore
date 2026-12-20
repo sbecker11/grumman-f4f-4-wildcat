@@ -2,3 +2,8 @@
 __pycache__/
 *.pyc
 _to_delete/
+
+# CAD scratch (sweep chunks, transfer archives, fit logs)
+cad/sweep_parts/
+cad/_cad_src.tgz
+cad/*.log
