@@ -77,7 +77,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
         <button type="button" id="photo" aria-pressed="true">Photo outline</button>
       </div>
-      <div class="hovline" id="hovline" aria-live="polite">Hover over any part to see its name.</div>
+      <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#f4f4f1;border:1px solid #aab"></i>driver rod (crank) and wheel rims, painted white</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
@@ -303,8 +303,10 @@ function pickAny(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.
   const hits=ray.intersectObjects(all.filter(o=>o.visible),false);
   const solid=hits.find(h=>!['F.fuselage','F.well_R','F.well_L'].includes(h.object.userData.key));
   return (solid||hits[0]||{}).object||null}
-function setHover(o){if(o===hov)return;hov=o;for(const sp of legSpans)sp.classList.remove('on');
-  const el=$('hovline');if(!o){el.textContent='Hover over any part to see its name.';return}
+function setHover(o){hov=o}                                   // hover only glows the part; its name shows after a click
+let sel=null;
+function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
+  const el=$('hovline');if(!o){el.textContent='Click any part to see its name.';return}
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
@@ -322,6 +324,9 @@ view.addEventListener('pointermove',e=>{
   st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-4,Math.min(4,(dx*tx+dy*ty)/step))))
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
+let downAt=null;
+view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:true});
+view.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 {const wrap=document.querySelector('.posw'),d=$('posA');                     // diamond lights up when the cursor comes within 16 px of it
@@ -340,8 +345,8 @@ let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
-  let hm=null;if(hov){hm=hov.material;hov.material=hovMat(hov.material)}   // hover glow for this frame only, over whatever update() set
-  renderer.render(scene,cam);if(hov)hov.material=hm;requestAnimationFrame(loop)}
+  const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
+  renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 {const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);

@@ -203,10 +203,16 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
             # sheave shaft A crosses every layer: every moving link except the crank and drive arm keeps clear of it
             for ms in ((Hx,Hz,Px,Pz),(D4x,D4z,Px,Pz),(D4x,D4z,J2x,J2z),(Px,Pz,J2x,J2z),(D3xk,D3k,Qx,Qz),(J2x,J2z,Qx,Qz),(k1x,k1z,D3xk,D3k),(cpx,cpz,D3xk,D3k)):
                 dd=seg_seg(Ax,Az,Ax,Az,ms[0],ms[1],ms[2],ms[3])
-                if dd<2.0: pen+=100*(2.0-dd)**2
+                if dd<2.0 and not MASK&16384: pen+=100*(2.0-dd)**2
             # D4's pin and boss reach through the lower tubes' layer: the lower tube keeps clear of it
-            dd=seg_seg(D4x,D4z,D4x,D4z,D3xk,D3k,Qx,Qz)
-            if dd<2.3: pen+=100*(2.3-dd)**2
+            if MASK&8192:
+                # swapped layers (lower tube inside, upper frame outside): the D3 shaft reaches through the upper frame's layer instead
+                for fs in ((D4x,D4z,Px,Pz),(D4x,D4z,J2x,J2z)):
+                    dd=seg_seg(D3xk,D3k,D3xk,D3k,fs[0],fs[1],fs[2],fs[3])
+                    if dd<2.0: pen+=100*(2.0-dd)**2
+            else:
+                dd=seg_seg(D4x,D4z,D4x,D4z,D3xk,D3k,Qx,Qz)
+                if dd<2.3: pen+=100*(2.3-dd)**2
             # cover plates (lower-tube layer): clear of the centre line (the other leg's covers) and of D4's boss
             if ncv>0:
                 tl=math.hypot(Qx-D3xk,Qz-D3k); tux=(Qx-D3xk)/tl; tuz=(Qz-D3k)/tl
@@ -218,12 +224,12 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
                 for ci in range(3):
                     cj=(ci+1)%3
                     dd=seg_seg(D4x,D4z,D4x,D4z,cxs[ci],czs[ci],cxs[cj],czs[cj])
-                    if dd<1.2: pen+=100*(1.2-dd)**2
+                    if dd<1.2 and not MASK&8192: pen+=100*(1.2-dd)**2
             for sg2 in ((cpx,cpz,D3xk,D3k),(k1x,k1z,D3xk,D3k)):
                 for sgn in (1.0,-1.0):
                     d=seg_rect(sg2[0],sg2[1],sg2[2],sg2[3],sgn*Wx,Wz,sgn*adx,adz,TIRE_W/2,6.6)   # outer layers: the tire is narrower there
-                    if d<1.3: pen+=WL*(1.3-d)**2
-                pen+=WX*cross_bad(sg2[0],sg2[1],sg2[2],sg2[3],R,ZC,aux,auz,wux,wuz,RW-2.3)
+                    if d<1.3 and not MASK&32768: pen+=WL*(1.3-d)**2
+                if not MASK&65536: pen+=WX*cross_bad(sg2[0],sg2[1],sg2[2],sg2[3],R,ZC,aux,auz,wux,wuz,RW-2.3)
         # wheel outline crossing the skin only inside the opening
         cs=np.empty((4,2)); i=0
         for a_,b_ in ((-1.0,-1.0),(1.0,-1.0),(1.0,1.0),(-1.0,1.0)):

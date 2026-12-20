@@ -7,31 +7,26 @@ Page: `docs/cad-animation-keel-slider.html`.
 
 Both legs' lower-tube pivots D3 sit on one **keel slider** that moves straight up and down.
 With the gear down the slider hangs below the belly, where the photo shows the lower tubes meeting the keel.
-As the gear retracts it rises, pulling the lower tubes and their covers up with it.
+As the gear retracts it rises 9.3 mm. With the gear up the slider, its guides and the keel web are all **inside the fuselage**: nothing hangs below the belly, matching the flying photographs.
 
-- **Slider:** two plates, one fore and one aft (layer |y| 6.13–6.93 mm), joined by the two D3 shafts.
-  That is one shaft per leg, so a single pair; each passes through both of that leg's lower tubes.
-  Each plate also carries two side guide pins and the centre pin G.
-- **Slotted guide:** two fixed plates (|y| 7.08–7.88), fore and aft, hang from the keel web.
-  Each has three vertical slots (centre and ±3.2 mm) that the slider's pins run in.
-  The keel web is shortened fore and aft so that the drive rod passes in front of it.
-  Its ears still carry the fixed upper-frame pivots D4.
-- **Drive (slider-crank):** a drive arm on the right sheave shaft A, radius RC ≈ 3.5 mm.
-  Its pin sits close to the shaft centre, so a small throw gives the small lift.
-  It swings symmetrically about horizontal over the 119° crank travel, which makes the slider start and stop gently.
-  A rigid rod (|y| 8.03–8.83, fore side only) runs from the arm's pin Cp down to the slider's centre pin G.
-- **Lift:** 6.0 mm on the model (0.24 in), 7.6 in at full size.
-  The lower pivots go from 4.2 mm below the belly to 1.8 mm above it.
-
-Like the main design, each leg has a single driver rod (crank) on the front side of its oleo, painted white like the wheel rims.
+- **Slider (a drawer):** two plates, one front and one back (layer |y| 6.13–6.93 mm), joined by the two D3 shafts at their bottom corners (one shaft per leg, through both of that leg's lower tubes).
+  Along the top of each plate are three pins: the centre pin G (which also takes the drive rod) and two side guide pins at ±3.2 mm.
+  Gear down, the plates stick out of the belly; gear up, their lowest point is 2.4 mm above the belly skin.
+- **Slotted guide:** two fixed plates (|y| 7.08–7.88), front and back, entirely inside the fuselage (bottom edge 0.6 mm above the belly), each with three vertical slots for the slider's top pins.
+  They hang from the keel web, which carries the fixed upper-frame pivots D4 in its ears.
+  The web is notched in the slider plates' layer and bridged above the risen slider, so the web and both guides stay one piece.
+- **Drive (slider-crank):** a 5.4 mm drive arm on the right sheave shaft A swings symmetrically about horizontal over the 119° crank travel, so the slider starts and stops gently.
+  A 16.2 mm rigid rod (|y| 8.03–8.83, front side only) runs from the arm's pin Cp down to the slider's top centre pin G.
+- **Lift:** 9.3 mm on the model (11.7 in at full size).
+  The lower pivots go from 5.6 mm below the belly to 3.7 mm above it.
+- Each leg has a single driver rod (crank) on the front side of its oleo, painted white like the wheel rims.
 
 ## How it was fitted
 
 `fit5.py` (on `fit_photo_mk.py` in slider mode) re-fitted the hidden pivots with the visible stance locked to the photo, the same way as the main design.
-During the fit, D3 rose linearly by a set lift over the retraction, capped at 6 mm.
-The real slider-crank motion differs from linear by at most 0.4 mm; the CAD sweep checks the real motion.
+During the fit, D3 rose linearly by a set lift over the retraction (up to 18 mm), with the slider required to end up inside the skin; the fit (`fit9.py`, seeded from the 6 mm solution `fit5_77.json`) settled on 9.3 mm.
+The real slider-crank motion differs from linear by well under 1 mm; the CAD sweep checks the real motion.
 Rules relaxed compared with the main design:
-- the covers are not required to shut;
 - the sheave shaft A and the D4 pivot may come to 1.8 mm from the centre line (their eyes clear the 1 mm webs by 0.15 mm or more).
 
 `make_geom5.py` turns a fit into `geom.py`, sizing the drive arm and rod for the lift.
@@ -39,5 +34,7 @@ Rules relaxed compared with the main design:
 
 ## Status
 
-Sweep: no overlaps in 116 poses; closest approach 0.137 mm (crank boss to upper frame, fully stowed), just under the 0.15 mm layer gap.
-Open questions: whether the drive arm should go on a separate jackshaft rather than the sheave shaft, and whether hinged covers are needed so that they shut.
+See the page's chart for the sweep result.
+No triangular covers (dropped Dec 20) and no spine web: the sheave shafts A run in the round bulkhead. Sweep: no overlaps in 116 poses; closest approach 0.15 mm, the designed layer gap.
+
+Tried and rejected: putting each leg's slider shaft D3 directly below its upper-frame pivot D4. Upper frame and lower tube then form a near-parallelogram with a ~5 mm base, which can't turn the wheel far enough to stow it (fits `fit10`–`fit12`: pen 700–4000 vs 3 for the current design; with the strut directions freed by 5° the best fit barely retracts). Open: whether the drive arm should go on a separate jackshaft rather than the sheave shaft.

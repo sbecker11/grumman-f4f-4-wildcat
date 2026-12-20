@@ -3,7 +3,7 @@ import json, sys, math
 sys.path.insert(0,'/home/claude'); import fit_photo_mk as F
 d=json.load(open(sys.argv[1])); v=[float(x) for x in d['v']]
 Ax,Az,D4x,D4z,D3x,D3z,C6,C5,Y4,Y3,AX,th0,trav,beta,sq,sp,fe,ff,LIFT=v[:19]
-GDZ=2.5                     # slider guide/rod pin, below the lower pivots
+GDZ=float(sys.argv[3]) if len(sys.argv)>3 else 2.5   # slider centre pin G: this far BELOW D3 (negative = above)
 # slider-crank: drive arm on the right sheave shaft, swinging symmetrically about horizontal over the retraction
 half=trav/2; PHC=-half-th0
 def zs(RC,th):

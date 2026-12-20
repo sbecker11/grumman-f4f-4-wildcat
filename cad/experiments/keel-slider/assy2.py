@@ -12,7 +12,7 @@ def sub(a,b): return (a[0]-b[0],a[1]-b[1])
 WASHER=0.4    # wheel stands 0.4 mm further out on its axle (washer) to clear the yoke-3 eyes
 def library(hd,axle_hd):
     br,bi=bracket(hd,axle_hd)
-    return dict(crank=flat_link(C6*K,hd,boss=Y_PIN-(Y_L1+TL/2)),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1),y3=lower_link(Y3*K,hd),darm=flat_link(RC,hd),rod=flat_link(_LD,hd),slp=slider_plate(hd),
+    return dict(crank=flat_link(C6*K,hd,boss=Y_PIN-(Y_L1+TL/2)),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1),y3b=flat_link(Y3*K,hd),darm=flat_link(RC,hd),rod=flat_link(_LD,hd),slp=slider_plate(hd),
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))
@@ -48,7 +48,7 @@ def leg(lib,g,side=1):
     for s,n in ((1,'aft'),(-1,'fore')):
         if s>0: o['crank']=place(lib['crank'],Aw,Y_L1,sub(H,Aw))      # ONE driver rod per leg (as every photo shows), on the front side of the oleo
         o['y4_'+n]=place(lib['y4a' if s>0 else 'y4f'],D4w,s*Y_L2,sub(P,D4w))      # upper frame (triangle), no flip: J2 must stay on its side
-        o['y3_'+n]=place(lib['y3'],D3w,s*Y_L3,sub(Q,D3w))
+        o['y3_'+n]=place(lib['y3b'],D3w,s*Y_L3,sub(Q,D3w))                 # plain lower tube links (no triangular covers)
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_Q_'+n]=ypin(Q,s*(PIN_D/2+0.75+0.05),s*(Y_L3+TL/2))
     o['oleo_cap']=place(lib['ocap'],H,0,sub(P,H))
@@ -67,7 +67,7 @@ def leg(lib,g,side=1):
     if side<0: o={k:v.mirror('YZ') for k,v in o.items()}
     return o
 def frame(lib,plate_solid):
-    o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D),'spine':spine_web(DRILL_D)}   # one round bulkhead aft of the wells; the webs carry the pivots
+    o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries the lower pivots (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-((Y_L6+TL/2) if s>0 else (Y_PIN+PLATE_T)),Y_AFT+PLATE_T+1.0)   # right shaft carries the drive arm (fore); both run aft through the bulkhead
@@ -81,7 +81,8 @@ def shared(lib,g):
         o['slider_'+n]=lib['slp'].translate(V(0,s*Y_L5,dz))
         for gx in (GX,-GX): o[f'pin_S{"R" if gx>0 else "L"}_'+n]=ypin((gx,D3w[1]-GZ),s*(Y_L5-TL/2),s*(Y_L6+TL/2))   # side guide pins in the slots
     for x,n in ((D3w[0],'R'),(-D3w[0],'L')): o['shaft_D3_'+n]=ypin((x,D3w[1]),-(Y_L5+TL/2),Y_L5+TL/2)   # one shaft per leg: both lower tubes, both slider plates
-    o['pin_G']=ypin(Gw,-(Y_L6+TL/2),Y_L7+TL/2)                                # centre pin: slider plates, both slots, drive rod
+    o['pin_G']=ypin(Gw,Y_L5-TL/2,Y_L7+TL/2)                                   # centre pin (front): slider plate, front slot, drive rod
+    o['pin_Gb']=ypin(Gw,-(Y_L5-TL/2),-(Y_L6+TL/2))                            # centre pin (back): slider plate, back slot (the keel web runs between them)
     o['darm']=place(lib['darm'],Aw,Y_L6,sub(Cpw,Aw))                           # drive arm, fixed on the right sheave shaft
     o['pin_Cp']=ypin(Cpw,Y_L6-TL/2,Y_L7+TL/2)
     o['rod']=place(lib['rod'],Cpw,Y_L7,sub(Gw,Cpw))                            # rigid drive rod

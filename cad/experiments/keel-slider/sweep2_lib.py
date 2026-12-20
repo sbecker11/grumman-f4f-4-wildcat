@@ -14,7 +14,7 @@ pl=plate(DRILL_D)
 FR=frame(lib,pl)
 BODY_OF={'crank':['crank','pin_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
          'bracket':['bracket','wheel','axle','pin_J2','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore','pin_P'],'yoke3':['y3_aft','y3_fore']}
-SHARED_OF={'slider':['slider_aft','slider_fore','pin_SR_aft','pin_SL_aft','pin_SR_fore','pin_SL_fore','shaft_D3_R','shaft_D3_L','pin_G'],
+SHARED_OF={'slider':['slider_aft','slider_fore','pin_SR_aft','pin_SL_aft','pin_SR_fore','pin_SL_fore','shaft_D3_R','shaft_D3_L','pin_G','pin_Gb'],
            'darm':['darm','pin_Cp'],'rod':['rod']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q'),'slider':('G','G1'),'darm':('A','Cp'),'rod':('Cp','G')}
@@ -22,9 +22,9 @@ ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'
 # pairs that share a pin or a slot (their touching is by design): leg body / shared body / frame
 SHARE_X={frozenset(p) for p in (('yoke3','slider'),('slider','frame'),('slider','rod'),('rod','darm'),('darm','frame'),('darm','crank'))}
 LABEL={'crank':'driver rod (crank)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
- 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube + cover (aft)','y3_fore':'lower tube + cover (fore)',
+ 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
  'slider_aft':'keel slider plate (aft)','slider_fore':'keel slider plate (fore)','shaft_D3_R':'keel slider shaft (right)','shaft_D3_L':'keel slider shaft (left)','pin_G':'slider centre pin','darm':'drive arm','rod':'drive rod',
- 'plate_aft':'round bulkhead (aft of the wells)','keel_e7':'keel web + slotted guides','spine':'spine web'}
+ 'plate_aft':'round bulkhead (aft of the wells)','keel_e7':'keel web + slotted guides'}
 def pts(g):
     G=w(g['G']); return dict(A=w(A),D4=w(D4),D3=w(g['D3']),Cp=w(g['Cp']),G=G,G1=(G[0]+1.0,G[1]),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):

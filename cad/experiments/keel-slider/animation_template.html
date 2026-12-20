@@ -58,7 +58,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <body>
 <main>
   <h1>F4F gear experiment: keel slider</h1>
-  <p class="sub"><b>Experiment, not the main design.</b> Both legs' lower pivots ride on one keel slider that moves straight up and down in a front-and-back pair of slotted guides on the keel web. A short drive arm on the right sheave shaft works a rigid rod down to the slider's centre pin, so the slider rises __LIFT__ mm (__LIFTIN__ in full scale) as the gear retracts and drops back as it comes down. The visible stance still matches the photo. The covers on the lower tubes ride up with the slider but do not shut fully. The main design is on <a href="cad-animation.html">cad-animation.html</a>.</p>
+  <p class="sub"><b>Experiment, not the main design.</b> Both legs' lower pivots ride on one keel slider: a short drawer that slides straight down out of a fixed, front-and-back pair of slotted guides on the keel web. A short drive arm on the right sheave shaft works a rigid rod down to the slider's top centre pin, so the slider rises __LIFT__ mm (__LIFTIN__ in full scale) as the gear retracts. With the gear up, the slider, the guides and the keel web are all inside the fuselage, with nothing below the belly; with the gear down, the slider hangs below the belly where the photo shows the lower pivots. The triangular covers and the spine web are gone: the lower tubes are plain links, and the sheave shafts A run in the round bulkhead. The main design is on <a href="cad-animation.html">cad-animation.html</a>.</p>
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
@@ -78,7 +78,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
         <button type="button" id="photo" aria-pressed="true">Photo outline</button>
       </div>
-      <div class="hovline" id="hovline" aria-live="polite">Hover over any part to see its name.</div>
+      <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#f4f4f1;border:1px solid #aab"></i>driver rod (crank) and wheel rims, painted white</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
@@ -308,8 +308,10 @@ function pickAny(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.
   const hits=ray.intersectObjects(all.filter(o=>o.visible),false);
   const solid=hits.find(h=>!['F.fuselage','F.well_R','F.well_L'].includes(h.object.userData.key));
   return (solid||hits[0]||{}).object||null}
-function setHover(o){if(o===hov)return;hov=o;for(const sp of legSpans)sp.classList.remove('on');
-  const el=$('hovline');if(!o){el.textContent='Hover over any part to see its name.';return}
+function setHover(o){hov=o}                                   // hover only glows the part; its name shows after a click
+let sel=null;
+function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
+  const el=$('hovline');if(!o){el.textContent='Click any part to see its name.';return}
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
@@ -327,6 +329,9 @@ view.addEventListener('pointermove',e=>{
   st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-4,Math.min(4,(dx*tx+dy*ty)/step))))
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
+let downAt=null;
+view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:true});
+view.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 {const wrap=document.querySelector('.posw'),d=$('posA');                     // diamond lights up when the cursor comes within 16 px of it
@@ -345,8 +350,8 @@ let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
-  let hm=null;if(hov){hm=hov.material;hov.material=hovMat(hov.material)}   // hover glow for this frame only, over whatever update() set
-  renderer.render(scene,cam);if(hov)hov.material=hm;requestAnimationFrame(loop)}
+  const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
+  renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 {const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);

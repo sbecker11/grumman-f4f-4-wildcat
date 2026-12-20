@@ -126,39 +126,47 @@ def _ears_web(hd,centres,z_web0,z_web1,ear_top=None,ear_bot=None):
 Y_L5=Y_PIN+PLATE_T+CLR+TL/2         # 6.53 keel slider plates (carry both legs' D3 shafts)
 Y_L6=Y_L5+TL/2+CLR+TL/2              # 7.48 slotted guide plates (fixed) ; drive arm on the right sheave shaft
 Y_L7=Y_L6+TL/2+CLR+TL/2              # 8.43 drive rod (drive arm pin Cp -> slider pin G), fore side only
-GX=3.2; GZ=1.2                       # slider side guide pins: x = +-GX, GZ below D3
+GX=3.2; GZ=GDZ                       # slider side guide pins: x = +-GX, level with the centre pin G (at the slider's top, always inside the fuselage)
 SLOT_W=DRILL_D+0.1
 def _slider_pts(d3z):
     d3=w(D3); return [(d3[0],d3z),(-d3[0],d3z),(GX,d3z-GZ),(-GX,d3z-GZ),(0.0,d3z-GDZ)]
+WEB_TOP=BELLY+13.2                   # keel web reaches up to here, above the risen slider, so the web and both guides stay one piece
 def keel_e7(hd):
-    """Fixed keel web (the kit's E7, shortened fore/aft so the drive rod passes in front of it): carries both legs'
-    upper-frame pivots D4 in its ears, and the two slotted guide plates (fore and aft) that the keel slider rides in."""
-    from shapely.geometry import MultiPoint, Point
-    d4=w(D4); top=d4[1]+2.0; bot=d4[1]-1.6
-    yf=-(Y_L6+TL/2); web=box(-E7_T/2,E7_T/2,yf,Y_AFT,bot,top)
-    ear=MultiPoint([(d4[0],d4[1]),(-d4[0],d4[1]),(0,top-0.5)]).convex_hull.buffer(1.6,quad_segs=12)
+    """Fixed keel web (the kit's E7): carries both legs' upper-frame pivots D4 in its ears, and the two slotted guide
+    plates (front and back) that the keel slider's top pins ride in. Everything fixed sits inside the fuselage, above
+    the belly skin. The web is notched in the slider plates' layer, below the bridge at its top."""
+    from shapely.geometry import MultiPoint, box as sbox
+    d4=w(D4); bot=d4[1]-1.6
+    yf=-(Y_L6+TL/2); web=box(-E7_T/2,E7_T/2,yf,Y_AFT,bot,WEB_TOP)
+    dn=w(D3)[1]; up=dn+LIFT; top_up=up-GZ+1.0+CLR
+    for sy in (1,-1):                                   # notch for the slider plates (layer L5) up to the risen slider's top
+        y0,y1=sorted((sy*(Y_PIN+PLATE_T),sy*(Y_L6-TL/2)))
+        web=web.cut(box(-1,1,y0,y1,bot-1,top_up))
+    ear=MultiPoint([(d4[0],d4[1]),(-d4[0],d4[1]),(0,d4[1]+1.5)]).convex_hull.buffer(1.6,quad_segs=12)
     epl=cq.Workplane('XZ').polyline(list(ear.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     s=fuse(web,epl.translate(V(0,Y_PIN,0)),epl.translate(V(0,-Y_PIN-PLATE_T,0)))
     for x in (d4[0],-d4[0]): s=s.cut(yhole(x,d4[1],hd))
-    dn=w(D3)[1]; up=dn+LIFT
-    gz_lo=dn-GDZ-SLOT_W/2-1.0
-    from shapely.geometry import box as sbox
-    rr=sbox(-(GX+0.5),gz_lo+1.0,GX+0.5,top-1.5).buffer(1.0,quad_segs=8)
+    pz0,pz1=dn-GZ,up-GZ                                 # guide pins, gear down -> gear up
+    rr=sbox(-(GX+0.6),pz0-SLOT_W/2-0.5+0.6,GX+0.6,WEB_TOP-0.6).buffer(0.6,quad_segs=8)   # bottom edge 0.5 mm below the lowest slot end, still above the skin
     gp=cq.Workplane('XZ').polyline(list(rr.exterior.coords)[:-1]).close().extrude(-TL).val()   # y 0..TL
-    for sx,dz in ((0,GDZ),(GX,GZ),(-GX,GZ)):
-        z0,z1=dn-dz,up-dz
-        sl=box(sx-SLOT_W/2,sx+SLOT_W/2,-30,30,z0,z1).fuse(cyl(SLOT_W/2,(sx,-30,z0),(0,1,0),60)).fuse(cyl(SLOT_W/2,(sx,-30,z1),(0,1,0),60))
+    for sx in (0.0,GX,-GX):
+        sl=box(sx-SLOT_W/2,sx+SLOT_W/2,-30,30,pz0,pz1).fuse(cyl(SLOT_W/2,(sx,-30,pz0),(0,1,0),60)).fuse(cyl(SLOT_W/2,(sx,-30,pz1),(0,1,0),60))
         gp=gp.cut(sl)
     for yy in (Y_L6-TL/2,-Y_L6-TL/2): s=s.fuse(gp.translate(V(0,yy,0)))
+    for sy in (1,-1):                                   # the centre slot runs through the web's edge strip too (the web ends in the guides' layer)
+        y0,y1=sorted((sy*(Y_L6-TL/2-CLR),sy*(Y_L6+TL/2+1)))
+        sl=box(-SLOT_W/2,SLOT_W/2,y0,y1,pz0,pz1).fuse(cyl(SLOT_W/2,(0,y0,pz0),(0,1,0),y1-y0)).fuse(cyl(SLOT_W/2,(0,y0,pz1),(0,1,0),y1-y0))
+        s=s.cut(sl)
     return s.clean()
 def slider_plate(hd):
-    """Keel slider plate (one fore, one aft, joined by the two D3 shafts): the lower pivots D3 of both legs, two side
-    guide pins and the centre pin G (which also takes the drive rod), drawn at the gear-down position."""
+    """Keel slider plate (one front, one back, joined by the two D3 shafts): the lower pivots D3 of both legs at its
+    bottom corners; along its top, two side guide pins and the centre pin G (which also takes the drive rod). It slides
+    down out of the guide only when the gear comes down; with the gear up it is entirely inside the fuselage."""
     from shapely.geometry import MultiPoint, Point
     from shapely.ops import unary_union
     dn=w(D3)[1]; pts=_slider_pts(dn)
     c=[Point(p).buffer(RE+0.2 if i<2 else 1.0,quad_segs=12) for i,p in enumerate(pts)]
-    hull=unary_union([unary_union([c[0],c[2],c[4]]).convex_hull,unary_union([c[1],c[3],c[4]]).convex_hull])   # a V: dips at the centre, clear of the fixed web
+    hull=unary_union(c).convex_hull     # lower pivots at the bottom corners, guide pins along the top
     s=cq.Workplane('XZ').polyline(list(hull.exterior.coords)[:-1]).close().extrude(TL/2,both=True).val()
     for p in pts: s=s.cut(yhole(p[0],p[1],hd))
     return s
