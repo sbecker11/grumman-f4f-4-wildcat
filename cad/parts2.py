@@ -35,6 +35,19 @@ def flat_link(L,hd,boss=0.0):
     if boss>0: s=s.fuse(cyl(RB,(0,TL/2-0.05,0),(0,1,0),boss+0.05))
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
+def flat_tri(L,j2,hd,boss=0.0,bside=1):
+    """Upper frame (one of a fore/aft pair): eyes at D4 (origin), J1 (L,0) and J2 (j2 = local x,z), joined by bars like
+    the photo's two upper tubes and the short J1-J2 member. Thickness TL centred on y=0; optional bearing boss at D4 on
+    the bside face, reaching across to the pivot plate."""
+    def bar(p,q):
+        dx,dz=q[0]-p[0],q[1]-p[1]; l=math.hypot(dx,dz); a=math.degrees(math.atan2(dz,dx))
+        return box(0,l,-TL/2,TL/2,-LW,LW).rotate(V(0,0,0),V(0,1,0),-a).translate(V(p[0],0,p[1]))
+    O=(0.0,0.0); J1=(L,0.0); J2=(j2[0],j2[1])
+    s=fuse(eye(0,TL),eye(0,TL,x=J1[0]),eye(0,TL,x=J2[0],z=J2[1]),bar(O,J1),bar(O,J2),bar(J1,J2))
+    if boss>0: s=s.fuse(cyl(RB,(0,bside*(TL/2-0.05) if bside>0 else -(TL/2-0.05)-boss-0.05,0),(0,1,0),boss+0.05))
+    for x,z in (O,J1,J2): s=s.cut(yhole(x,z,hd))
+    return s
+
 ID432=0.125*25.4-2*WALL_T            # 2.46 mm
 _OL=C5*K*(1-LOAD)-2*OLEO_SH          # shoulder-to-shoulder gap at full load
 OLEO_CYL=round(_OL-0.6,2)            # 1/16 cylinder, glued on the cap: stops 0.6 mm short of the foot at full load
@@ -57,10 +70,10 @@ def oleo_cap(hd): return oleo_end(hd, 0.0625*25.4-2*WALL_T, 0.4)   # carries the
 def oleo_foot(hd): return oleo_end(hd, plug=0, socket_d=1.0)   # 1/32 rod glued in a 1.0 mm socket (service minimum hole)
 
 def bracket(hd, axle_hd):
-    """Axle knuckle 2 (local: P = J1 at origin, X toward Q = J3). Two side plates in layer 1 from P to Q, a centre
-    web from Q down to the axle boss (the axle sits below and outboard of Q, as on the real airplane), and bosses at Q
-    that the lower-tube links bear on. Pins at P and Q go straight through."""
-    g=loaded(0.0); P=w(g['P']); Q=w(g['Q']); L=AX*K
+    """Axle knuckle 2 (local: J2 at origin, X toward Q = J3). Two side plates in layer 1 from J2 to Q (it hinges on
+    the upper frame at J2), a centre web from Q down to the axle boss (the axle sits below and outboard of Q, as on
+    the real airplane), and bosses at Q that the lower-tube links bear on. Pins at J2 and Q go straight through."""
+    g=loaded(0.0); P=w(g['J2']); Q=w(g['Q']); L=AX*K
     ux=(Q[0]-P[0])/L; uz=(Q[1]-P[1])/L
     loc=lambda vx,vz:(vx*ux+vz*uz, -vx*uz+vz*ux)
     Xw,adw=axle_point(g); X=loc(Xw[0]-P[0],Xw[1]-P[1]); al=loc(*adw)
@@ -83,6 +96,10 @@ def plate(hd, wheel_cut=None):
     # bulkhead plate: a disc just inside the round fuselage skin
     from shapely.geometry import Point
     poly=Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48)
+    d3=w(D3)                                      # keel fitting: the plates reach below the belly to carry D3
+    if math.hypot(d3[0],d3[1]-ZC)>R_FUS-2.0:
+        tab=MultiPoint([(d3[0],d3[1]),(-d3[0],d3[1]),(d3[0],BELLY+4.0),(-d3[0],BELLY+4.0)]).convex_hull.buffer(2.0,quad_segs=12)
+        poly=poly.union(tab)
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
     for x,z in pts: s=s.cut(yhole(x,z,hd))

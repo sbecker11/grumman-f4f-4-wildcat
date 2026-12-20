@@ -1,7 +1,9 @@
 # Gear geometry, fitted to the real airplane at rest (US Navy photo NH 97483, head-on, parked F4F-3).
-# The visible down pose (oleo bottom J1 = P, knuckle J3 = Q, wheel, member directions) is taken from the photo;
-# the hidden pivots (crank A, upper-tube pivot D4, keel pivot D3) and the strut lengths were fitted by
-# fit2.py / fit_photo.py so the gear folds into a round fuselage. No patent proportions are used.
+# Layout as seen in the photo: a hidden crank A-H drives the oleo H-J1; an upper triangular frame (two upper tubes and
+# the short J1-J2 member) pivots at D4 on the keel; the axle knuckle hinges on that frame at J2 and is steered by the
+# lower tube pair D3-J3, whose pivot D3 is on the keel fitting under the belly (the photo's lightened plates).
+# The visible down pose (J1, J2, J3, wheel, strut directions) is the photo's; the hidden pivots and strut lengths were
+# fitted by fit2.py / fit_photo.py so the gear folds into a round fuselage. No patent proportions are used.
 # World frame: x outboard (right leg), z up, mm at 1:32; fuselage circle centre (0, ZC), top at z = 0.
 # The rest of cad/ works in "drawing units" (mm / K, y down) for historical reasons: w() converts to world.
 import math
@@ -10,14 +12,16 @@ WR, WT = 183, 33              # wheel radius, reference wheel width (drawing uni
 XSHIFT = 0.0
 R_FUS = 24.0903125       # round fuselage radius (mm): 60.7 in full scale across, from the photo
 ZC = -24.0903125         # fuselage centre height (mm)
+BELLY = ZC-R_FUS
 LOAD = 0.15                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (3.317734012717665, -37.7623200385721)
-_D4 = (1.5796535858886607, -33.261490791361396)
-_D3 = (6.073598658983471, -45.641260447190284)
-_C6, _C5, _Y4, _Y3, _AX = 17.050795233035238, 15.859393711839346, 28.017154084804037, 29.00624657801295, 13.551752654177248
-TH0, TRAV = 6.275053057637628, 1.6451578917046166     # crank angle on the ground, crank travel to gear-up
-BETA, SQ, SP = 1.1203492711202403, 4.600000000000001, -6.299999999999997   # wheel axle in the knuckle frame (from J3, axle along +SQ, offset SP)
+_A  = (2.5164530991533027, -21.33638787916783)      # crank pivot (sheave), hidden
+_D4 = (1.5999301328891669, -44.85729682482551)    # upper frame pivot, on the keel inside the fuselage
+_D3 = (3.764650050860393, -51.09234472475437)    # lower tube pivot, on the keel fitting below the belly
+_C6, _C5, _Y4, _Y3, _AX = 19.9011032087733, 23.64243605310669, 22.478719532926917, 28.114660465908354, 6.067124524847006   # crank, oleo (extended), D4-J1, D3-J3, knuckle J2-J3
+FE, FF = 1.2900990767825786, -4.573382934451734     # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
+TH0, TRAV = 5.75986125645486, 2.1401887315262553     # crank angle on the ground, crank travel to gear-up
+BETA, SQ, SP = 1.421906379185399, 4.600000000000001, -6.299999999999997   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
 S1, S2 = 1.0, 1.0         # assembly branches
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
 def dr(p): return (p[0]/K, -p[1]/K)
@@ -30,25 +34,30 @@ def _circ(c1,r1,c2,r2,s):
     if d>r1+r2: d=r1+r2-1e-9
     x=(r1*r1-r2*r2+d*d)/(2*d); h=math.sqrt(max(r1*r1-x*x,0)); ux,uz=dx/d,dz/d
     return (c1[0]+x*ux-s*h*uz, c1[1]+x*uz+s*h*ux)
+def _axle(J2,Q):
+    ux,uz=(Q[0]-J2[0])/_AX,(Q[1]-J2[1])/_AX; cb,sb=math.cos(BETA),math.sin(BETA)
+    return (ux*cb-uz*sb, ux*sb+uz*cb)
 def _pose(th,c):
     H=(_A[0]+_C6*math.cos(th),_A[1]+_C6*math.sin(th))
-    P=_circ(H,_C5*(1-c),_D4,_Y4,S1); Q=_circ(P,_AX,_D3,_Y3,S2)
-    ux,uz=(Q[0]-P[0])/_AX,(Q[1]-P[1])/_AX; cb,sb=math.cos(BETA),math.sin(BETA)
-    adx,adz=ux*cb-uz*sb,ux*sb+uz*cb
+    P=_circ(H,_C5*(1-c),_D4,_Y4,S1)                       # J1
+    ex,ez=(P[0]-_D4[0])/_Y4,(P[1]-_D4[1])/_Y4
+    J2=(_D4[0]+FE*_Y4*ex-FF*ez, _D4[1]+FE*_Y4*ez+FF*ex)
+    Q=_circ(J2,_AX,_D3,_Y3,S2)                            # J3
+    adx,adz=_axle(J2,Q)
     Wc=(Q[0]+SQ*adx-SP*adz, Q[1]+SQ*adz+SP*adx)          # tire mid-plane centre
     off=0.4-WT*K/2+0.2*25.4/2                            # assy2: mid-plane = W + (WASHER - WT*K/2 + TIRE_W/2)*ad
     Wr=(Wc[0]-off*adx, Wc[1]-off*adz)
     ang=math.atan2(-adz,adx)-math.pi/2                   # assy2.wheel_solid: ad = (cos(ang+90), -sin(ang+90))
-    return dict(th=th,H=dr(H),P=dr(P),Q=dr(Q),W=dr(Wr),ang=ang,c=c)
+    return dict(th=th,H=dr(H),P=dr(P),J2=dr(J2),Q=dr(Q),W=dr(Wr),ang=ang,c=c)
 def poses(n=2000):
     return [dict(_pose(th0+(th1-th0)*i/n,0.0),i=i) for i in range(n+1)]
 def loaded(c):
     """Gear down on the ground: crank at th0, oleo shortened by fraction c (0.15 = fully loaded, the photo pose)."""
     return dict(_pose(th0,c),i=-1)
 P0=_pose(th0,0)['P']; Q0=_pose(th0,0)['Q']
+J2_LOCAL=(FE*_Y4, FF)        # J2 in the upper-frame part's local frame (x along D4->J1, z to the left)
 def axle_point(g, back=None):
     """World point on the axle line, 'back' mm inboard of the tire's inner face (default: knuckle boss centre)."""
-    P,Q=w(g['P']),w(g['Q']); ux,uz=(Q[0]-P[0])/_AX,(Q[1]-P[1])/_AX
-    cb,sb=math.cos(BETA),math.sin(BETA); adx,adz=ux*cb-uz*sb,ux*sb+uz*cb
+    J2,Q=w(g['J2']),w(g['Q']); adx,adz=_axle(J2,Q)
     s=SQ-0.2*25.4/2-(0.4+(1.2 if back is None else back))
     return (Q[0]+s*adx-SP*adz, Q[1]+s*adz+SP*adx),(adx,adz)

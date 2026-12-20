@@ -68,6 +68,8 @@ def cross_bad(p0x,p0z,p1x,p1z,R,ZC,ux,uz,cx,cz,rmax):
 def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB,MASK=2047):
     Ax,Az,D4x,D4z,D3x,D3z,C6,C5,Y4,Y3,AX,th0,trav,beta,sq=v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10],v[11],v[12],v[13],v[14]
     sp=v[15] if v.shape[0]>15 else 0.0
+    fe=v[16] if v.shape[0]>17 else -1.0
+    ff=v[17] if v.shape[0]>17 else 0.0
     pen=0.0; cb=math.cos(beta); sb=math.sin(beta)
     out=np.zeros(8); eL=0.0; eU=0.0; aL=0.0; aU=0.0
     n=NL+1+NR
@@ -76,9 +78,12 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
     Hx=Ax+C6*math.cos(th); Hz=Az+C6*math.sin(th)
     Px,Pz,m1=circ(Hx,Hz,C5,D4x,D4z,Y4,s1)
     if m1<=0: return 1e6-1e3*m1, out
-    Qx,Qz,m2=circ(Px,Pz,AX,D3x,D3z,Y3,s2)
+    ex=(Px-D4x)/Y4; ez=(Pz-D4z)/Y4
+    J2x=D4x+fe*Y4*ex-ff*ez; J2z=D4z+fe*Y4*ez+ff*ex
+    if fe<0: J2x=Px; J2z=Pz
+    Qx,Qz,m2=circ(J2x,J2z,AX,D3x,D3z,Y3,s2)
     if m2<=0: return 1e6-1e3*m2, out
-    ux=(Qx-Px)/AX; uz=(Qz-Pz)/AX
+    ux=(Qx-J2x)/AX; uz=(Qz-J2z)/AX
     aux=ux*cb-uz*sb; auz=ux*sb+uz*cb
     wux=Qx+sq*aux-sp*auz; wuz=Qz+sq*auz+sp*aux
     for k in range(n):
@@ -87,18 +92,21 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
         Hx=Ax+C6*math.cos(th); Hz=Az+C6*math.sin(th)
         Px,Pz,m1=circ(Hx,Hz,C5*(1-c),D4x,D4z,Y4,s1)
         if m1<=0: return 1e6-1e3*m1, out
-        Qx,Qz,m2=circ(Px,Pz,AX,D3x,D3z,Y3,s2)
+        ex=(Px-D4x)/Y4; ez=(Pz-D4z)/Y4
+        J2x=D4x+fe*Y4*ex-ff*ez; J2z=D4z+fe*Y4*ez+ff*ex
+        if fe<0: J2x=Px; J2z=Pz
+        Qx,Qz,m2=circ(J2x,J2z,AX,D3x,D3z,Y3,s2)
         if m2<=0: return 1e6-1e3*m2, out
         m=min(m1,m2)
         if m<0.15 and MASK&1: pen+=5000*(0.15-m)**2/max(WB,1e-3)
-        ux=(Qx-Px)/AX; uz=(Qz-Pz)/AX
+        ux=(Qx-J2x)/AX; uz=(Qz-J2z)/AX
         adx=ux*cb-uz*sb; adz=ux*sb+uz*cb
         Wx=Qx+sq*adx-sp*adz; Wz=Qz+sq*adz+sp*adx
         if k==0:
             eL=math.hypot(Wx-wdx,Wz-wdz); aL=math.degrees(math.atan2(adz,adx))
             # nothing below the tire contact when loaded
             gz=GROUND+0.8
-            for zz in (Hz,Pz,Qz):
+            for zz in (Hz,Pz,Qz,J2z):
                 if zz<gz and MASK&2: pen+=100*(gz-zz)**2
         if k==n-1:
             # stowed: whole tire inside the skin (rim edges may touch), outer face flush, low on the side
@@ -114,7 +122,7 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
             aU=math.degrees(math.atan2(adz,adx))          # stowed tilt (reported, soft)
             out[6]=aU
             aU=max(0.0,abs(aU)-60.0)
-            for xx,zz in ((Hx,Hz),(Px,Pz),(Qx,Qz)):
+            for xx,zz in ((Hx,Hz),(Px,Pz),(Qx,Qz),(J2x,J2z)):
                 r=math.hypot(xx,zz-ZC)
                 if r>R-1.4 and MASK&4: pen+=100*(r-R+1.4)**2
         # fixed pivots clear of both wheels
@@ -122,7 +130,7 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
             for sgn in (1.0,-1.0):
                 d=seg_rect(X[0],X[1],X[0],X[1],sgn*Wx,Wz,sgn*adx,adz,TIRE_W/2,TIRE_R)
                 if d<1.8 and MASK&8: pen+=WP*(1.8-d)**2
-        for xx in (Hx,Px,Qx):
+        for xx in (Hx,Px,Qx,J2x):
             if xx<1.6 and MASK&16: pen+=100*(1.6-xx)**2
         # wheel clear of the other wheel
         tx=-adz; tz=adx; mx=1e9
@@ -132,14 +140,14 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
                 if cx<mx: mx=cx
         if mx<0.8 and MASK&32: pen+=100*(0.8-mx)**2
         # links (not the bracket) clear of both wheels where they share its fore/aft span
-        segs=((Ax,Az,Hx,Hz),(Hx,Hz,Px,Pz),(D4x,D4z,Px,Pz),(D3x,D3z,Qx,Qz))
-        for sgi in range(4):
+        segs=((Ax,Az,Hx,Hz),(Hx,Hz,Px,Pz),(D4x,D4z,Px,Pz),(D3x,D3z,Qx,Qz),(D4x,D4z,J2x,J2z),(Px,Pz,J2x,J2z))
+        for sgi in range(6):
             s=segs[sgi]
             for sgn in (1.0,-1.0):
                 d=seg_rect(s[0],s[1],s[2],s[3],sgn*Wx,Wz,sgn*adx,adz,TIRE_W/2,8.7)
                 if d<1.3 and MASK&64: pen+=WL*(1.3-d)**2
             pen+=WX*(MASK>>7&1)*cross_bad(s[0],s[1],s[2],s[3],R,ZC,aux,auz,wux,wuz,RW-2.3)
-        pen+=WX*(MASK>>7&1)*cross_bad(Px,Pz,Qx,Qz,R,ZC,aux,auz,wux,wuz,RW-2.3)
+        pen+=WX*(MASK>>7&1)*cross_bad(J2x,J2z,Qx,Qz,R,ZC,aux,auz,wux,wuz,RW-2.3)
         # wheel outline crossing the skin only inside the opening
         cs=np.empty((4,2)); i=0
         for a_,b_ in ((-1.0,-1.0),(1.0,-1.0),(1.0,1.0),(-1.0,1.0)):

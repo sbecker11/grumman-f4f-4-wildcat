@@ -11,8 +11,8 @@ fus=cyl(R_FUS,(0,-L,ZC),(0,1,0),2*L); fus_in=cyl(R_FUS-0.35,(0,-L,ZC),(0,1,0),2*
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
 wellR_in=cyl(RW-0.3,(inner[0]+0.3*ad[0],0,inner[1]+0.3*ad[1]),(ad[0],0,ad[1]),30)
 cup=wellR.cut(wellR_in).intersect(fus)
-# belly slot for the struts: below each well, down to 16 deg from the keel, as wide fore/aft as the link layers
-SLOT_A0,SLOT_A1,SLOT_Y=18.0,74.0,Y_L3+TL/2+0.4
+# belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
+SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
 pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
 slot=cq.Workplane('XZ').polyline(pts).close().extrude(-SLOT_Y).val().fuse(cq.Workplane('XZ').polyline(pts).close().extrude(SLOT_Y).val())
 shell=fus.cut(fus_in).cut(wellR).cut(wellR.mirror('YZ')).cut(slot).cut(slot.mirror('YZ'))
