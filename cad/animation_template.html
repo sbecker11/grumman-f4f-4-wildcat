@@ -63,8 +63,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
+        <button type="button" id="photo" aria-pressed="true">Photo outline</button>
       </div>
-      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
+      <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card">
@@ -104,7 +105,7 @@ renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
-const FIT_W=34, FIT_H=32, CY=-30;   // half-extents of the assembly to keep in view, and its centre height
+const FIT_W=46, FIT_H=44, CY=-40;   // half-extents of the assembly to keep in view, and its centre height
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
@@ -138,11 +139,31 @@ for(const side of ['R','L']){
 const gz=D.ground_z;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshStandardMaterial({color:0x6b7d5a,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));
 ground.rotation.x=-Math.PI/2;ground.position.set(0,gz,0);scene.add(ground);
+// Outline traced from the head-on photo of a parked F4F-3 (US Navy NH 97483), wings left out.
+// Belly-relative model mm (x outboard, z up), measured on the 3840 px original at 0.1034 mm/px; both sides mirrored.
+const PHOTO=(()=>{const BW=D.fus.ZC-D.fus.R, ZB=-200;   // drawn behind and under everything
+  const segs=[], add=(pts,mirror=true)=>{for(const s of mirror?[1,-1]:[1])for(let i=0;i+1<pts.length;i++){segs.push(s*pts[i][0],pts[i][1]+BW,ZB,s*pts[i+1][0],pts[i+1][1]+BW,ZB)}};
+  const arc=(cx,cz,r,a0,a1,n=48)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cz+r*Math.sin(a)]});
+  const tube=(p,q,w)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),nx=-dz/L*w/2,nz=dx/L*w/2;add([[p[0]+nx,p[1]+nz],[q[0]+nx,q[1]+nz]]);add([[p[0]-nx,p[1]-nz],[q[0]-nx,q[1]-nz]])};
+  add(arc(0,26.0,25.2,-90,90),false);add(arc(0,26.0,25.2,90,270),false);   // engine cowling (the fuselage seen head-on)
+  add(arc(0,-0.8,4.4,0,360),false);                                        // belly fairing at the keel
+  tube([20.8,10.5],[23.2,-2.9],1.6);                                       // oleo, from under the wing root to J1
+  tube([11.0,0.5],[23.2,-2.9],1.0); tube([11.7,-0.7],[28.2,-9.1],1.0);     // upper tube pair: belly to J1 and to J2
+  tube([23.2,-2.9],[28.2,-9.1],1.0);                                       // J1-J2 link
+  tube([28.2,-9.1],[29.1,-15.1],1.4); tube([29.1,-15.1],[29.1,-24.0],1.4); // knuckle down to the axle
+  tube([7.4,-6.9],[29.1,-15.1],1.2);                                       // lower tube, keel to J3
+  add([[3.5,-3.4],[13.2,-6.9],[10.5,-17.8],[3.5,-3.4]]);                   // lightened gusset plate at the keel
+  const tx0=30.4,tx1=37.0,tz0=-30.6,tz1=-12.1,rr=2.2;                     // tire, front view
+  add([...arc(tx1-rr,tz1-rr,rr,0,90,8),...arc(tx0+rr,tz1-rr,rr,90,180,8),...arc(tx0+rr,tz0+rr,rr,180,270,8),...arc(tx1-rr,tz0+rr,rr,270,360,8),[tx1,tz1-rr]]);
+  add([[-60,tz0],[60,tz0]],false);                                         // ground under the tires
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xd9480f,transparent:true,opacity:.85,depthTest:false,depthWrite:false}));
+  m.renderOrder=-10;scene.add(m);return m})();
 const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0x3d4a33,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
 // round fuselage and wheel wells (fixed meshes from cad/fus_mesh.py)
 const wells=[];
 for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}
-$('wellnote').textContent=`Round fuselage, ${(2*D.fus.R/25.4).toFixed(3)} in diameter (${(2*D.fus.R/25.4*32/12).toFixed(1)} ft full scale). Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from the horizontal radius down to 45°, with 1/32 in around the tire. The stowed wheel tilts ${D.fus.tilt.toFixed(1)}° to lie along the skin. To get that tilt the build departs from the patent: the crank pivot A is 0.171 in further outboard and yoke 4's pivot D4 0.171 in further inboard (crank 6 is 9.10 mm, yoke 4 is 17.28 mm, up-stop at 111° of crank travel).`;
+$('wellnote').textContent=`Geometry fitted to the real airplane at rest (US Navy photo NH 97483): track ${(D.fus.track/25.4*32).toFixed(0)} in and belly ${(D.fus.belly/25.4*32).toFixed(0)} in off the ground, full scale. Round fuselage, ${(2*D.fus.R/25.4).toFixed(3)} in diameter (${(2*D.fus.R/25.4*32).toFixed(1)} in full scale). Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from ${(-D.fus.well[0]).toFixed(0)}° above to ${D.fus.well[1].toFixed(0)}° below horizontal, with 1/32 in around the tire; the stowed wheel stands ${Math.abs(D.fus.tilt).toFixed(1)}° from vertical. Below each well a ${(D.fus.slot[2]/25.4).toFixed(3)} in wide slot runs down to ${D.fus.slot[1]}° below horizontal for the struts.`;
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;
@@ -154,18 +175,18 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(M); return W;  // cad verts -> body pose -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+let st={photo:true,well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
-  const W=320,H=150,l=34,r=8,t=10,b=26,vals=D.sweep.map(r=>r.minclr),free=D.sweep.map(r=>r.free);
-  const ymax=Math.max(0.5,Math.ceil(Math.max(...free)*4)/4);
+  const W=320,H=150,l=34,r=8,t=10,b=26,vals=D.sweep.map(r=>r.minclr??NaN),free=D.sweep.map(r=>r.free??NaN);
+  const ymax=Math.max(0.5,Math.ceil(Math.max(...free.filter(v=>!isNaN(v)))*4)/4);
   const X=k=>l+(W-l-r)*k/D.N,Y=v=>t+(H-t-b)*(1-Math.min(v,ymax)/ymax);
   let s='';for(let v=0;v<=ymax+1e-9;v+=ymax/4){s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".7">${v.toFixed(2)}</text>`}
   s+=`<rect x="${X(0)}" y="${t}" width="${X(D.NL)-X(0)}" height="${H-t-b}" fill="#6b7d5a" fill-opacity=".15"/><text x="${X(D.NL/2)}" y="${t+10}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".7">ground</text>`;
   s+=`<text x="${l}" y="${H-6}" font-size="10" fill="currentColor" fill-opacity=".7">loaded</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".7">up</text><text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">gap, mm</text>`;
-  s+=`<polyline fill="none" stroke="#1f63c6" stroke-width="1.6" stroke-dasharray="4 3" points="${free.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`;
-  s+=`<polyline fill="none" stroke="currentColor" stroke-width="2" points="${vals.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="#1f63c6" stroke-width="1.6" stroke-dasharray="4 3" points="${free.map((v,k)=>isNaN(v)?'':X(k)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="currentColor" stroke-width="2" points="${vals.map((v,k)=>isNaN(v)?'':X(k)+','+Y(v)).filter(Boolean).join(' ')}"/>`;
   D.sweep.forEach((r,k)=>{if(r.inter.length)s+=`<circle cx="${X(k)}" cy="${Y(0)}" r="3" fill="#c62828"/>`});
   s+=`<line id="cur" x1="0" x2="0" y1="${t}" y2="${H-b}" stroke="#ff5a4e" stroke-width="1.5"/>`;
   $('chart').innerHTML=s; $('chart').style.color='var(--ink)'; chart.X=X;
@@ -185,6 +206,7 @@ function setView(v){
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d*.62,CY+d*.42,d*.66],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
+  if(typeof PHOTO!=='undefined')PHOTO.visible=st.photo&&v==='front';
 }
 // fit the whole assembly (both wheels, ground to pivot plates) whatever the panel's shape
 function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=Math.max(FIT_H,FIT_W/a);
@@ -203,9 +225,10 @@ function update(){
   const onG=k===0; ground.visible=gline.visible=onG;     // on the ground, full load, tires perpendicular to it
   if(onG){ground.position.y=gline.position.y=D.ground_k[0];ground.material.opacity=0.3;gline.material.opacity=1}
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
+  PHOTO.visible=st.photo&&st.view==='front';$('photo').setAttribute('aria-pressed',st.photo);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
-  $('clr').textContent=r.minclr.toFixed(2)+' mm';
-  $('pair').textContent=nice(r.a)+' and '+nice(r.b);
+  $('clr').textContent=r.minclr==null?'not checked yet':r.minclr.toFixed(2)+' mm';
+  $('pair').textContent=r.a==null?'(overlap sweep still running for this pose)':nice(r.a)+' and '+nice(r.b);
   $('ov').textContent=r.inter.length?r.inter.length+' pair(s)':'none';$('ov').className=r.inter.length?'bad':'ok';
   const c=$('cur');if(c){c.setAttribute('x1',chart.X(k));c.setAttribute('x2',chart.X(k))}
   for(const tr of document.querySelectorAll('#tb tr'))tr.classList.toggle('cur',+tr.dataset.k===k);
@@ -240,6 +263,7 @@ $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
 $('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
+$('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));

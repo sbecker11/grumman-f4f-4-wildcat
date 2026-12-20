@@ -1,4 +1,4 @@
-# Printed parts, v2: flat links in fore/aft layers. Units mm.
+# Printed parts, v3 (photo-fitted gear): flat links in fore/aft layers. Units mm.
 import math, cadquery as cq
 from cadquery import Solid, Vector as V
 from geom import *
@@ -36,8 +36,9 @@ def flat_link(L,hd,boss=0.0):
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
 ID432=0.125*25.4-2*WALL_T            # 2.46 mm
-OLEO_CYL=2.8                         # 1/16 cylinder, glued on the cap (fixed length)
-OLEO_PISTON=4.0                      # 1/16 rod piston: length showing beyond the foot's shoulder (plus 1.0 mm in the foot's socket)
+_OL=C5*K*(1-LOAD)-2*OLEO_SH          # shoulder-to-shoulder gap at full load
+OLEO_CYL=round(_OL-0.6,2)            # 1/16 cylinder, glued on the cap: stops 0.6 mm short of the foot at full load
+OLEO_PISTON=round(_OL-0.4-0.25,2)    # 0.020 rod showing beyond the foot's shoulder: 0.25 mm short of the cap plug at full load (plus 1.0 mm in the foot)
 ROD_D=0.020*25.4                     # 0.020" music wire
 GLAND=1.0                            # 1/16 brass tube sleeve glued inside the bottom of the cylinder; the rod slides in it
 T116=0.0625*25.4; ID116=T116-2*WALL_T  # 1.59 / 0.88 mm
@@ -56,26 +57,25 @@ def oleo_cap(hd): return oleo_end(hd, 0.0625*25.4-2*WALL_T, 0.4)   # carries the
 def oleo_foot(hd): return oleo_end(hd, plug=0, socket_d=1.0)   # 1/32 rod glued in a 1.0 mm socket (service minimum hole)
 
 def bracket(hd, axle_hd):
-    """Axle bracket 2 (local: P at origin, X toward Q). Two side plates in layer 1,
-    a centre block at Q carrying the wheel axle on the patent line, stub pins at Q from each side."""
-    g=poses(4)[0]; P=w(g['P']); Q=w(g['Q']); L=AX*K
+    """Axle knuckle 2 (local: P = J1 at origin, X toward Q = J3). Two side plates in layer 1 from P to Q, a centre
+    web from Q down to the axle boss (the axle sits below and outboard of Q, as on the real airplane), and bosses at Q
+    that the lower-tube links bear on. Pins at P and Q go straight through."""
+    g=loaded(0.0); P=w(g['P']); Q=w(g['Q']); L=AX*K
     ux=(Q[0]-P[0])/L; uz=(Q[1]-P[1])/L
     loc=lambda vx,vz:(vx*ux+vz*uz, -vx*uz+vz*ux)
-    a=g['ang']+math.pi/2; al=loc(math.cos(a),-math.sin(a))
-    W=w(g['W']); Wl=loc(W[0]-P[0],W[1]-P[1])
-    if (Wl[0]-L)*al[0]+Wl[1]*al[1]<0: al=(-al[0],-al[1])
-    t_face=(Wl[0]-L)*al[0]+Wl[1]*al[1]-WT*K/2-0.25       # from Q along the axle to 0.25 short of the wheel
+    Xw,adw=axle_point(g); X=loc(Xw[0]-P[0],Xw[1]-P[1]); al=loc(*adw)
     yi=Y_L1-TL/2                                          # 2.13: inner face of the side plates
     plates=[fuse(eye(s*Y_L1,TL),eye(s*Y_L1,TL,x=L),box(0,L,s*Y_L1-TL/2,s*Y_L1+TL/2,-RE,RE)) for s in (1,-1)]
-    blk=fuse(cyl(RE+0.1,(L,-yi,0),(0,1,0),2*yi),
-             cyl(1.15,(L-0.6*al[0],0,-0.6*al[1]),(al[0],0,al[1]),0.6+t_face))
+    hubQ=cyl(RE+0.1,(L,-yi,0),(0,1,0),2*yi)
+    dx,dz=X[0]-L,X[1]; dl=math.hypot(dx,dz); ang=math.degrees(math.atan2(dz,dx))
+    web=box(0,dl,-yi,yi,-0.9,0.9).rotate(V(0,0,0),V(0,1,0),-ang).translate(V(L,0,0))
+    t_face=1.2                                            # boss runs to 0.4 mm (washer) short of the tire's inner face
+    boss=cyl(1.25,(X[0]-0.9*al[0],0,X[1]-0.9*al[1]),(al[0],0,al[1]),0.9+t_face)
     qb=[cyl(RB,(L,sg*(Y_L1+TL/2-0.05) if sg>0 else -(Y_L3-TL/2),0),(0,1,0),(Y_L3-TL/2)-(Y_L1+TL/2)+0.05) for sg in (1,-1)]
-    s=fuse(*plates,blk,*qb)
-    s=s.cut(yhole(0,0,hd))                                               # P pin (through)
-    for sg in (1,-1):                                                    # Q stub pins: blind, stop 0.75 mm from the axle bore
-        y0=sg*(axle_hd/2+0.55); s=s.cut(cyl(hd/2,(L,min(y0,sg*10),0),(0,1,0),abs(sg*10-y0)))
-    s=s.cut(cyl(axle_hd/2,(L-1.2*al[0],0,-1.2*al[1]),(al[0],0,al[1]),t_face+3))   # axle bore, open toward the wheel
-    return s, dict(L=L,al=al,t_face=t_face)
+    s=fuse(*plates,hubQ,web,boss,*qb)
+    s=s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))                            # P and Q pins (through)
+    s=s.cut(cyl(axle_hd/2,(X[0]-1.5*al[0],0,X[1]-1.5*al[1]),(al[0],0,al[1]),t_face+3))   # axle bore, open toward the wheel
+    return s, dict(L=L,al=al,X=X,t_face=t_face)
 
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint

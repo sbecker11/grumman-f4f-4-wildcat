@@ -62,7 +62,7 @@ def leg(lib,g,side=1):
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl
-    o['axle']=cyl(PIN_D/2-0.005,(Q[0]-1.1*ad[0],0,Q[1]-1.1*ad[1]),(ad[0],0,ad[1]),math.hypot(Wc[0]-Q[0],Wc[1]-Q[1])+1.1+TIRE_W/2-0.3)
+    X,_=axle_point(g); o['axle']=cyl(PIN_D/2-0.005,(X[0]-0.9*ad[0],0,X[1]-0.9*ad[1]),(ad[0],0,ad[1]),(Wc[0]-X[0])*ad[0]+(Wc[1]-X[1])*ad[1]+0.9+TIRE_W/2-0.3)
     if side<0: o={k:v.mirror('YZ') for k,v in o.items()}
     return o
 def frame(lib,plate_solid):

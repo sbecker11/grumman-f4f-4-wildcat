@@ -1,45 +1,54 @@
-# Patent geometry (Fig. 1 drawing units, 300 dpi) -> model mm, gear poses
+# Gear geometry, fitted to the real airplane at rest (US Navy photo NH 97483, head-on, parked F4F-3).
+# The visible down pose (oleo bottom J1 = P, knuckle J3 = Q, wheel, member directions) is taken from the photo;
+# the hidden pivots (crank A, upper-tube pivot D4, keel pivot D3) and the strut lengths were fitted by
+# fit2.py / fit_photo.py so the gear folds into a round fuselage. No patent proportions are used.
+# World frame: x outboard (right leg), z up, mm at 1:32; fuselage circle centre (0, ZC), top at z = 0.
+# The rest of cad/ works in "drawing units" (mm / K, y down) for historical reasons: w() converts to world.
 import math
-K = 25/32*25.4/366            # mm per drawing unit: patent wheel (2*183) = 25 in tire at 1:32
-A=(217.5,485); D4=(141.5,784.5); D3=(225,827.5)
-C6,C5,Y4,Y3,AX = 186,187.27,238.31,188,93.77
-P0=(378,822); Q0=(393,912)
-WA,WB,WANG,WR,WT = 112,-60,math.radians(196),183,33
-th0=math.atan2(P0[1]-A[1],P0[0]-A[0]); th1=math.radians(197.03)
-# ---- build geometry (departs from the patent so the stowed wheel tilts 22.3 deg to follow the round fuselage):
-# crank pivot A moved 80 units (4.34 mm) outboard, yoke-4 pivot D4 moved 80 units inboard; hinge 16, P0 and Q0
-# in the gear-down pose are unchanged, so crank 6 and yoke 4 lengths are re-derived; up-stop at 111 deg of crank travel.
-_H0=(A[0]+C6*math.cos(th0),A[1]+C6*math.sin(th0))
-A=(A[0]+80,A[1]); D4=(D4[0]-80,D4[1])
-C6=math.hypot(_H0[0]-A[0],_H0[1]-A[1]); Y4=math.hypot(P0[0]-D4[0],P0[1]-D4[1])
-th0=math.atan2(_H0[1]-A[1],_H0[0]-A[0]); th1=th0+math.radians(111.0)
+K = 25/32*25.4/366            # mm per drawing unit (wheel radius WR = 25 in tire at 1:32)
+WR, WT = 183, 33              # wheel radius, reference wheel width (drawing units)
+XSHIFT = 0.0
+R_FUS = 24.0903125       # round fuselage radius (mm): 60.7 in full scale across, from the photo
+ZC = -24.0903125         # fuselage centre height (mm)
+LOAD = 0.15                   # oleo stroke used by the aircraft's weight
+# fitted design (world mm / rad)
+_A  = (3.317734012717665, -37.7623200385721)
+_D4 = (1.5796535858886607, -33.261490791361396)
+_D3 = (6.073598658983471, -45.641260447190284)
+_C6, _C5, _Y4, _Y3, _AX = 17.050795233035238, 15.859393711839346, 28.017154084804037, 29.00624657801295, 13.551752654177248
+TH0, TRAV = 6.275053057637628, 1.6451578917046166     # crank angle on the ground, crank travel to gear-up
+BETA, SQ, SP = 1.1203492711202403, 4.600000000000001, -6.299999999999997   # wheel axle in the knuckle frame (from J3, axle along +SQ, offset SP)
+S1, S2 = 1.0, 1.0         # assembly branches
+def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
+def dr(p): return (p[0]/K, -p[1]/K)
+A, D4, D3 = dr(_A), dr(_D4), dr(_D3)
+C6, C5, Y4, Y3, AX = _C6/K, _C5/K, _Y4/K, _Y3/K, _AX/K
+th0, th1 = TH0, TH0+TRAV
 def hyp(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
-def circ(c1,r1,c2,r2,ref):
-    d=hyp(c1,c2); dx=(c2[0]-c1[0])/d; dy=(c2[1]-c1[1])/d
+def _circ(c1,r1,c2,r2,s):
+    dx,dz=c2[0]-c1[0],c2[1]-c1[1]; d=math.hypot(dx,dz)
     if d>r1+r2: d=r1+r2-1e-9
-    x=(r1*r1-r2*r2+d*d)/(2*d); h=math.sqrt(max(r1*r1-x*x,0))
-    ex=c1[0]+x*dx; ey=c1[1]+x*dy; a=(ex-h*dy,ey+h*dx); b=(ex+h*dy,ey-h*dx)
-    return a if hyp(a,ref)<hyp(b,ref) else b
+    x=(r1*r1-r2*r2+d*d)/(2*d); h=math.sqrt(max(r1*r1-x*x,0)); ux,uz=dx/d,dz/d
+    return (c1[0]+x*ux-s*h*uz, c1[1]+x*uz+s*h*ux)
+def _pose(th,c):
+    H=(_A[0]+_C6*math.cos(th),_A[1]+_C6*math.sin(th))
+    P=_circ(H,_C5*(1-c),_D4,_Y4,S1); Q=_circ(P,_AX,_D3,_Y3,S2)
+    ux,uz=(Q[0]-P[0])/_AX,(Q[1]-P[1])/_AX; cb,sb=math.cos(BETA),math.sin(BETA)
+    adx,adz=ux*cb-uz*sb,ux*sb+uz*cb
+    Wc=(Q[0]+SQ*adx-SP*adz, Q[1]+SQ*adz+SP*adx)          # tire mid-plane centre
+    off=0.4-WT*K/2+0.2*25.4/2                            # assy2: mid-plane = W + (WASHER - WT*K/2 + TIRE_W/2)*ad
+    Wr=(Wc[0]-off*adx, Wc[1]-off*adz)
+    ang=math.atan2(-adz,adx)-math.pi/2                   # assy2.wheel_solid: ad = (cos(ang+90), -sin(ang+90))
+    return dict(th=th,H=dr(H),P=dr(P),Q=dr(Q),W=dr(Wr),ang=ang,c=c)
 def poses(n=2000):
-    out=[]; P=P0; Q=Q0
-    for i in range(n+1):
-        th=th0+(th1-th0)*i/n
-        H=(A[0]+C6*math.cos(th),A[1]+C6*math.sin(th))
-        P=circ(H,C5,D4,Y4,P); Q=circ(P,AX,D3,Y3,Q)
-        ux=(Q[0]-P[0])/AX; uy=(Q[1]-P[1])/AX; nx=-uy; ny=ux
-        W=(P[0]+WA*ux+WB*nx,P[1]+WA*uy+WB*ny); ang=math.atan2(uy,ux)+WANG
-        out.append(dict(i=i,th=th,H=H,P=P,Q=Q,W=W,ang=ang))
-    return out
-XSHIFT = 2.019   # each leg moved outboard (mm) so the stowed, tilted tire lies on the fuselage skin
-R_FUS = 28.001   # round fuselage radius (mm): wheel well spans 0..45 deg below horizontal, 1/32 in around the tire
-ZC = -28.161     # fuselage centre height (mm)
-def w(p):  # drawing (x right, y down) -> world (x outboard, z up), mm
-    return (p[0]*K + XSHIFT, -p[1]*K)
-
+    return [dict(_pose(th0+(th1-th0)*i/n,0.0),i=i) for i in range(n+1)]
 def loaded(c):
-    """Gear down on the ground: crank locked at th0, oleo shortened by fraction c (0.15 = fully loaded)."""
-    H=(A[0]+C6*math.cos(th0),A[1]+C6*math.sin(th0))
-    P=circ(H,C5*(1-c),D4,Y4,P0); Q=circ(P,AX,D3,Y3,Q0)
-    ux=(Q[0]-P[0])/AX; uy=(Q[1]-P[1])/AX; nx=-uy; ny=ux
-    W=(P[0]+WA*ux+WB*nx,P[1]+WA*uy+WB*ny); ang=math.atan2(uy,ux)+WANG
-    return dict(i=-1,th=th0,H=H,P=P,Q=Q,W=W,ang=ang,c=c)
+    """Gear down on the ground: crank at th0, oleo shortened by fraction c (0.15 = fully loaded, the photo pose)."""
+    return dict(_pose(th0,c),i=-1)
+P0=_pose(th0,0)['P']; Q0=_pose(th0,0)['Q']
+def axle_point(g, back=None):
+    """World point on the axle line, 'back' mm inboard of the tire's inner face (default: knuckle boss centre)."""
+    P,Q=w(g['P']),w(g['Q']); ux,uz=(Q[0]-P[0])/_AX,(Q[1]-P[1])/_AX
+    cb,sb=math.cos(BETA),math.sin(BETA); adx,adz=ux*cb-uz*sb,ux*sb+uz*cb
+    s=SQ-0.2*25.4/2-(0.4+(1.2 if back is None else back))
+    return (Q[0]+s*adx-SP*adz, Q[1]+s*adz+SP*adx),(adx,adz)

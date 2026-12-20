@@ -4,7 +4,7 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from assy2 import *
 import assy2 as AM
 
-NL,NR=30,200
+NL,NR=15,100
 ps=poses(2000)
 POSES=[loaded(0.15*(1-j/NL)) for j in range(NL)]+[ps[round(2000*k/NR)] for k in range(NR+1)]
 N=len(POSES)-1
