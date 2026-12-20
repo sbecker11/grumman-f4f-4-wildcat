@@ -12,12 +12,12 @@ lib=library(DRILL_D,DRILL_D)
 pl=plate(DRILL_D)
 # (the round bulkhead sits aft of the wheel wells, so it needs no wheel notches)
 FR=frame(lib,pl)
-BODY_OF={'crank':['crank_aft','crank_fore','pin_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
+BODY_OF={'crank':['crank','pin_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
          'bracket':['bracket','wheel','axle','pin_J2','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore','pin_P'],'yoke3':['y3_aft','y3_fore']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
-LABEL={'crank_aft':'crank (aft)','crank_fore':'crank (fore)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
+LABEL={'crank':'driver rod (crank)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
  'plate_aft':'round bulkhead (aft of the wells)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7','spine':'spine web'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
@@ -29,7 +29,7 @@ def mesh(sh):
 def to_local(sh,b,g=g0):
     o,ang=tf(g,b); return sh.translate(V(-o[0],0,-o[1])).rotate(V(0,0,0),V(0,1,0),math.degrees(ang))
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
-KIND=lambda n:'wheel' if n=='wheel' else ('metal' if any(t in n for t in ('pin','tube','axle','shaft')) else 'part')
+KIND=lambda n:'wheel' if n=='wheel' else 'white' if n=='crank' else ('metal' if any(t in n for t in ('pin','tube','axle','shaft')) else 'part')
 out={'bodies':{},'fixed':{},'N':N,'NL':NL}
 for b,names in BODY_OF.items():
     out['bodies'][b]=[]

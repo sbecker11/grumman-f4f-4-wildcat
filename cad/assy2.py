@@ -45,7 +45,7 @@ def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2'])
     o={}
     for s,n in ((1,'aft'),(-1,'fore')):
-        o['crank_'+n]=place(lib['crank'],Aw,s*Y_L1,sub(H,Aw),flip=(s<0))
+        if s>0: o['crank']=place(lib['crank'],Aw,Y_L1,sub(H,Aw))      # ONE driver rod per leg (as every photo shows), on the front side of the oleo
         o['y4_'+n]=place(lib['y4a' if s>0 else 'y4f'],D4w,s*Y_L2,sub(P,D4w))      # upper frame (triangle), no flip: J2 must stay on its side
         o['y3_'+n]=place(lib['y3'],D3w,s*Y_L3,sub(Q,D3w))
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
@@ -59,7 +59,7 @@ def leg(lib,g,side=1):
     o['oleo_piston']=cyl(ROD_D/2-0.005,(P[0]-u[0]*(OLEO_SH-1.0),0,P[1]-u[1]*(OLEO_SH-1.0)),(-u[0],0,-u[1]),OLEO_PISTON+1.0)   # 0.020 rod, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-(Y_L1+TL/2),Y_L1+TL/2)
+    o['pin_H']=ypin(H,-(Y_L1-TL/2),Y_L1+TL/2)                       # through the oleo cap and the single crank
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl

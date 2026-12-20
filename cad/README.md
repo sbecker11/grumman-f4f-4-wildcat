@@ -47,12 +47,12 @@ Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft. The link
 | Layer | Distance from centre | What's in it |
 |---|---|---|
 | Centre | 0 to 1.98 mm | Oleo (1/16 cylinder over a sliding 0.020 in rod, on printed end fittings); knuckle web and axle boss |
-| 1 | 2.13 to 2.93 mm | Crank links (A to H); knuckle side plates (J2 to J3) |
+| 1 | 2.13 to 2.93 mm | Crank (driver rod, A to H, front side only); knuckle side plates (J2 to J3) |
 | 2 | 3.08 to 3.88 mm | Upper frame (D4, J1, J2) |
 | 3 | 4.03 to 4.83 mm | Lower tube links (D3 to J3) |
 | Ears | 4.98 to 5.98 mm | Ears of the keel web E7 (carrying D3 and D4) and of the spine web (carrying A), fore and aft of the links |
 
-The crank links and the upper frames have a bearing boss that runs on the web ears. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
+The crank and the upper frames have a bearing boss that runs on the web ears. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**, except the crank: every photo of the real airplane shows a **single driver rod** per side, so there is one crank per leg, on the front side of the oleo, glued to the sheave shaft at A (the shaft turns in the plates). Pin H is cantilevered from it through the oleo cap. The crank and the wheel rims are painted white.
 
 **Oleo:** a working slide. The 1/16" tube cylinder (15.50 mm) is glued onto the cap. The 0.020" music-wire piston is glued 1 mm deep into the foot and shows 15.45 mm. It travels 3.55 mm from extended to fully loaded. There's no spring yet, so the model sits at full load under its own weight.
 
@@ -68,7 +68,7 @@ The webs' size and position are otherwise free, since everything here is fabrica
 
 | Part | Qty |
 |---|---|
-| crank link (with bearing boss), 19.90 mm pin to pin | 4 |
+| crank / driver rod (with bearing boss), 19.90 mm pin to pin | 2 |
 | upper frame, triangle D4–J1–J2, D4 to J1 22.48 mm (2 with the boss aft, 2 with it fore) | 4 |
 | lower tube link, 28.11 mm pin to pin | 4 |
 | oleo cap (carries the 1/16 cylinder) | 2 |
@@ -84,7 +84,7 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 
 | Item | Stock | Qty | Length |
 |---|---|---|---|
-| Pin H (crank to oleo) | 0.039" music wire | 2 | 5.87 mm |
+| Pin H (crank to oleo) | 0.039" music wire | 2 | 5.06 mm |
 | Pin J1 (oleo foot, upper frame) | 0.039" music wire | 2 | 7.77 mm |
 | Pin J2 (knuckle hinge) | 0.039" music wire | 2 | 7.77 mm |
 | Stub pin J3, glued in the knuckle | 0.039" music wire | 4 | 3.54 mm |

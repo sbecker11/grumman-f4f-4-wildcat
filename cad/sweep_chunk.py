@@ -3,7 +3,7 @@
 import sys, json, itertools, time, os
 from sweep2_lib import *
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-CLR=['crank_aft','crank_fore','oleo_cap','oleo_foot','oleo_tube','bracket','wheel','y4_aft','y4_fore','y3_aft','y3_fore']
+CLR=['crank','oleo_cap','oleo_foot','oleo_tube','bracket','wheel','y4_aft','y4_fore','y3_aft','y3_fore']
 def body_of(n):
     for b,ns in BODY_OF.items():
         if n in ns: return b

@@ -11,7 +11,7 @@ def plate_with_cuts(hd):
     return pl
 # printed parts, holes undersize for drilling
 P=library(PRINT_D,PRINT_D)
-parts={'crank_6_link':(P['crank'],4),'yoke_4_link':(P['y4'],4),'yoke_3_link':(P['y3'],4),
+parts={'crank_6_link':(P['crank'],2),'yoke_4_link':(P['y4'],4),'yoke_3_link':(P['y3'],4),
        'oleo_cap':(P['ocap'],2),'oleo_foot':(P['ofoot'],2),'axle_bracket_2':(P['bracket'],2),'pivot_plate_8_9':(plate_with_cuts(PRINT_D),2)}
 info={}
 for n,(s,q) in parts.items():
