@@ -92,7 +92,7 @@ def bracket(hd, axle_hd):
 
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint
-    pts=[w(p) for p in (A,D4)]; pts+=[(-x,z) for x,z in pts]
+    pts=[w(p) for p in (A,)]; pts+=[(-x,z) for x,z in pts]
     # bulkhead plate: a disc just inside the round fuselage skin
     from shapely.geometry import Point
     poly=Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48)
@@ -104,16 +104,26 @@ def plate(hd, wheel_cut=None):
 
 E7_LEN=0.882*25.4      # keel web length, fore and aft (22.4 mm, like the kit's E7)
 E7_T=1.0               # web thickness
-def keel_e7(hd):
-    """Keel web E7: a vertical fore/aft web on the centre line under the pivot plates (at right angles to them), with an
-    ear in the plane of each plate that carries both legs' lower-tube pivots D3. Glued to the bottom of both plates."""
-    from shapely.geometry import MultiPoint, Point
-    d3=w(D3); top=ZC-(R_FUS-0.8)                          # bottom of the plate discs
-    zb=d3[1]-2.0                                          # web bottom: 2 mm below the pivots
-    web=box(-E7_T/2,E7_T/2,-E7_LEN/2,E7_LEN/2,zb,top)
-    ear=MultiPoint([(d3[0],d3[1]),(-d3[0],d3[1]),(d3[0],top),(-d3[0],top)]).convex_hull.buffer(2.0,quad_segs=12)
-    ear=ear.difference(Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48))      # butts against the disc's edge
+Y_AFT=10.715625+0.3    # front face of the round bulkhead: just aft of the wheel wells (well radius + 0.3 mm)
+def _ears_web(hd,centres,z_web0,z_web1,ear_top=None,ear_bot=None):
+    """A vertical fore/aft web on the centre line from the bulkhead forward, with an ear in each link-side plane
+    (|y| = Y_PIN .. Y_PIN+PLATE_T) carrying fore/aft pins at the given (x,z) centres (mirrored to both legs)."""
+    from shapely.geometry import MultiPoint
+    y_front=Y_AFT-E7_LEN
+    web=box(-E7_T/2,E7_T/2,y_front,Y_AFT,min(z_web0,z_web1),max(z_web0,z_web1))
+    pts=[(x,z) for x,z in centres]+[(-x,z) for x,z in centres]
+    if ear_top is not None: pts+=[(0,ear_top)]
+    if ear_bot is not None: pts+=[(0,ear_bot)]
+    ear=MultiPoint(pts).convex_hull.buffer(2.0,quad_segs=12)
     pl=cq.Workplane('XZ').polyline(list(ear.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     s=fuse(web,pl.translate(V(0,Y_PIN,0)),pl.translate(V(0,-Y_PIN-PLATE_T,0)))
-    for x in (d3[0],-d3[0]): s=s.cut(yhole(x,d3[1],hd))
+    for x,z in pts[:2*len(centres)]: s=s.cut(yhole(x,z,hd))
     return s
+def keel_e7(hd):
+    """Keel web E7 (like the kit's part): runs forward from the bottom of the round bulkhead along the keel, 22.4 mm,
+    1 mm thick; its ears carry both legs' lower-tube pivots D3 and upper-frame pivots D4."""
+    d3,d4=w(D3),w(D4); bot=d3[1]-2.0
+    return _ears_web(hd,[d3,d4],bot,ZC-R_FUS+0.6,ear_bot=bot)
+def spine_web(hd):
+    """Spine web: the same at the top of the bulkhead, its ears carrying both legs' crank (sheave) shafts A."""
+    a=w(A); return _ears_web(hd,[a],a[1]-2.6,ZC+R_FUS-0.6,ear_top=ZC+R_FUS-0.8)
