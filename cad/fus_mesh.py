@@ -35,19 +35,34 @@ if ztop<1e9:
     ztop-=0.6                                             # and the top of the band, 0.6 mm clear of the crank, oleo and knuckle hinge
     cup=cup.cut(box(-60,60,-30,30,ztop,200))
 print('well band kept between z = %.2f and %.2f mm'%(zcut,ztop))
-# trim away the parts of the band that the upper frames (the top struts) sweep through: subtract the frame, grown by
-# 0.6 mm all round, at every 20th step of the retraction and through the oleo stroke (right leg; the left well mirrors)
-import parts2 as P2
-_sv=(P2.TL,P2.LW,P2.RE); P2.TL,P2.LW,P2.RE=P2.TL+1.2,P2.LW+0.6,P2.RE+0.6
-fat=P2.flat_tri(Y4*K,J2_LOCAL,DRILL_D); P2.TL,P2.LW,P2.RE=_sv
-ncut=0
-for gg in [loaded(0.15*(1-j/5)) for j in range(6)]+poses(2000)[::20]:
-    for sy in (1,-1):
-        c=place(fat,w(D4),sy*Y_L2,sub(w(gg['P']),w(D4)))
-        cb=cup.BoundingBox(); bb=c.BoundingBox()
-        if bb.xmax<cb.xmin or bb.xmin>cb.xmax or bb.zmax<cb.zmin or bb.zmin>cb.zmax or bb.ymax<cb.ymin or bb.ymin>cb.ymax: continue
-        if cup.intersect(c).Volume()>1e-6: cup=cup.cut(c); ncut+=1
-print('well band trimmed along the upper-frame path (%d cuts)'%ncut)
+# trim the band wherever any strut appears to cross it head-on (front view, looking along y) or from above (top view,
+# looking down z), anywhere in the sweep: the union of every member's silhouette, 0.3 mm clear, becomes a prism that is
+# cut through the band (right leg; the left well mirrors)
+from shapely.geometry import LineString, box as sbox
+from shapely.ops import unary_union
+def members(gg):
+    A_,D4_,D3_=w(A),w(D4),w(D3); H_,P_,J2_,Q_=w(gg['H']),w(gg['P']),w(gg['J2']),w(gg['Q']); X_,_=axle_point(gg)
+    ylay=Y_PIN+0.3; y3=Y_L3+TL/2+0.3
+    return [(A_,H_,RE+0.3,ylay),(H_,P_,RE+0.3,R_BARREL+0.3),(D4_,P_,RE+0.3,ylay),(D4_,J2_,RE+0.3,ylay),(P_,J2_,RE+0.3,ylay),
+            (D3_,Q_,RE+0.3,y3),(J2_,Q_,RE+0.4,y3),(Q_,X_,1.6,y3)]
+front=[]; top=[]
+for gg in [loaded(0.15*(1-j/10)) for j in range(11)]+poses(2000)[::5]:
+    for p,q,hw,hy in members(gg):
+        front.append(LineString([p,q]).buffer(hw,quad_segs=8))
+        top.append(sbox(min(p[0],q[0])-hw,-hy,max(p[0],q[0])+hw,hy))
+def prism(poly,plane,depth):
+    polys=list(poly.geoms) if hasattr(poly,'geoms') else [poly]; out=None
+    for pg in polys:
+        wp=cq.Workplane(plane).polyline(list(pg.exterior.coords)[:-1]).close()
+        for h in pg.interiors: wp=wp.polyline(list(h.coords)[:-1]).close()
+        sol=wp.extrude(depth,both=True).val()
+        out=sol if out is None else out.fuse(sol)
+    return out
+F=unary_union(front).simplify(0.02); T=unary_union(top).simplify(0.02)
+FRONT_TRIM=False   # head-on silhouettes of the struts cover the whole band over the sweep, so this would remove the wells entirely
+if FRONT_TRIM: cup=cup.cut(prism(F,'XZ',30))   # XZ workplane: local (x,y) = world (x,z), extruded along y
+cup=cup.cut(prism(T,'XY',200))             # XY workplane: local (x,y) = world (x,y), extruded along z
+print('well band trimmed to the struts\' top-view%s silhouettes; volume left %.3f mm3'%(' and front-view' if FRONT_TRIM else '',cup.Volume()))
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
 pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]

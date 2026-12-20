@@ -22,7 +22,7 @@ for k in range(k0,k1):
         if {x[1],y[1]}=={'wheel','axle'}: continue
         vol=ALL[x].intersect(ALL[y]).Volume()
         if vol>0.002: inter.append([f'{x[0]}.{x[1]}',f'{y[0]}.{y[1]}',round(vol,4)])
-    S={kk:v for kk,v in ALL.items() if kk[1] in CLR or kk[0]=='F' and 'plate' in kk[1]}
+    S={kk:v for kk,v in ALL.items() if kk[1] in CLR or kk[0]=='F' and ('plate' in kk[1] or 'keel' in kk[1])}
     best=(1e9,None,None); best2=(1e9,None,None)
     for x,y in itertools.combinations(S,2):
         if x[0]==y[0] and x[0]!='F' and body_of(x[1])==body_of(y[1]): continue

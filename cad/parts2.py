@@ -92,15 +92,28 @@ def bracket(hd, axle_hd):
 
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint
-    pts=[w(p) for p in (A,D4,D3)]; pts+=[(-x,z) for x,z in pts]
+    pts=[w(p) for p in (A,D4)]; pts+=[(-x,z) for x,z in pts]
     # bulkhead plate: a disc just inside the round fuselage skin
     from shapely.geometry import Point
     poly=Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48)
-    d3=w(D3)                                      # keel fitting: the plates reach below the belly to carry D3
-    if math.hypot(d3[0],d3[1]-ZC)>R_FUS-2.0:
-        tab=MultiPoint([(d3[0],d3[1]),(-d3[0],d3[1]),(d3[0],BELLY+4.0),(-d3[0],BELLY+4.0)]).convex_hull.buffer(2.0,quad_segs=12)
-        poly=poly.union(tab)
+    # (plain disc: the lower-tube pivots D3 are carried by the keel web E7 below it)
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
     for x,z in pts: s=s.cut(yhole(x,z,hd))
+    return s
+
+E7_LEN=0.882*25.4      # keel web length, fore and aft (22.4 mm, like the kit's E7)
+E7_T=1.0               # web thickness
+def keel_e7(hd):
+    """Keel web E7: a vertical fore/aft web on the centre line under the pivot plates (at right angles to them), with an
+    ear in the plane of each plate that carries both legs' lower-tube pivots D3. Glued to the bottom of both plates."""
+    from shapely.geometry import MultiPoint, Point
+    d3=w(D3); top=ZC-(R_FUS-0.8)                          # bottom of the plate discs
+    zb=d3[1]-2.0                                          # web bottom: 2 mm below the pivots
+    web=box(-E7_T/2,E7_T/2,-E7_LEN/2,E7_LEN/2,zb,top)
+    ear=MultiPoint([(d3[0],d3[1]),(-d3[0],d3[1]),(d3[0],top),(-d3[0],top)]).convex_hull.buffer(2.0,quad_segs=12)
+    ear=ear.difference(Point(0,ZC).buffer(R_FUS-0.8,quad_segs=48))      # butts against the disc's edge
+    pl=cq.Workplane('XZ').polyline(list(ear.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
+    s=fuse(web,pl.translate(V(0,Y_PIN,0)),pl.translate(V(0,-Y_PIN-PLATE_T,0)))
+    for x in (d3[0],-d3[0]): s=s.cut(yhole(x,d3[1],hd))
     return s

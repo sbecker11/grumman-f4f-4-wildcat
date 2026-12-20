@@ -68,6 +68,7 @@ def leg(lib,g,side=1):
     return o
 def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_PIN,0)),'plate_fore':plate_solid.translate(V(0,-Y_PIN-PLATE_T,0))}
+    o['keel_e7']=keel_e7(DRILL_D)
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-(Y_PIN+PLATE_T),Y_PIN+PLATE_T)
     return o

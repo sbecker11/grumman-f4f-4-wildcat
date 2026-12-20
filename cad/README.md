@@ -19,7 +19,7 @@ The visible joints are fixed to the photo in the loaded (on-the-ground) pose: ol
 - **Oleo** (one per side): from a hidden **crank** (sheave) near the top of the fuselage down to J1. 23.64 mm extended, 20.10 mm loaded (15% stroke).
 - **Upper frame**: a rigid triangle pivoting on the keel inside the fuselage at **D4**, with eyes at J1 and J2. This is the photo's two upper tubes plus the short J1–J2 member. D4 to J1 is 22.48 mm.
 - **Axle knuckle**: hinges on the upper frame at J2. J2 to J3 is 6.07 mm. The axle sits below and outboard of J3, as on the real airplane.
-- **Lower tubes**: J3 to **D3**, 28.11 mm. D3 is on the keel fitting just under the belly (the photo's lightened plates). The pivot plates have a tab below the belly to carry it.
+- **Lower tubes**: J3 to **D3**, 28.11 mm. D3 sits 2.91 mm below the belly, 3.76 mm either side of the centre line, where the photo's lower tubes point. It is carried by the **keel web E7** (below).
 - **Crank**: 19.90 mm. It turns **123°** from gear down to gear up.
 
 The hidden pivots (crank A, D4, D3) and the strut lengths were fitted by `fit2.py` (on top of `fit_photo.py`) so the gear folds into the round fuselage. The fit enforces these rules:
@@ -50,11 +50,15 @@ Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft. The link
 | 1 | 2.13 to 2.93 mm | Crank links (A to H); knuckle side plates (J2 to J3) |
 | 2 | 3.08 to 3.88 mm | Upper frame (D4, J1, J2) |
 | 3 | 4.03 to 4.83 mm | Lower tube links (D3 to J3) |
-| Plate | 4.98 to 5.98 mm | Pivot plates for both legs, carrying A, D4 and D3 |
+| Plate | 4.98 to 5.98 mm | Pivot plates for both legs, carrying A and D4; E7's ears, carrying D3 |
 
 The crank links and the upper frames have a bearing boss that runs on the pivot plate. The knuckle has bosses at J3 that the lower-tube links bear on. Each member is a fore/aft **pair**. The two crank links are glued to the sheave shaft at A, and the shaft turns in the plates.
 
 **Oleo:** a working slide. The 1/16" tube cylinder (15.50 mm) is glued onto the cap. The 0.020" music-wire piston is glued 1 mm deep into the foot and shows 15.45 mm. It travels 3.55 mm from extended to fully loaded. There's no spring yet, so the model sits at full load under its own weight.
+
+## Keel web E7
+
+Like the kit's part E7, a vertical web on the centre line, **0.882 in (22.4 mm) long fore and aft**, 1.0 mm thick, glued at right angles to the bottom of both round pivot plates. It reaches 4.9 mm below the belly. In the plane of each plate it carries an ear holding both legs' lower-tube pivots D3. The kit's own E7 can stand in for the web if its holes are redrilled. Its size and position are otherwise free, since everything here is fabricated. The lightened triangular fins in the photo belong to the lower frames (kit part C35), not to the keel.
 
 ## Printed parts (`print/`, STEP and STL; run `export.py`)
 
@@ -66,7 +70,8 @@ The crank links and the upper frames have a bearing boss that runs on the pivot 
 | oleo cap (carries the 1/16 cylinder) | 2 |
 | oleo foot (socket for the 0.020 rod) | 2 |
 | axle knuckle | 2 |
-| pivot plate (round bulkhead disc just inside the skin, keel tab for D3, notched where the wheels pass) | 2 |
+| pivot plate (round bulkhead disc just inside the skin, notched where the wheels pass) | 2 |
+| keel web E7 (see below) | 1 |
 
 Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is the service minimum. Drill each one to **#60 (0.040")** with a pin vise for a free fit on the 0.039" wire.
 
@@ -79,7 +84,7 @@ Order in a high-detail resin (SLA). Holes are printed at **1.0 mm**, which is th
 | Pin J2 (knuckle hinge) | 0.039" music wire | 2 | 7.77 mm |
 | Stub pin J3, glued in the knuckle | 0.039" music wire | 4 | 3.54 mm |
 | Stub pin D4, glued in plate | 0.039" music wire | 4 | 2.90 mm |
-| Stub pin D3, glued in plate | 0.039" music wire | 4 | 1.95 mm |
+| Stub pin D3, glued in E7's ears | 0.039" music wire | 4 | 1.95 mm |
 | Shaft A (sheave), plate to plate, plus whatever the drive needs | 0.039" music wire | 2 | 11.97 mm + drive |
 | Wheel axle | 0.039" music wire | 2 | about 7.3 mm |
 | Oleo cylinder | 1/16" tube | 2 | 15.50 mm |
