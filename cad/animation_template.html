@@ -121,6 +121,7 @@ const hatch=(()=>{const c=document.createElement('canvas');c.width=c.height=64;c
   x.strokeStyle='#1d1f24';x.lineWidth=7;for(const d of [1,-1]){x.beginPath();for(let i=-64;i<=128;i+=32){x.moveTo(i,d>0?0:64);x.lineTo(i+64,d>0?64:0)}x.stroke()}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(56,4);t.anisotropy=4;return t})();
 const tireMat=new THREE.MeshStandardMaterial({map:hatch,roughness:.85,metalness:0,side:THREE.DoubleSide});
+const OUTLINE=new THREE.MeshBasicMaterial({color:0xffb000,side:THREE.BackSide});
 const tireGeo=new THREE.LatheGeometry(D.wheel.profile.map(p=>new THREE.Vector2(p[0],p[1])),96);
 const hubGeo=new THREE.CylinderGeometry(D.wheel.rim+0.05,D.wheel.rim+0.05,D.wheel.hub[1]-D.wheel.hub[0],48);hubGeo.translate(0,(D.wheel.hub[0]+D.wheel.hub[1])/2,0);
 const hubMat=new THREE.MeshStandardMaterial({color:0x8d96a3,metalness:.5,roughness:.4,side:THREE.DoubleSide});
@@ -133,6 +134,9 @@ for(const side of ['R','L']){
     for(const p of parts){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;m.userData={side,body:b,base:mat(p.kind),tube:p.name==='oleo_tube'};scene.add(m);bodies.push(m);byName[side+'.'+p.name]=m}
   }
   const t=new THREE.Mesh(tireGeo,tireMat);t.matrixAutoUpdate=false;t.userData={side,body:'bracket',base:tireMat,local:WLOC};scene.add(t);bodies.push(t);byName[side+'.wheel']=t;
+  {const y0=Math.max(...D.wheel.profile.map(p=>p[1]))/2, o=new THREE.Mesh(tireGeo,OUTLINE);   // hover outline: a slightly larger back-face shell
+   o.matrixAutoUpdate=false;o.matrix.makeTranslation(0,y0,0).multiply(new THREE.Matrix4().makeScale(1.07,1.16,1.07)).multiply(new THREE.Matrix4().makeTranslation(0,-y0,0));
+   o.visible=false;o.renderOrder=2;o.raycast=()=>{};t.add(o);t.userData.outline=o}
   const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC};scene.add(h);bodies.push(h);
 }
 // ground: where the fully loaded tires touch
@@ -220,11 +224,14 @@ function update(){
   for(const p of plates)p.visible=st.plates;
   $('pos').value=k;
   if(k<D.NL)$('posv').textContent=`on the ground, ${Math.round(P.load*100)}% load${k===0?' (wheels vertical)':''}`;
+  else if(k===D.NL)$('posv').textContent='tires just touching the ground (touchdown / liftoff), oleo fully extended';
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'airborne, gear down':pct===100?'gear up':'retracting '+pct+'%'}
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
-  // ground: only while the gear carries the aircraft, under the tires, strongest at full load
-  const onG=k===0; ground.visible=gline.visible=onG;     // on the ground, full load, tires perpendicular to it
-  if(onG){ground.position.y=gline.position.y=D.ground_k[0];ground.material.opacity=0.3;gline.material.opacity=1}
+  // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
+  // (k = NL, oleo fully extended, tires just touching). It sits under the tires at every step in between.
+  const kf=k, onG=kf<=D.NL+1e-6; ground.visible=gline.visible=onG;
+  if(onG){const G=D.ground_k,n=G.length,i=Math.min(Math.floor(kf),n-2),f=kf-i,gzk=G[i]+(G[i+1]-G[i])*f;   // interpolated; extrapolated past n-1 up to NL
+    ground.position.y=gline.position.y=gzk;ground.material.opacity=0.3;gline.material.opacity=1}
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('crk').textContent=P.crank_deg.toFixed(1)+'°';
@@ -247,17 +254,23 @@ function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracke
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
 function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   const h=ray.intersectObjects(grabbable,false)[0];return h?h.object:null}
-let drag=null;
+let drag=null, hovered=null;
+function hoverTire(side){if(drag)return;if(side===hovered)return;hovered=side;for(const w of wheels)w.userData.outline.visible=(w.userData.side===side)}
+view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);view.style.cursor=''}});
 view.addEventListener('pointerdown',e=>{const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
-  drag={side:o.userData.side,x:e.clientX,y:e.clientY};view.style.cursor='grabbing';update()},{capture:true});
+  drag={side:o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
 view.addEventListener('pointermove',e=>{
-  if(!drag){view.style.cursor=pick(e)?'grab':'';return}
+  if(!drag){const o=pick(e);view.style.cursor=o?'grab':'';hoverTire(o&&o===byName[o.userData.side+'.wheel']?o.userData.side:null);return}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  const k=Math.round(st.k),a=wheelScreen(k-1,drag.side),b=wheelScreen(k+1,drag.side),tx=(b[0]-a[0])/2,ty=(b[1]-a[1])/2,t2=tx*tx+ty*ty;
-  if(t2>1e-6){st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-8,Math.min(8,(dx*tx+dy*ty)/t2))))}
+  const k=Math.round(st.k),gnd=k<D.NL+2;                   // on the ground the oleo first extends (wheel drops a little), so follow the retraction direction there
+  const a=gnd?wheelScreen(0,drag.side):wheelScreen(k-1,drag.side),b=gnd?wheelScreen(D.NL+12,drag.side):wheelScreen(k+1,drag.side);
+  let tx=(b[0]-a[0])/2,ty=(b[1]-a[1])/2;const L=Math.hypot(tx,ty);
+  if(L<1e-6){tx=0;ty=-1}else{tx/=L;ty/=L}                  // unit tangent of the wheel's path on screen (straight up if it doesn't move)
+  const step=gnd?6:Math.max(L,6);                                 // px of drag per pose step: at least 6 px, so the short oleo stroke on the ground is easy to drag through
+  st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-4,Math.min(4,(dx*tx+dy*ty)/step))))
   update()},{capture:true});
-function endDrag(e){if(!drag)return;drag=null;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
+function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('pos').addEventListener('input',e=>{st.play=false;st.k=+e.target.value;update()});
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});

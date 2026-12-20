@@ -14,20 +14,27 @@ wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
 BAND=AM.TIRE_W+2*GAP
 band=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),BAND).cut(cyl(RW-0.3,(inner[0]-ad[0],0,inner[1]-ad[1]),(ad[0],0,ad[1]),BAND+2))
 cup=band.intersect(fus)
-# cut away the bottom of the band where the lower struts (lower tube pair) pass through it during the sweep (both legs; the left well mirrors)
-lib2=library(DRILL_D,DRILL_D); zcut=-1e9
+# cut away the bottom of the band where the lower tube pair passes through it, and the top where the crank and oleo do,
+# during the whole sweep (both legs; the left well mirrors)
+lib2=library(DRILL_D,DRILL_D); zcut=-1e9; ztop=1e9
 for gg in [loaded(0.15*(1-j/5)) for j in range(6)]+poses(2000)[::25]:
     for side in (1,-1):
         for k,sol in leg(lib2,gg,side).items():
-            if not k.startswith('y3_'): continue
+            low=k.startswith('y3_'); top=k.startswith(('crank','oleo','pin_H','bracket','pin_J2'))   # lower tube pair / crank, oleo, knuckle hinge
+            if not (low or top): continue
             bb=sol.BoundingBox(); cb=cup.BoundingBox()
             if bb.xmax<cb.xmin or bb.xmin>cb.xmax or bb.zmax<cb.zmin or bb.zmin>cb.zmax: continue
             x=cup.intersect(sol)
-            if x.Volume()>1e-5: zcut=max(zcut,x.BoundingBox().zmax)
+            if x.Volume()>1e-5:
+                if low: zcut=max(zcut,x.BoundingBox().zmax)
+                else: ztop=min(ztop,x.BoundingBox().zmin)
 if zcut>-1e9:
     zcut+=0.6                                             # 0.6 mm clear of the highest strut crossing
     cup=cup.cut(box(-60,60,-30,30,-200,zcut))
-print('well band cut below z = %.2f mm'%zcut if zcut>-1e9 else 'no strut crosses the well band')
+if ztop<1e9:
+    ztop-=0.6                                             # and the top of the band, 0.6 mm clear of the crank, oleo and knuckle hinge
+    cup=cup.cut(box(-60,60,-30,30,ztop,200))
+print('well band kept between z = %.2f and %.2f mm'%(zcut,ztop))
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
 pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
