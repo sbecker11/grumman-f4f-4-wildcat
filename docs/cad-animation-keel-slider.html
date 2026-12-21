@@ -91,6 +91,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="120" step="0.5"></label>
         <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
+        <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="20" step="0.5"></label>
         <button type="button" id="pc_reset">Reset this photo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
       </div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
@@ -262,9 +263,9 @@ const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 let curPhoto=-1, bgOn=false, modelOn=true; const bg=$('bgimg');
 // ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
 const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
-function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft,roll:o.roll??p.roll??0}}
-function setRoll(deg){const a=deg*Math.PI/180,C=new THREE.Vector3(0,D.fus.ZC,0);   // turn the whole model about the fuselage centre line (z through the round fuselage's centre)
-  scene.rotation.set(0,0,a);scene.position.copy(C).sub(C.clone().applyAxisAngle(new THREE.Vector3(0,0,1),a));scene.updateMatrixWorld(true)}
+function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft,roll:o.roll??p.roll??0,pitch:o.pitch??p.pitch??0}}
+function setRoll(deg,pitch=0){const C=new THREE.Vector3(0,D.fus.ZC,0);   // turn the whole model about the round fuselage's centre: roll about the centre line (z), then pitch it nose up (about x)
+  scene.rotation.set(-pitch*Math.PI/180,0,deg*Math.PI/180,'XYZ');scene.position.copy(C).sub(C.clone().applyEuler(scene.rotation));scene.updateMatrixWorld(true)}
 function nudgeOf(i){const o=VIEWS[PHOTOS[i].u];return o&&o.nudge?o.nudge:{dx:0,dy:0,k:1}}   // dx, dy as fractions of the photo's shown width
 function editView(i,fn){const p=PHOTOS[i],v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist()}
 const FILE=JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{}));   // what docs/photo-views.js holds (updated one view at a time by "Save view")
@@ -315,8 +316,8 @@ function applyPhotoCam(i){const c=camOf(i);
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(4,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
-  setRoll(c.roll);
-  for(const [k,u] of [['az','°'],['el','°'],['ft',' ft'],['roll','°']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='ft'||k==='roll'?1:0)+u}
+  setRoll(c.roll,c.pitch);
+  for(const [k,u] of [['az','°'],['el','°'],['ft',' ft'],['roll','°'],['pitch','°']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='az'||k==='el'?0:1)+u}
   $('pc_reset').disabled=!VIEWS[PHOTOS[i].u];viewStatus(i)}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
@@ -324,7 +325,7 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   const a=$('photolink');a.href=p.u;a.hidden=false}
 function initPhotoCam(){
-  for(const k of ['az','el','ft','roll'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
+  for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;delete VIEWS[PHOTOS[curPhoto].u];persist();applyPhotoCam(curPhoto)});
   $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)})}
 function setView(v){
