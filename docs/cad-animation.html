@@ -50,6 +50,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .photov select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid #c4cbd6;background:#fff;color:#1d1f24;max-width:330px}
 .photov .vh{position:absolute;left:-9999px}
 #photolink{font-size:13px;align-self:center}
+.pcam .slide{flex:1 1 200px}
+.pcam[hidden]{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{padding:1px 5px;border-radius:5px;transition:background .12s}
 .legend span.on{background:#ffe8a3;color:#1d1f24;box-shadow:0 0 0 1px #e0a800}
@@ -81,6 +83,12 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
         <button type="button" id="photo" aria-pressed="true" title="Traced from NH 97483 (F4F-3), which has the wider 84.6 in track">NH 97483 outline</button>
+      </div>
+      <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
+        <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
+        <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
+        <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="120" step="0.5"></label>
+        <button type="button" id="pc_reset">Reset this photo</button><button type="button" id="pc_copy">Copy settings</button>
       </div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#8a3ffc"></i>driver rod (crank), painted violet</span><span><i class="sw" style="background:#f4f4f1;border:1px solid #aab"></i>wheel rims, painted white</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
@@ -266,16 +274,28 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null;saveNudge()},{capture:true});
  view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const n=nudge[curPhoto]||(nudge[curPhoto]={dx:0,dy:0,k:1});n.k*=Math.exp(-e.deltaY*0.001);saveNudge()},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg()});}
-function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
-  const d=p.ft*12*25.4/32, az=p.az*Math.PI/180, el=p.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
-  cam=pcam;ctl.object=cam;cam.fov=Math.min(70,Math.max(6,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
+const camAdj=(()=>{try{return JSON.parse(localStorage.getItem('f4f-photo-cam')||'{}')}catch(_){return {}}})();   // your per-photo camera adjustments (this browser)
+function camOf(i){const p=PHOTOS[i],o=camAdj[i]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft}}
+function applyPhotoCam(i){const c=camOf(i);
+  const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
+  cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(4,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
+  for(const [k,u] of [['az','°'],['el','°'],['ft',' ft']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='ft'?1:0)+u}
+  $('pc_reset').disabled=!camAdj[i]}
+function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
+  applyPhotoCam(i);$('pcam').hidden=false;
   st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   const a=$('photolink');a.href=p.u;a.hidden=false}
+function initPhotoCam(){
+  const save=()=>{try{localStorage.setItem('f4f-photo-cam',JSON.stringify(camAdj))}catch(_){}};
+  for(const k of ['az','el','ft'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const c=camOf(curPhoto);c[k]=+e.target.value;camAdj[curPhoto]=c;save();applyPhotoCam(curPhoto)});
+  $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;delete camAdj[curPhoto];delete nudge[curPhoto];saveNudge();save();applyPhotoCam(curPhoto)});
+  $('pc_copy').addEventListener('click',async()=>{const out=PHOTOS.map((p,i)=>camAdj[i]||nudge[i]?{photo:p.n,...camOf(i),...(nudge[i]?{nudge:nudge[i]}:{})}:null).filter(Boolean);
+    const t=JSON.stringify(out,null,1);try{await navigator.clipboard.writeText(t);$('pc_copy').textContent='Copied'}catch(_){prompt('Copy these settings:',t)}setTimeout(()=>$('pc_copy').textContent='Copy settings',1500)})}
 function setView(v){
-  st.view=v;const d=120;curPhoto=-1;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
+  st.view=v;const d=120;curPhoto=-1;$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
@@ -402,7 +422,7 @@ $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$('photosel').append(o)});
 $('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
-initBgEvents();
+initBgEvents();initPhotoCam();
 addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;
