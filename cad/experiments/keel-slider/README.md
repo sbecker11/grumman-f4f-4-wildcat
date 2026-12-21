@@ -7,7 +7,7 @@ Page: `docs/cad-animation-keel-slider.html`.
 
 Both legs' lower-tube pivots D3 sit on one **keel slider** that moves straight up and down.
 With the gear down the slider hangs below the belly, where the photo shows the lower tubes meeting the keel.
-As the gear retracts it rises 10.3 mm. With the gear up the slider, its guides and the keel web are all **inside the fuselage**: nothing hangs below the belly, matching the flying photographs.
+As the gear retracts it rises 11.3 mm. With the gear up the slider, its guides and the keel web are all **inside the fuselage**: nothing hangs below the belly, matching the flying photographs.
 
 - **Slider (a drawer):** two plates, one front and one back (layer |y| 6.13–6.93 mm), joined by the two D3 shafts at their bottom corners (one shaft per leg, through both of that leg's lower tubes).
   Along the top of each plate are three pins: the centre pin G (which also takes the drive rod) and two side guide pins at ±3.2 mm.
@@ -15,13 +15,15 @@ As the gear retracts it rises 10.3 mm. With the gear up the slider, its guides a
 - **Slotted guide:** two fixed plates (|y| 7.08–7.88), front and back, entirely inside the fuselage (bottom edge 0.6 mm above the belly), each with three vertical slots for the slider's top pins.
   They hang from the keel web, which carries the fixed upper-frame pivots D4 in its ears.
   The web is notched in the slider plates' layer and bridged above the risen slider, so the web and both guides stay one piece.
-- **Drive (slider-crank):** a 6.0 mm drive arm on the right sheave shaft A swings symmetrically about horizontal over the 118° crank travel, so the slider starts and stops gently.
-  A 14.2 mm rigid rod (|y| 8.03–8.83, front side only) runs from the arm's pin Cp down to the slider's top centre pin G.
-- **Lift:** 10.3 mm on the model (13.0 in at full size).
-  The lower pivots go from 6.5 mm below the belly to 3.8 mm above it.
+- **Drive (slider-crank):** a 7.4 mm drive arm on the right sheave shaft A swings symmetrically about horizontal over the 100° crank travel, so the slider starts and stops gently.
+  A 21.7 mm rigid rod (|y| 8.03–8.83, front side only) runs from the arm's pin Cp down to the slider's top centre pin G.
+- **Lift:** 11.3 mm on the model (14.2 in at full size).
+  The lower pivots go from 7.5 mm below the belly to 3.8 mm above it.
 - Each leg has a single driver rod (crank) right behind its oleo, painted violet; pin H (5 mm) runs from it through the oleo cap, and shaft A runs aft from it to the round bulkhead.
 
 **Track narrowed to 78 in (Dec 20)** to match the F4F-4 photos: refit with `fit9.py` (`TRACK=78 ANG=3 ANGH_MAX=0`, result `fit9_17.json`). At 78 in the slider design only closes if the upper tube may lean 3° off the photo direction (the oleo and lower tube stay on it).
+
+**Stowed attitude from photos (Dec 21):** the right-side photo of a retracted Wildcat (LIFE) shows the axle about 20° below horizontal with the tire's top at the wing's lower surface. The main design matches that; this slider design cannot: every fit leaves its stowed tire 1.6–4 mm above the wing line (it would run into the wing), or brings the linkage close to dead centre. The page shows the best compromise (`fit9.py`, `TRACK=78 TILT_T=-20 TILTW=1 TOPW=5 ANG=12`, result `fit9_36.json`): axle 21° down, tire top 2.3 mm above the wing line, upper tube 8° and lower tube 5° off the photo directions.
 
 ## How it was fitted
 

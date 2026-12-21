@@ -1,6 +1,10 @@
 # Gear geometry, fitted to the real airplane at rest (US Navy photo NH 97483, head-on, parked F4F-3), with the track
 # narrowed from 84.6 to 78 in to match the F4F-4 photos (imodeler front-best.jpg): the visible leg moved inward rigidly
 # by 2.62 mm on the model and the hidden pivots were refitted (fit2.py with TRACK=78, warm-started from the 84.6 in design).
+# Dec 21: refitted to the right-side photo of the retracted gear (LIFE, F4F in flight): stowed axle 20 deg below horizontal
+# (outboard end down) and the tire's top tangent to the wing's lower surface, 0.9 mm below the fuselage centre line
+# (fit2w.py with TRACK=78 TILT_T=-20 TILTW=5 TOPW=20 WING_DZ=1.5 ANG=3 D3XMIN=1.75, result fit2_stow20.json; the
+# fit's simple tire disc sits 0.6 mm below the CAD tire's rounded top, hence 1.5). Struts stay within 3 deg of the photo.
 # Layout as seen in the photo: a hidden crank A-H drives the oleo H-J1; an upper triangular frame (two upper tubes and
 # the short J1-J2 member) pivots at D4 on the keel; the axle knuckle hinges on that frame at J2 and is steered by the
 # lower tube pair D3-J3, whose pivot D3 is on the keel fitting under the belly (the photo's lightened plates).
@@ -17,12 +21,12 @@ ZC = -24.0903125         # fuselage centre height (mm)
 BELLY = ZC-R_FUS
 LOAD = 0.15                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (2.658554173460537, -19.27490293335437)      # crank pivot (sheave), hidden
-_D4 = (1.5999431276654157, -45.61198471305958)    # upper frame pivot, on the keel inside the fuselage
-_D3 = (2.8366879630870088, -51.90604631839358)    # lower tube pivot, on the keel fitting below the belly
-_C6, _C5, _Y4, _Y3, _AX = 17.849923022076077, 25.21799064118731, 19.752779827829766, 26.237698046695353, 6.067124524847006   # crank, oleo (extended), D4-J1, D3-J3, knuckle J2-J3
-FE, FF = 1.3301335731250705, -4.573382934512145     # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
-TH0, TRAV = 5.641919179690876, 2.271401417334389     # crank angle on the ground, crank travel to gear-up
+_A  = (1.9428774122681478, -19.611777856796195)      # crank pivot (sheave), hidden
+_D4 = (1.5999738337742109, -45.59257548919017)    # upper frame pivot, on the keel inside the fuselage
+_D3 = (1.7354747681399374, -52.46177653414814)    # lower tube pivot, on the keel fitting below the belly
+_C6, _C5, _Y4, _Y3, _AX = 18.15861906880117, 25.524359277396968, 19.75813265789681, 27.006849911168636, 6.067124524847006   # crank, oleo (extended), D4-J1, D3-J3, knuckle J2-J3
+FE, FF = 1.3302625794784906, -4.567222583176872     # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
+TH0, TRAV = 5.695965647452458, 2.1769007045689546     # crank angle on the ground, crank travel to gear-up
 BETA, SQ, SP = 1.421906379185399, 4.600000000000001, -6.299999999999997   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
 S1, S2 = 1.0, 1.0         # assembly branches
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)

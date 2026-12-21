@@ -15,6 +15,10 @@ SQ_MID = 5.445                   # Q to tire mid-plane along the axle (as built 
 
 # ---- targets measured on the photo (full-scale inches; see measurements/photo-targets.md)
 FUS_W_IN = 60.7                  # fuselage width at the gear station
+PARW = float(os.environ.get('PARW','0'))
+TILT_T = float(os.environ.get('TILT_T','-20')); TILTW = float(os.environ.get('TILTW','0'))
+TOPSIDE = os.environ.get('TOPSIDE','0')=='1'
+WING_DZ = float(os.environ.get('WING_DZ','0.9')); TOPW = float(os.environ.get('TOPW','0'))   # wing lower surface: this far below the fuselage centre line (mm)            # weight of the 'stowed wheel parallel to the skin' rule (0 = off)
 TRACK_IN = float(os.environ.get('TRACK','84.6'))                  # tire centre to tire centre
 BELLY_IN = 39.2                  # belly (keel) to ground, loaded
 PHI = math.radians(float(sys.argv[1]) if len(sys.argv)>1 and __name__=='__main__' else 52.0)
@@ -159,6 +163,13 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
             if Wz>ZC-1.0: eU+=(Wz-(ZC-1.0))              # below the fuselage centre line (the wing root)
             aU=math.degrees(math.atan2(adz,adx))          # stowed tilt (reported, soft)
             out[6]=aU
+            rr_=math.hypot(Wx,Wz-ZC); par=math.degrees(math.acos(min(1.0,abs(adx*Wx+adz*(Wz-ZC))/rr_))); out[7]=par   # stowed wheel off parallel to the skin (axle vs radial), deg
+            pen+=PARW*par*par
+            if TILTW>0: pen+=TILTW*(out[6]-TILT_T)**2                         # stowed axle tilt from the right-side photo (outboard end down = negative)
+            if TOPW>0:
+                dz_=(Wz+TIRE_R*abs(adx))-(ZC-WING_DZ)                         # stowed tire top tangent to the wing's lower surface
+                if TOPSIDE and dz_<0: dz_=0.0                                  # (one-sided: only keep it below the wing)
+                pen+=TOPW*dz_*dz_
             aU=max(0.0,abs(aU)-60.0)
             if ncv>0 and MASK&4096:
                 r=math.hypot(D3xk,D3k-ZC)

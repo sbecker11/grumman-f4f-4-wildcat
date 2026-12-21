@@ -29,6 +29,7 @@ sq = (WC[0]-J3[0])*ad[0]+(WC[1]-J3[1])*ad[1]; sp = (WC[0]-J3[0])*n[0]+(WC[1]-J3[
 #  D4 = J1 + t4*dir(DIR_UP+a4), D3 = J3 + t3*dir(DIR_LO+a3), H0 = J1 + tH*dir(DIR_OL+aH), A = H0 + C6*dir(alpha)
 DEG=math.pi/180
 _AG=float(os.environ.get('ANG','0.5'))*DEG
+ANGW=float(os.environ.get('ANGW','0'))   # soft cost per square degree of strut direction off the photo
 _AH=float(os.environ.get('ANGH_MAX','99'))*DEG
 B2=[(8,40),(-_AG,_AG),(12,55),(-_AG,_AG),(10,45),(-_AG,min(_AG,_AH)),(4,25),(-math.pi,math.pi),(60*DEG,200*DEG)]   # strut directions locked to the photo
 LONGW=float(sys.argv[3]) if len(sys.argv)>3 else 0.02
@@ -57,7 +58,8 @@ def penalty_photo(z):
         inside=max(0.0,r-(F.R-1.8))
         if i==2:   # D3 may also sit on the keel fitting below the belly
             kx=max(KEEL[0]-x,0,x-KEEL[1]); kz=max(KEEL[2]-zz,0,zz-KEEL[3]); inside=min(inside,math.hypot(kx,kz))
-        if x<1.6: inside=max(inside,1.6-x)
+        xm=float(__import__('os').environ.get('D3XMIN','1.6')) if i==2 else 1.6   # lower-tube pivot: its eye clears the centre keel web
+        if x<xm: inside=max(inside,xm-x)
         pen+=100*inside**2
     return pen
 
@@ -65,13 +67,13 @@ def cost(z,mask=2047):
     v,s1,s2=build(z)
     f,o=F.cost1(v,s1,s2,*F.ARGS(),True,1.0,mask&~512)
     t4,a4,t3,a3,tH,aH,C6,al,trav=z
-    return f+penalty_photo(z)-LONGW*(t4+t3+tH)
+    return f+penalty_photo(z)-LONGW*(t4+t3+tH)+ANGW*((a4/DEG)**2+(a3/DEG)**2+(aH/DEG)**2)
 
 def batch(X,wb):
     out=np.empty(X.shape[1])
     for i in range(X.shape[1]):
         z=X[:,i]; v,s1,s2=build(z)
-        out[i]=F.cost1(v,s1,s2,*F.ARGS(),False,wb,2047&~512)[0]+wb*penalty_photo(z)-LONGW*(z[0]+z[2]+z[4])
+        out[i]=F.cost1(v,s1,s2,*F.ARGS(),False,wb,2047&~512)[0]+wb*penalty_photo(z)-LONGW*(z[0]+z[2]+z[4])+ANGW*sum((z[j]/DEG)**2 for j in (1,3,5))
     return out
 
 if __name__=='__main__':
