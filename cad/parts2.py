@@ -35,7 +35,7 @@ def flat_link(L,hd,boss=0.0):
     if boss>0: s=s.fuse(cyl(RB,(0,TL/2-0.05,0),(0,1,0),boss+0.05))
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
-def flat_tri(L,j2,hd,boss=0.0,bside=1):
+def flat_tri(L,j2,hd,boss=0.0,bside=1,relief=(),relief_r=1.0):
     """Upper frame (one of a fore/aft pair): eyes at D4 (origin), J1 (L,0) and J2 (j2 = local x,z), joined by bars like
     the photo's two upper tubes and the short J1-J2 member. Thickness TL centred on y=0; optional bearing boss at D4 on
     the bside face, reaching across to the pivot plate."""
@@ -45,6 +45,12 @@ def flat_tri(L,j2,hd,boss=0.0,bside=1):
     O=(0.0,0.0); J1=(L,0.0); J2=(j2[0],j2[1])
     s=fuse(eye(0,TL),eye(0,TL,x=J1[0]),eye(0,TL,x=J2[0],z=J2[1]),bar(O,J1),bar(O,J2),bar(J1,J2))
     if boss>0: s=s.fuse(cyl(RB,(0,bside*(TL/2-0.05) if bside>0 else -(TL/2-0.05)-boss-0.05,0),(0,1,0),boss+0.05))
+    if relief:                                            # clearance notch: the path (local x,z) of a part that sweeps past the frame
+        from shapely.geometry import Point
+        from shapely.ops import unary_union
+        pts=list(relief); hulls=[unary_union([Point(pts[i]).buffer(relief_r,quad_segs=16),Point(pts[i+1]).buffer(relief_r,quad_segs=16)]).convex_hull for i in range(len(pts)-1)] or [Point(pts[0]).buffer(relief_r,quad_segs=16)]
+        u=unary_union(hulls); polys=list(u.geoms) if hasattr(u,'geoms') else [u]
+        for pg in polys: s=s.cut(cq.Workplane('XZ').polyline(list(pg.exterior.coords)[:-1]).close().extrude(TL,both=True).val())
     for x,z in (O,J1,J2): s=s.cut(yhole(x,z,hd))
     return s
 

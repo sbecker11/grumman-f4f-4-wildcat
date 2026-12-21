@@ -19,7 +19,7 @@ for _ in range(80):
     else: hi=m
 RC=(lo+hi)/2; LD=lift(RC)[1]
 print('RC %.3f LD %.3f PHC %.1f deg  lift %.3f'%(RC,LD,math.degrees(PHC),lift(RC)[0]))
-src=open('/home/claude/cad5/geom.py').read()
+src=open(__import__('os').environ.get('GEOM_SRC','/home/claude/cad5/geom.py')).read()
 import re
 head=src[:src.index('_A  =')]
 head=head.replace(src[src.index('# lower tube pair D3-J3.'):src.index('# The visible down pose')] if '# lower tube pair D3-J3.' in src else 'xx','# lower tube pair D3-J3. KEEL SLIDER: both legs\' lower pivots D3 ride on one keel slider that moves straight up\n# and down in a slotted guide on the keel web. A short drive arm on the right sheave shaft (radius RC) works a rigid rod\n# down to the slider\'s centre pin G, so the slider rises LIFT mm as the gear retracts (slider-crank).\n')

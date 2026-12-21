@@ -1,3 +1,4 @@
+import os
 # Fit the gear linkage to the real airplane at rest (US Navy photo NH 97483, head-on, parked) while keeping
 # the patent topology: crank A-H, oleo H-P, yoke 4 D4-P, axle bracket P-Q, yoke 3 D3-Q, wheel on an axle through Q.
 # World frame: x outboard (right leg), z up, mm at 1:32. Fuselage circle centre (0, ZC), top of the fuselage at z = 0.
@@ -14,7 +15,7 @@ SQ_MID = 5.445                   # Q to tire mid-plane along the axle (as built 
 
 # ---- targets measured on the photo (full-scale inches; see measurements/photo-targets.md)
 FUS_W_IN = 60.7                  # fuselage width at the gear station
-TRACK_IN = 84.6                  # tire centre to tire centre
+TRACK_IN = float(os.environ.get('TRACK','84.6'))                  # tire centre to tire centre
 BELLY_IN = 39.2                  # belly (keel) to ground, loaded
 PHI = math.radians(float(sys.argv[1]) if len(sys.argv)>1 and __name__=='__main__' else 52.0)
 R = FUS_W_IN/2*IN; ZC = -R; BELLY = ZC-R; GROUND = BELLY-BELLY_IN*IN

@@ -10,9 +10,19 @@ def place(s,pin,y,d,flip=False):
     return s.translate(V(pin[0],y,pin[1]))
 def sub(a,b): return (a[0]-b[0],a[1]-b[1])
 WASHER=0.4    # wheel stands 0.4 mm further out on its axle (washer) to clear the yoke-3 eyes
+def _q_relief():
+    """Path of the knuckle's J3 boss in the upper frame's local frame, over the last part of the retraction where it
+    passes the frame's D4-J2 bar (gear fully up): the frame gets a shallow notch there, 0.15 mm clear of the boss."""
+    pts=[]
+    for g in poses(400)[300:]:
+        d4=w(D4); p=w(g['P']); q=w(g['Q']); ex,ez=p[0]-d4[0],p[1]-d4[1]; l=math.hypot(ex,ez); ex,ez=ex/l,ez/l
+        qx,qz=q[0]-d4[0],q[1]-d4[1]; lx,lz=qx*ex+qz*ez,-qx*ez+qz*ex
+        j2=J2_LOCAL; bl=math.hypot(*j2); t=max(0,min(1,(lx*j2[0]+lz*j2[1])/bl**2)); dist=math.hypot(lx-t*j2[0],lz-t*j2[1])
+        if dist<LW+RB+0.15+0.05: pts.append((lx,lz))
+    return pts
 def library(hd,axle_hd):
     br,bi=bracket(hd,axle_hd)
-    return dict(crank=flat_link(C6*K,hd),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1),y3=flat_link(Y3*K,hd),
+    return dict(crank=flat_link(C6*K,hd),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1,relief=_q_relief(),relief_r=RB+0.15),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1,relief=_q_relief(),relief_r=RB+0.15),y3=flat_link(Y3*K,hd),
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))

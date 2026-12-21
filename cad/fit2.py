@@ -12,7 +12,9 @@ import fit_photo as F
 
 BW = F.ZC-F.R                                   # belly z in world
 def W(p): return (p[0], p[1]+BW)
-J1 = W((23.2,-2.9)); J2 = W((28.2,-9.1)); J3 = W((29.1,-15.1)); WC = W((33.7,-21.4))
+import os
+DX=(float(os.environ.get('TRACK','84.6'))-84.6)/2*25.4/32   # narrower track: the visible leg moves inward rigidly
+J1 = W((23.2+DX,-2.9)); J2 = W((28.2+DX,-9.1)); J3 = W((29.1+DX,-15.1)); WC = W((33.7+DX,-21.4))
 DIR_UP  = math.atan2(0.5-(-2.9), 11.0-23.2)     # upper tube, J1 toward its belly end
 DIR_LO  = math.atan2(-3.0-(-15.1), 4.5-29.1)    # lower tube, J3 toward the keel
 DIR_OL  = math.atan2(10.5-(-2.9), 20.8-23.2)    # oleo, J1 toward its top
@@ -26,7 +28,9 @@ sq = (WC[0]-J3[0])*ad[0]+(WC[1]-J3[1])*ad[1]; sp = (WC[0]-J3[0])*n[0]+(WC[1]-J3[
 # design vector: t4, a4, t3, a3, tH, aH, C6, alpha, trav
 #  D4 = J1 + t4*dir(DIR_UP+a4), D3 = J3 + t3*dir(DIR_LO+a3), H0 = J1 + tH*dir(DIR_OL+aH), A = H0 + C6*dir(alpha)
 DEG=math.pi/180
-B2=[(8,40),(-0.5*DEG,0.5*DEG),(12,55),(-0.5*DEG,0.5*DEG),(10,45),(-0.5*DEG,0.5*DEG),(4,25),(-math.pi,math.pi),(60*DEG,200*DEG)]   # strut directions locked to the photo
+_AG=float(os.environ.get('ANG','0.5'))*DEG
+_AH=float(os.environ.get('ANGH_MAX','99'))*DEG
+B2=[(8,40),(-_AG,_AG),(12,55),(-_AG,_AG),(10,45),(-_AG,min(_AG,_AH)),(4,25),(-math.pi,math.pi),(60*DEG,200*DEG)]   # strut directions locked to the photo
 LONGW=float(sys.argv[3]) if len(sys.argv)>3 else 0.02
 
 def build(z):

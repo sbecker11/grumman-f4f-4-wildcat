@@ -1,3 +1,4 @@
+# Track narrowed to 78 in (F4F-4 photos, imodeler front-best.jpg): refit by fit9.py with TRACK=78, strut directions allowed 3 deg (upper tube uses it).
 # Gear geometry, fitted to the real airplane at rest (US Navy photo NH 97483, head-on, parked F4F-3).
 # Layout as seen in the photo: a hidden crank A-H drives the oleo H-J1; an upper triangular frame (two upper tubes and
 # the short J1-J2 member) pivots at D4 on the keel; the axle knuckle hinges on that frame at J2 and is steered by the
@@ -15,18 +16,18 @@ R_FUS = 24.0903125
 ZC = -24.0903125
 BELLY = ZC-R_FUS
 LOAD = 0.15
-_A  = (1.7945968485780135, -26.36499560485297)      # crank pivot (sheave), hidden
-_D4 = (1.780411768316327, -44.90929649203929)    # upper frame pivot, on the fixed keel web
-_D3 = (9.281060015624558, -53.74616837024938)    # lower tube pivot with the gear down (on the keel slider)
-_C6, _C5, _Y4, _Y3, _AX = 21.120923507372463, 17.671473324857175, 22.290896248649364, 21.993095401258806, 6.067124524847006
-FE, FF = 1.2925434541094205, -4.573382934426078
-TH0, TRAV = 5.792446191852591, 2.0725835144935187
+_A  = (1.7979186114507577, -29.09529920846623)      # crank pivot (sheave), hidden
+_D4 = (1.7978154795724137, -44.7695298305576)    # upper frame pivot, on the fixed keel web
+_D3 = (9.01014060756577, -54.72465643856039)    # lower tube pivot with the gear down (on the keel slider)
+_C6, _C5, _Y4, _Y3, _AX = 18.977124916667197, 15.11088326036971, 19.814738345949067, 19.453082607407786, 6.067124524847006
+FE, FF = 1.3388557157568497, -4.284585630008871
+TH0, TRAV = 5.768466005583992, 2.055914612645692
 BETA, SQ, SP = 1.421906379185399, 4.600000000000001, -6.299999999999997
 S1, S2 = 1.0, 1.0
-LIFT = 9.282624211605622             # keel slider travel, mm (gear down -> gear up)
+LIFT = 10.318468290513882             # keel slider travel, mm (gear down -> gear up)
 GDZ = -7.2               # slider centre pin G sits this far below the D3 pivots
-RC, PHC = 5.393606301797925, -6.8287379490993505   # drive arm on the right sheave shaft: radius, angle from the crank
-_LD = 16.190079205240217                # rigid rod, drive arm pin Cp -> slider pin G
+RC, PHC = 6.0254140176889095, -6.796423311906838   # drive arm on the right sheave shaft: radius, angle from the crank
+_LD = 14.149515510571815                # rigid rod, drive arm pin Cp -> slider pin G
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
 def dr(p): return (p[0]/K, -p[1]/K)
 A, D4, D3 = dr(_A), dr(_D4), dr(_D3)
@@ -41,6 +42,11 @@ def _circ(c1,r1,c2,r2,s):
 def _axle(J2,Q):
     ux,uz=(Q[0]-J2[0])/_AX,(Q[1]-J2[1])/_AX; cb,sb=math.cos(BETA),math.sin(BETA)
     return (ux*cb-uz*sb, ux*sb+uz*cb)
+def slider(th):
+    """Drive arm pin Cp and the slider centre pin G (on the centre line) for crank angle th."""
+    Cp=(_A[0]+RC*math.cos(th+PHC),_A[1]+RC*math.sin(th+PHC))
+    G=(0.0, Cp[1]-math.sqrt(_LD*_LD-Cp[0]*Cp[0]))
+    return Cp,G
 def slider(th):
     """Drive arm pin Cp and the slider centre pin G (on the centre line) for crank angle th."""
     Cp=(_A[0]+RC*math.cos(th+PHC),_A[1]+RC*math.sin(th+PHC))
