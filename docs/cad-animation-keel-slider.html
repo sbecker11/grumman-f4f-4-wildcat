@@ -217,9 +217,9 @@ for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
 // centre line: through the round backplane's centre, along the airplane's centre line, front and back (an arrowhead marks the front)
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);
-  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),L=90,col=0x1f6feb;window.BPC=C.clone();
-  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([C.clone().add(new THREE.Vector3(0,0,-L)),C.clone().add(new THREE.Vector3(0,0,L))]),new THREE.LineBasicMaterial({color:col}));
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(1.4,5,16),new THREE.MeshBasicMaterial({color:col}));tip.rotation.x=Math.PI/2;tip.position.copy(C).add(new THREE.Vector3(0,0,L));
+  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),LF=79.1,LB=194.7,col=0x1f6feb;   // to the propeller hub tip and the tail point (kit profile scaled to the 28 ft 9 in overall length)window.BPC=C.clone();
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([C.clone().add(new THREE.Vector3(0,0,-LB)),C.clone().add(new THREE.Vector3(0,0,LF))]),new THREE.LineBasicMaterial({color:col}));
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(1.4,5,16),new THREE.MeshBasicMaterial({color:col}));tip.rotation.x=Math.PI/2;tip.position.copy(C).add(new THREE.Vector3(0,0,LF-2.5));
   const dot=new THREE.Mesh(new THREE.SphereGeometry(0.9,16,12),new THREE.MeshBasicMaterial({color:col}));dot.position.copy(C);
   scene.add(ln,tip,dot)}}
 function bodyMatrix(o,ang,side){
