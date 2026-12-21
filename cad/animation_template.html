@@ -298,11 +298,19 @@ function partName(key,m){if(!key)return'';const [side,n0]=key.split('.');const p
 const hovMats=new Map();
 function hovMat(b){if(!hovMats.has(b)){const m=b.clone();if(m.emissive){m.emissive=new THREE.Color(0xffa000);m.emissiveIntensity=0.55}if(m.transparent)m.opacity=Math.min(1,m.opacity+0.35);hovMats.set(b,m)}return hovMats.get(b)}
 let hov=null;
-function pickAny(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
-  const all=[...new Set([...bodies,...Object.values(byName)])].filter(o=>o.visible&&o.userData.key!==undefined||o.userData.kind);
-  const hits=ray.intersectObjects(all.filter(o=>o.visible),false);
-  const solid=hits.find(h=>!['F.fuselage','F.well_R','F.well_L'].includes(h.object.userData.key));
-  return (solid||hits[0]||{}).object||null}
+const SHELL=['F.fuselage','F.well_R','F.well_L'];
+const THIN=o=>/pin|shaft|axle|piston|oleo_tube/.test(o.userData.key||'');
+function firstHit(x,y){const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const all=[...new Set([...bodies,...Object.values(byName)])].filter(o=>o.visible);
+  const hits=ray.intersectObjects(all,false).filter(h=>!SHELL.includes(h.object.userData.key));
+  const solid=hits.find(h=>!h.object.material.transparent)||hits[0];   // click through the see-through plates and webs to what is behind
+  return solid?solid.object:null}
+function pickAny(e){                                                    // a part under the cursor; thin pins and shafts snap from 2.5 px over another part, 6 px over empty space
+  const c=firstHit(e.clientX,e.clientY);if(c&&THIN(c))return c;
+  for(const rr of (c?[2.5]:[3,6]))for(let i=0;i<8;i++){const a=i*Math.PI/4,o=firstHit(e.clientX+rr*Math.cos(a),e.clientY+rr*Math.sin(a));if(o&&THIN(o))return o}
+  if(c)return c;
+  const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const h=ray.intersectObjects([...new Set([...bodies,...Object.values(byName)])].filter(o=>o.visible),false);return h.length?h[0].object:null}
 function setHover(o){hov=o}                                   // hover only glows the part; its name shows after a click
 let sel=null;
 function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
