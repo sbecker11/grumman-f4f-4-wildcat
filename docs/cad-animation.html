@@ -52,6 +52,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #photolink{font-size:13px;align-self:center}
 .pcam .slide{flex:1 1 200px}
 .pcam[hidden]{display:none}
+.pcname{flex:1 1 100%;font-size:13px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+.pcname #pc_name{user-select:text;-webkit-user-select:text}
+.pcname button{font-size:12px;padding:2px 8px;margin-left:6px}
 .pcstat{font-size:12.5px;color:var(--mute);align-self:center}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{padding:1px 5px;border-radius:5px;transition:background .12s}
@@ -79,18 +82,19 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="pinbp" aria-pressed="false" title="Keep the photo fixed to the model's round backplane while the gear moves (placed by the wheel in the pose the photo shows)">Pin photo to backplane</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
         <button type="button" id="photo" aria-pressed="true" title="Traced from NH 97483 (F4F-3), which has the wider 84.6 in track">NH 97483 outline</button>
       </div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
+        <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
         <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
-        <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="120" step="0.5"></label>
+        <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="200" step="0.5"></label>
         <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
-        <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="20" step="0.5"></label>
+        <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="30" step="0.5"></label>
         <button type="button" id="pc_reset" title="Undo unsaved changes: go back to this photo's saved view (or the starting estimate if none is saved)">Reset this photo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
       </div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
@@ -255,7 +259,7 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
  {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45,w:[0.254,0.788,0.063]}];
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
-let curPhoto=-1, bgOn=false, modelOn=true; const bg=$('bgimg');
+let curPhoto=-1, bgOn=false, modelOn=true, pinOn=(()=>{try{return localStorage.getItem('f4f-pin')==='1'}catch(_){return false}})(), pinRef=null; const bg=$('bgimg');
 // ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
 const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
 function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft,roll:o.roll??p.roll??0,pitch:o.pitch??p.pitch??0}}
@@ -304,7 +308,8 @@ function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
 function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
 function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)return;
   let c,top;
-  if(p.f){c=new THREE.Vector3(0,D.fus.ZC,0);top=c.clone().add(new THREE.Vector3(0,D.fus.R,0))}
+  if(pinOn&&pinRef&&!p.f){c=pinRef.clone().applyMatrix4(scene.matrixWorld);top=c.clone().add(new THREE.Vector3(0,9.92,0))}   // pinned: the wheel where the photo shows it, carried with the model frame
+  else if(p.f){c=new THREE.Vector3(0,D.fus.ZC,0);top=c.clone().add(new THREE.Vector3(0,D.fus.R,0))}
   else{const t=byName[(p.az>=0?'R':'L')+'.wheel'];if(!t.geometry.boundingSphere)t.geometry.computeBoundingSphere();const bs=t.geometry.boundingSphere;
     c=bs.center.clone().applyMatrix4(t.matrix).applyMatrix4(scene.matrixWorld);top=c.clone().add(new THREE.Vector3(0,9.92,0))}
   const [cx,cy]=scr(c),[tx,ty]=scr(top),dpx=2*Math.hypot(tx-cx,ty-cy);   // model anchor on screen and its diameter in px
@@ -316,25 +321,32 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
  view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg();update()});
+ $('pinbp').setAttribute('aria-pressed',pinOn);
+ $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;$('pinbp').setAttribute('aria-pressed',pinOn);try{localStorage.setItem('f4f-pin',pinOn?'1':'0')}catch(_){}});
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
-  cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(4,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
+  cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(2,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
   setRoll(c.roll,c.pitch);
   for(const [k,u] of [['az','°'],['el','°'],['ft',' ft'],['roll','°'],['pitch','°']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='az'||k==='el'?0:1)+u}
   viewStatus(i)}
+function refWheel(i){   // the near wheel's centre (model frame) in the pose the photo shows; fixed relative to the backplane
+  const p=PHOTOS[i];if(!p||p.f)return null;const k0=st.k;st.k=p.fly?D.NL:(p.up?D.N:0);update();
+  const t=byName[(camOf(i).az>=0?'R':'L')+'.wheel'];if(!t.geometry.boundingSphere)t.geometry.computeBoundingSphere();
+  const c=t.geometry.boundingSphere.center.clone().applyMatrix4(t.matrix);st.k=k0;update();return c}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
-  st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
+  st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;pinRef=refWheel(i);loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
-  const a=$('photolink');a.href=p.u;a.hidden=false}
+  const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
 function initPhotoCam(){
-  for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
+  for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto);if(k==='az'&&(val>=0)!==side)pinRef=refWheel(curPhoto)});
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
-    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();applyPhotoCam(curPhoto)});
-  $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});}
+    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();applyPhotoCam(curPhoto);pinRef=refWheel(curPhoto)});
+  $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});
+  $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function setView(v){
   st.view=v;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
