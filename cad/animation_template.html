@@ -91,7 +91,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="120" step="0.5"></label>
         <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
         <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="20" step="0.5"></label>
-        <button type="button" id="pc_reset">Reset this photo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
+        <button type="button" id="pc_reset" title="Undo unsaved changes: go back to this photo's saved view (or the starting estimate if none is saved)">Reset this photo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
       </div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#8a3ffc"></i>driver rod (crank), painted violet</span><span><i class="sw" style="background:#f4f4f1;border:1px solid #aab"></i>wheel rims, painted white</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
@@ -268,22 +268,33 @@ function persist(){try{localStorage.setItem('f4f-photo-views',JSON.stringify(VIE
 function dirty(i){const u=PHOTOS[i].u;return JSON.stringify(VIEWS[u]??null)!==JSON.stringify(FILE[u]??null)}
 function viewStatus(i=curPhoto){if(i<0)return;status(dirty(i)?'This view has unsaved changes.':(FILE[PHOTOS[i].u]?'This view is saved in photo-views.js.':'This view uses the starting estimate.'))}
 // saving to docs/photo-views.js: Chrome/Edge write the file you pick (and keep writing it after each change); other browsers download it
-let fh=null,lastW=1;
+let lastW=1;
 const idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('f4f-gear',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>res(null);
-  r.onsuccess=()=>{const tx=r.result.transaction('h',op==='get'?'readonly':'readwrite'),s=tx.objectStore('h'),q=op==='get'?s.get('views'):s.put(val,'views');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}}catch(_){res(null)}});
+  r.onsuccess=()=>{try{const tx=r.result.transaction('h',op==='get'?'readonly':'readwrite'),s=tx.objectStore('h'),q=op==='get'?s.get('docsdir'):s.put(val,'docsdir');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(_){res(null)}}}catch(_){res(null)}});
 function status(t){$('pc_status').textContent=t}
 function fileText(){return '// Camera views matched to the reference photos, keyed by photo URL (written by the page\'s "Save views" button).\n// The JSON follows "window.PHOTO_VIEWS =", so the pages can load it from a local file as well as from GitHub Pages.\nwindow.PHOTO_VIEWS = '+JSON.stringify(FILE,null,1)+';\n'}
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileText()],{type:'text/javascript'}));a.download='photo-views.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   status('Downloaded photo-views.js: move it into the docs folder (next to this page), replacing the old one, to keep this view after a reload.')}
+const PAGE=decodeURIComponent(location.pathname.split('/').pop()||'cad-animation.html');
+async function isDocs(dir){   // the repo's docs folder: named docs, holding this page, cad-animation.html and photo-views.js
+  if(dir.name!=='docs')return false;
+  for(const n of new Set([PAGE,'cad-animation.html','photo-views.js'])){try{await dir.getFileHandle(n)}catch(_){return false}}
+  return true}
+async function docsDir(){   // Chrome lets a page write only inside a folder you pick, so the first save asks for the repo's docs folder once
+  let dir=await idb('get');
+  if(dir&&await dir.queryPermission({mode:'readwrite'})!=='granted'&&await dir.requestPermission({mode:'readwrite'})!=='granted')dir=null;
+  if(!dir){dir=await showDirectoryPicker({id:'f4f-docs',mode:'readwrite'});
+    if(!await isDocs(dir))throw new Error('"'+dir.name+'" is not the repo\'s docs folder. Click "Save view" again and pick workspace-wildcat/grumman-f4f-4-wildcat/docs (the folder holding this page and photo-views.js).');
+    await idb('put',dir)}
+  return dir}
 async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
   try{
-    if(!window.showSaveFilePicker){download();return}
-    if(!fh)fh=await idb('get');
-    if(!fh){fh=await showSaveFilePicker({suggestedName:'photo-views.js',types:[{description:'Photo views',accept:{'text/javascript':['.js']}}]});await idb('put',fh)}
-    if(await fh.queryPermission({mode:'readwrite'})!=='granted'&&await fh.requestPermission({mode:'readwrite'})!=='granted')throw new Error('no permission to write '+fh.name);
+    if(!window.showDirectoryPicker){download();return}
+    const dir=await docsDir();
+    const fh=await dir.getFileHandle('photo-views.js');
     const w=await fh.createWritable();await w.write(fileText());await w.close();
-    status('Saved this view to '+fh.name+' at '+new Date().toLocaleTimeString()+'.')}
+    status('Saved this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
   renderer.setClearColor(0xf1f4f7,on?0:1);
@@ -313,7 +324,7 @@ function applyPhotoCam(i){const c=camOf(i);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
   setRoll(c.roll,c.pitch);
   for(const [k,u] of [['az','°'],['el','°'],['ft',' ft'],['roll','°'],['pitch','°']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='az'||k==='el'?0:1)+u}
-  $('pc_reset').disabled=!VIEWS[PHOTOS[i].u];viewStatus(i)}
+  viewStatus(i)}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
   st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
@@ -321,8 +332,9 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   const a=$('photolink');a.href=p.u;a.hidden=false}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
-  $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;delete VIEWS[PHOTOS[curPhoto].u];persist();applyPhotoCam(curPhoto)});
-  $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)})}
+  $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
+    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();applyPhotoCam(curPhoto)});
+  $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});}
 function setView(v){
   st.view=v;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
