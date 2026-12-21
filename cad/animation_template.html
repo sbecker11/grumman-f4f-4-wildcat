@@ -82,7 +82,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="pinbp" aria-pressed="false" title="Keep the photo fixed to the model's round backplane while the gear moves (placed by the wheel in the pose the photo shows)">Pin photo to backplane</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Pin photo to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
@@ -321,8 +321,8 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
  view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg();update()});
- $('pinbp').setAttribute('aria-pressed',pinOn);
- $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;$('pinbp').setAttribute('aria-pressed',pinOn);try{localStorage.setItem('f4f-pin',pinOn?'1':'0')}catch(_){}});
+ const pinShow=()=>{$('pinbp').textContent=pinOn?'Pin photo to backplane':'Pin photo to wheel'};pinShow();   // the label names the current mode
+ $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinShow();try{localStorage.setItem('f4f-pin',pinOn?'1':'0')}catch(_){}});
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
