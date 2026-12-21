@@ -80,7 +80,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Photo behind</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
@@ -258,7 +258,7 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
  {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45,w:[0.254,0.788,0.063]}];
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
-let curPhoto=-1, bgOn=false; const bg=$('bgimg');
+let curPhoto=-1, bgOn=false, modelOn=true; const bg=$('bgimg');
 // ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
 const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
 function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft}}
@@ -267,7 +267,7 @@ function editView(i,fn){const p=PHOTOS[i],v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,.
 const FILE=JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{}));   // what docs/photo-views.js holds (updated one view at a time by "Save view")
 function persist(){try{localStorage.setItem('f4f-photo-views',JSON.stringify(VIEWS))}catch(_){}viewStatus()}
 function dirty(i){const u=PHOTOS[i].u;return JSON.stringify(VIEWS[u]??null)!==JSON.stringify(FILE[u]??null)}
-function viewStatus(i=curPhoto){if(i<0)return;$('pc_save').disabled=!dirty(i);status(dirty(i)?'This view has unsaved changes.':(FILE[PHOTOS[i].u]?'This view is saved in photo-views.js.':'This view uses the starting estimate.'))}
+function viewStatus(i=curPhoto){if(i<0)return;status(dirty(i)?'This view has unsaved changes.':(FILE[PHOTOS[i].u]?'This view is saved in photo-views.js.':'This view uses the starting estimate.'))}
 // saving to docs/photo-views.js: Chrome/Edge write the file you pick (and keep writing it after each change); other browsers download it
 let fh=null,lastW=1;
 const idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('f4f-gear',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>res(null);
@@ -279,12 +279,12 @@ function download(){const a=document.createElement('a');a.href=URL.createObjectU
 async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
   try{
-    if(!window.showSaveFilePicker){download();$('pc_save').disabled=true;return}
+    if(!window.showSaveFilePicker){download();return}
     if(!fh)fh=await idb('get');
     if(!fh){fh=await showSaveFilePicker({suggestedName:'photo-views.js',types:[{description:'Photo views',accept:{'text/javascript':['.js']}}]});await idb('put',fh)}
     if(await fh.queryPermission({mode:'readwrite'})!=='granted'&&await fh.requestPermission({mode:'readwrite'})!=='granted')throw new Error('no permission to write '+fh.name);
     const w=await fh.createWritable();await w.write(fileText());await w.close();
-    $('pc_save').disabled=true;status('Saved this view to '+fh.name+' at '+new Date().toLocaleTimeString()+'.')}
+    status('Saved this view to '+fh.name+' at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
   renderer.setClearColor(0xf1f4f7,on?0:1);
@@ -305,7 +305,8 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ddx=(e.clientX-nd[0])/lastW,ddy=(e.clientY-nd[1])/lastW;nd=[e.clientX,e.clientY];editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
  view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
- $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg()});}
+ $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg()});
+ $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(4,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
@@ -375,7 +376,7 @@ const grabbable=bodies;   // every moving part can be grabbed
 const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
 function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
-function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+function pick(e){if(!modelOn)return null;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   const h=ray.intersectObjects(grabbable,false)[0];return h?h.object:null}
 let drag=null, hovered=null;
 function hoverTire(side){if(drag)return;if(side===hovered)return;hovered=side;for(const w of wheels)w.userData.outline.visible=(w.userData.side===side)}
@@ -406,7 +407,7 @@ function firstHit(x,y){const r=canvas.getBoundingClientRect();ndc.set((x-r.left)
   const hits=ray.intersectObjects(all,false).filter(h=>!SHELL.includes(h.object.userData.key));
   const solid=hits.find(h=>!h.object.material.transparent)||hits[0];   // click through the see-through plates and webs to what is behind
   return solid?solid.object:null}
-function pickAny(e){                                                    // a part under the cursor; thin pins and shafts snap from 2.5 px over another part, 6 px over empty space
+function pickAny(e){if(!modelOn)return null;                                                    // a part under the cursor; thin pins and shafts snap from 2.5 px over another part, 6 px over empty space
   const c=firstHit(e.clientX,e.clientY);if(c&&THIN(c))return c;
   for(const rr of (c?[2.5]:[3,6]))for(let i=0;i<8;i++){const a=i*Math.PI/4,o=firstHit(e.clientX+rr*Math.cos(a),e.clientY+rr*Math.sin(a));if(o&&THIN(o))return o}
   if(c)return c;
@@ -458,7 +459,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  alignBg();renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  alignBg();scene.visible=modelOn;renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 {const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
