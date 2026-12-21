@@ -17,7 +17,8 @@ h1{font-size:clamp(21px,2.6vw,28px);margin:0 0 4px;line-height:1.2}
 @media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 #view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
-#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
+#bgimg{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
 .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);pointer-events:none}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
 button{font:inherit;font-weight:600;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -65,7 +66,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
-      <div class="card" id="view"><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
+      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button></span></label>
@@ -76,7 +77,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Photo behind</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
@@ -119,7 +120,7 @@ const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.len
 // cad world (x right, y aft, z up) -> three (x, z, y)
 const S=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
 const MX=new THREE.Matrix4().makeScale(-1,1,1);
-const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
 renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand out in both themes
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
@@ -231,31 +232,55 @@ const free=rows.filter(r=>!r.pin).slice(0,6), pinned=rows.filter(r=>r.pin).slice
 $('tb').innerHTML=[...free,...pinned].map(r=>`<tr data-k="${r.k}"><td>${nice(r.a)} / ${nice(r.b)}${r.pin?' <span class="k">(same pin)</span>':''}</td><td>${r.k<D.NL?'ground':Math.round((r.k-D.NL)/(D.N-D.NL)*100)+'%'}</td><td>${r.d.toFixed(2)} mm</td></tr>`).join('');
 for(const tr of document.querySelectorAll('#tb tr'))tr.addEventListener('click',()=>{st.play=false;st.k=+tr.dataset.k;update()});
 const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the nose toward the airplane's left (+x), el = degrees above, ft = full-scale distance
- {n:'tvd.im wildcat_5: museum F4F, front left, close',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg',az:40,el:8,ft:14},
- {n:'tvd.im wildcat_4: on a stand, front right, from below',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg',az:-50,el:-10,ft:35},
- {n:'iModeler front-best: model, head-on, low',u:'https://imodeler.com/uploads/2012/12/front-best.jpg',az:12,el:2,ft:18},
- {n:'iModeler right-full-view: model, right side',u:'https://imodeler.com/uploads/2012/12/right-full-view.jpg',az:-85,el:3,ft:45},
- {n:'iModeler right-rear: model, rear right',u:'https://imodeler.com/uploads/2012/12/right-rear.jpg',az:-140,el:3,ft:60},
- {n:'Airfield Models 16866: model, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16866.jpg',az:45,el:10,ft:25},
- {n:'Airfield Models 16867: model, gear close-up, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16867.jpg',az:35,el:5,ft:13},
- {n:'Airfield Models 16867 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16867.jpg',az:35,el:5,ft:13},
- {n:'Airfield Models 16866 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg',az:45,el:10,ft:25},
- {n:'Jake Peterson AVOSHSC3526: parked, front left, low',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg',az:35,el:3,ft:30},
- {n:'Jake Peterson AVRARUD2132: in flight, gear down, front right',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg',az:-35,el:5,ft:60,fly:true},
- {n:'Flying Plastic f4f-4_1: model, left side',u:'https://flyingplastic.net/photos/f4f-4_1.jpg',az:80,el:5,ft:40},
- {n:'Flying Plastic f4f-4_4: model, front left',u:'https://flyingplastic.net/photos/f4f-4_4.jpg',az:30,el:8,ft:30},
- {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45}];
+ {n:'tvd.im wildcat_5: museum F4F, front left, close',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg',az:40,el:8,ft:14,w:[0.575,0.872,0.152]},
+ {n:'tvd.im wildcat_4: on a stand, front right, from below',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg',az:-50,el:-10,ft:35,f:[0.618,0.517,0.158],up:true},
+ {n:'iModeler front-best: model, head-on, low',u:'https://imodeler.com/uploads/2012/12/front-best.jpg',az:12,el:2,ft:18,w:[0.723,0.702,0.125]},
+ {n:'iModeler right-full-view: model, right side',u:'https://imodeler.com/uploads/2012/12/right-full-view.jpg',az:-85,el:3,ft:45,w:[0.759,0.689,0.072]},
+ {n:'iModeler right-rear: model, rear right',u:'https://imodeler.com/uploads/2012/12/right-rear.jpg',az:-140,el:3,ft:60,w:[0.576,0.693,0.047]},
+ {n:'Airfield Models 16866: model, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16866.jpg',az:45,el:10,ft:25,w:[0.579,0.884,0.136]},
+ {n:'Airfield Models 16867: model, gear close-up, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16867.jpg',az:35,el:5,ft:13,w:[0.658,0.822,0.276]},
+ {n:'Airfield Models 16867 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16867.jpg',az:35,el:5,ft:13,w:[0.658,0.822,0.276]},
+ {n:'Airfield Models 16866 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg',az:45,el:10,ft:25,w:[0.579,0.884,0.136]},
+ {n:'Jake Peterson AVOSHSC3526: parked, front left, low',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg',az:35,el:3,ft:30,w:[0.583,0.897,0.132]},
+ {n:'Jake Peterson AVRARUD2132: in flight, gear down, front right',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg',az:-35,el:5,ft:60,fly:true,w:[0.417,0.752,0.052]},
+ {n:'Flying Plastic f4f-4_1: model, left side',u:'https://flyingplastic.net/photos/f4f-4_1.jpg',az:80,el:5,ft:40,w:[0.233,0.810,0.070]},
+ {n:'Flying Plastic f4f-4_4: model, front left',u:'https://flyingplastic.net/photos/f4f-4_4.jpg',az:30,el:8,ft:30,w:[0.545,0.869,0.083]},
+ {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45,w:[0.254,0.788,0.063]}];
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
+// ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
+let curPhoto=-1, bgOn=false; const bg=$('bgimg');
+const nudge=(()=>{try{return JSON.parse(localStorage.getItem('f4f-photo-nudge')||'{}')}catch(_){return {}}})();
+function saveNudge(){try{localStorage.setItem('f4f-photo-nudge',JSON.stringify(nudge))}catch(_){}}
+function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
+  renderer.setClearColor(0xf1f4f7,on?0:1);
+  if(!on){bg.hidden=true;return}
+  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u)};bg.onerror=()=>{bg.hidden=true;$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
+  else bg.hidden=false}
+function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
+function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)return;
+  let c,top;
+  if(p.f){c=new THREE.Vector3(0,D.fus.ZC,0);top=c.clone().add(new THREE.Vector3(0,D.fus.R,0))}
+  else{const t=byName[(p.az>=0?'R':'L')+'.wheel'];if(!t.geometry.boundingSphere)t.geometry.computeBoundingSphere();const bs=t.geometry.boundingSphere;
+    c=bs.center.clone().applyMatrix4(t.matrix);top=c.clone().add(new THREE.Vector3(0,9.92,0))}
+  const [cx,cy]=scr(c),[tx,ty]=scr(top),dpx=2*Math.hypot(tx-cx,ty-cy);   // model anchor on screen and its diameter in px
+  const a=p.f||p.w,n=nudge[curPhoto]||{dx:0,dy:0,k:1},W=dpx/a[2]*n.k,H=W*bg.naturalHeight/bg.naturalWidth;
+  bg.style.width=W+'px';bg.style.height=H+'px';bg.style.left=(cx-a[0]*W+n.dx)+'px';bg.style.top=(cy-a[1]*H+n.dy)+'px'}
+function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll resizes it (remembered per photo in this browser)
+ view.addEventListener('pointerdown',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();nd=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)},{capture:true});
+ view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const n=nudge[curPhoto]||(nudge[curPhoto]={dx:0,dy:0,k:1});n.dx+=e.clientX-nd[0];n.dy+=e.clientY-nd[1];nd=[e.clientX,e.clientY]},{capture:true});
+ view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null;saveNudge()},{capture:true});
+ view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const n=nudge[curPhoto]||(nudge[curPhoto]={dx:0,dy:0,k:1});n.k*=Math.exp(-e.deltaY*0.001);saveNudge()},{capture:true,passive:false});
+ $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg()});}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   const d=p.ft*12*25.4/32, az=p.az*Math.PI/180, el=p.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
   cam=pcam;ctl.object=cam;cam.fov=Math.min(70,Math.max(6,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
-  st.play=false;st.k=p.fly?D.NL:0;if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
+  st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   const a=$('photolink');a.href=p.u;a.hidden=false}
 function setView(v){
-  st.view=v;const d=120;cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
+  st.view=v;const d=120;curPhoto=-1;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
@@ -283,7 +308,7 @@ function update(){
   // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
   // (k = NL, oleo fully extended, tires just touching). It sits under the tires at every step in between.
   // and for 10% of the whole sequence beyond A (just after liftoff / just before touchdown), falling away and fading.
-  const AIR=Math.round(0.1*D.N), kf=k, onG=kf<=D.NL+AIR+1e-6; ground.visible=gline.visible=onG;
+  const AIR=Math.round(0.1*D.N), kf=k, onG=kf<=D.NL+AIR+1e-6; ground.visible=onG&&!(bgOn&&curPhoto>=0);gline.visible=onG;   // the photo brings its own ground
   if(onG){const G=D.ground_k,n=G.length,gk=x=>{const i=Math.min(Math.floor(x),n-2),f=x-i;return G[i]+(G[i+1]-G[i])*f};   // interpolated; extrapolated past n-1 up to NL
     if(kf<=D.NL){ground.position.y=gline.position.y=gk(kf);ground.material.opacity=0.3;gline.material.opacity=1}
     else{const u=(kf-D.NL)/AIR;ground.position.y=gline.position.y=gk(D.NL)-5*u*u;ground.material.opacity=0.3*(1-0.7*u);gline.material.opacity=1-0.7*u}}
@@ -382,6 +407,7 @@ $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$('photosel').append(o)});
 $('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
+initBgEvents();
 addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;
@@ -389,7 +415,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  alignBg();renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 {const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
