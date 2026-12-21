@@ -29,7 +29,7 @@ def mesh(sh):
 def to_local(sh,b,g=g0):
     o,ang=tf(g,b); return sh.translate(V(-o[0],0,-o[1])).rotate(V(0,0,0),V(0,1,0),math.degrees(ang))
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
-KIND=lambda n:'wheel' if n=='wheel' else 'white' if n=='crank' else ('metal' if any(t in n for t in ('pin','tube','axle','shaft')) else 'part')
+KIND=lambda n:'wheel' if n=='wheel' else 'crank' if n=='crank' else ('metal' if any(t in n for t in ('pin','tube','axle','shaft')) else 'part')
 out={'bodies':{},'fixed':{},'N':N,'NL':NL}
 for b,names in BODY_OF.items():
     out['bodies'][b]=[]

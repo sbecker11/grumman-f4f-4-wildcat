@@ -3,7 +3,7 @@ import cadquery as cq
 from cadquery import Solid, Vector as V
 from parts2 import *
 def deg(r): return r*180/math.pi
-Y_CR=Y_AFT-CLR-TL/2      # driver rod (crank) layer: just in front of the round bulkhead (the leg's back side)
+Y_CR=Y_L1                # driver rod (crank) layer: right behind the oleo cap (the leg's back side), so pin H stays short
 def place(s,pin,y,d,flip=False):
     if flip: s=s.rotate(V(0,0,0),V(1,0,0),180)
     s=s.rotate(V(0,0,0),V(0,1,0),-deg(math.atan2(d[1],d[0])))
@@ -46,7 +46,7 @@ def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2'])
     o={}
     for s,n in ((1,'aft'),(-1,'fore')):
-        if s>0: o['crank']=place(lib['crank'],Aw,-Y_CR,sub(H,Aw),flip=True)   # ONE driver rod per leg, BEHIND the oleo, just in front of the round bulkhead
+        if s>0: o['crank']=place(lib['crank'],Aw,-Y_CR,sub(H,Aw),flip=True)   # ONE driver rod per leg, right BEHIND the oleo
         o['y4_'+n]=place(lib['y4a' if s>0 else 'y4f'],D4w,s*Y_L2,sub(P,D4w))      # upper frame (triangle), no flip: J2 must stay on its side
         o['y3_'+n]=place(lib['y3'],D3w,s*Y_L3,sub(Q,D3w))
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
@@ -60,7 +60,7 @@ def leg(lib,g,side=1):
     o['oleo_piston']=cyl(ROD_D/2-0.005,(P[0]-u[0]*(OLEO_SH-1.0),0,P[1]-u[1]*(OLEO_SH-1.0)),(-u[0],0,-u[1]),OLEO_PISTON+1.0)   # 0.020 rod, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-(Y_CR+TL/2),Y_L1-TL/2)                       # through the oleo cap and back to the crank by the bulkhead
+    o['pin_H']=ypin(H,-(Y_CR+TL/2),Y_L1-TL/2)                       # through the oleo cap and the crank right behind it (5 mm)
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl
