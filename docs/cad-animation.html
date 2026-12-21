@@ -46,6 +46,9 @@ th{color:var(--mute);font-weight:600}
 td:last-child,th:last-child{text-align:right}
 tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #chart{width:100%;height:auto;display:block}
+.photov select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid #c4cbd6;background:#fff;color:#1d1f24;max-width:330px}
+.photov .vh{position:absolute;left:-9999px}
+#photolink{font-size:13px;align-self:center}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{padding:1px 5px;border-radius:5px;transition:background .12s}
 .legend span.on{background:#ffe8a3;color:#1d1f24;box-shadow:0 0 0 1px #e0a800}
@@ -72,6 +75,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
@@ -118,7 +122,7 @@ const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
 renderer.setClearColor(0xf1f4f7,1);   // light blue-grey so the dark tires stand out in both themes
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
-const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
+const ocam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);let cam=ocam;   // orthographic for the standard views; photo views switch to a perspective camera
 const FIT_W=46, FIT_H=48, CY=-42;   // half-extents of the assembly to keep in view, and its centre height
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
@@ -221,15 +225,39 @@ const rows=D.pairs.map(p=>({a:p[0],b:p[1],d:p[2],k:p[3],pin:sharesPin(p[0],p[1])
 const free=rows.filter(r=>!r.pin).slice(0,6), pinned=rows.filter(r=>r.pin).slice(0,4);
 $('tb').innerHTML=[...free,...pinned].map(r=>`<tr data-k="${r.k}"><td>${nice(r.a)} / ${nice(r.b)}${r.pin?' <span class="k">(same pin)</span>':''}</td><td>${r.k<D.NL?'ground':Math.round((r.k-D.NL)/(D.N-D.NL)*100)+'%'}</td><td>${r.d.toFixed(2)} mm</td></tr>`).join('');
 for(const tr of document.querySelectorAll('#tb tr'))tr.addEventListener('click',()=>{st.play=false;st.k=+tr.dataset.k;update()});
+const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the nose toward the airplane's left (+x), el = degrees above, ft = full-scale distance
+ {n:'tvd.im wildcat_5: museum F4F, front left, close',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg',az:40,el:8,ft:14},
+ {n:'tvd.im wildcat_4: on a stand, front right, from below',u:'https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg',az:-50,el:-10,ft:35},
+ {n:'iModeler front-best: model, head-on, low',u:'https://imodeler.com/uploads/2012/12/front-best.jpg',az:12,el:2,ft:18},
+ {n:'iModeler right-full-view: model, right side',u:'https://imodeler.com/uploads/2012/12/right-full-view.jpg',az:-85,el:3,ft:45},
+ {n:'iModeler right-rear: model, rear right',u:'https://imodeler.com/uploads/2012/12/right-rear.jpg',az:-140,el:3,ft:60},
+ {n:'Airfield Models 16866: model, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16866.jpg',az:45,el:10,ft:25},
+ {n:'Airfield Models 16867: model, gear close-up, front left',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16867.jpg',az:35,el:5,ft:13},
+ {n:'Airfield Models 16867 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16867.jpg',az:35,el:5,ft:13},
+ {n:'Airfield Models 16866 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg',az:45,el:10,ft:25},
+ {n:'Jake Peterson AVOSHSC3526: parked, front left, low',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg',az:35,el:3,ft:30},
+ {n:'Jake Peterson AVRARUD2132: in flight, gear down, front right',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg',az:-35,el:5,ft:60,fly:true},
+ {n:'Flying Plastic f4f-4_1: model, left side',u:'https://flyingplastic.net/photos/f4f-4_1.jpg',az:80,el:5,ft:40},
+ {n:'Flying Plastic f4f-4_4: model, front left',u:'https://flyingplastic.net/photos/f4f-4_4.jpg',az:30,el:8,ft:30},
+ {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45}];
+const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
+function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
+  const d=p.ft*12*25.4/32, az=p.az*Math.PI/180, el=p.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
+  cam=pcam;ctl.object=cam;cam.fov=Math.min(70,Math.max(6,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
+  cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
+  const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
+  st.play=false;st.k=p.fly?D.NL:0;if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
+  for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
+  const a=$('photolink');a.href=p.u;a.hidden=false}
 function setView(v){
-  st.view=v;const d=120;
+  st.view=v;const d=120;cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
 // fit the whole assembly (both wheels, ground to pivot plates) whatever the panel's shape
-function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=Math.max(FIT_H,FIT_W/a);
-  cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix()}
+function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();
+  ocam.left=-half*a;ocam.right=half*a;ocam.top=half;ocam.bottom=-half;ocam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
   for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
@@ -347,6 +375,8 @@ $('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
 $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
+PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$('photosel').append(o)});
+$('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
 addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;
