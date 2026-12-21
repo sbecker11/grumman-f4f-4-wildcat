@@ -80,16 +80,16 @@ window.PHOTO_VIEWS = {
  },
  "https://flyingplastic.net/photos/f4f-4_1.jpg": {
   "photo": "Flying Plastic f4f-4_1: model, left side",
-  "az": 91,
-  "el": 2.5,
-  "ft": 40,
+  "az": 86,
+  "el": 1.5,
+  "ft": 13.5,
   "roll": 0,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 15.5
+  "pitch": 10.5
  },
  "https://flyingplastic.net/photos/f4f-4_5.jpg": {
   "photo": "Flying Plastic f4f-4_5: model, left side",
