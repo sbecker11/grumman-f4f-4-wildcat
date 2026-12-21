@@ -52,6 +52,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #photolink{font-size:13px;align-self:center}
 .pcam .slide{flex:1 1 200px}
 .pcam[hidden]{display:none}
+.pcstat{font-size:12.5px;color:var(--mute);align-self:center}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend span{padding:1px 5px;border-radius:5px;transition:background .12s}
 .legend span.on{background:#ffe8a3;color:#1d1f24;box-shadow:0 0 0 1px #e0a800}
@@ -88,7 +89,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
         <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="120" step="0.5"></label>
-        <button type="button" id="pc_reset">Reset this photo</button><button type="button" id="pc_copy">Copy settings</button>
+        <button type="button" id="pc_reset">Reset this photo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
       </div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#8c5e1a"></i>printed resin</span><span><i class="sw" style="background:#8a3ffc"></i>driver rod (crank), painted violet</span><span><i class="sw" style="background:#f4f4f1;border:1px solid #aab"></i>wheel rims, painted white</span><span><i class="sw" style="background:#77818e"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#2b2d33"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#77818e"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#e4e8ee;border:1px solid #aab"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#b9c6d6"></i>round fuselage</span><span><i class="sw" style="background:#6f9ad3"></i>wheel well, 1/32 in around the tire</span><span><i class="sw" style="background:#6b7d5a"></i>ground</span><span><i class="sw" style="background:#d9480f"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#9fb7d9"></i>pivot plates</span><span><i class="sw" style="background:#ff5a4e"></i>closest pair</span></div>
@@ -116,6 +117,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <p class="note">Dimensions in mm, from the patent drawing scaled to a 25 in wheel at 1:32. Both legs are drawn; the numbers include left-to-right checks. Pins and the wheel axle are modelled 0.01 mm under the drilled hole size so they never count as overlap. Parts that bear on each other by design (link bosses on the pivot plates, the yoke 3 links on the bracket boss, the oleo tube on its end fittings) are not counted as the closest pair.</p>
   <p class="note" id="wellnote"></p>
 </main>
+<script src="photo-views.js"></script>   <!-- saved photo views (optional: the page works without it) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -252,8 +254,33 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
 let curPhoto=-1, bgOn=false; const bg=$('bgimg');
-const nudge=(()=>{try{return JSON.parse(localStorage.getItem('f4f-photo-nudge')||'{}')}catch(_){return {}}})();
-function saveNudge(){try{localStorage.setItem('f4f-photo-nudge',JSON.stringify(nudge))}catch(_){}}
+// ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
+const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
+function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft}}
+function nudgeOf(i){const o=VIEWS[PHOTOS[i].u];return o&&o.nudge?o.nudge:{dx:0,dy:0,k:1}}   // dx, dy as fractions of the photo's shown width
+function editView(i,fn){const p=PHOTOS[i],v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist()}
+const FILE=JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{}));   // what docs/photo-views.js holds (updated one view at a time by "Save view")
+function persist(){try{localStorage.setItem('f4f-photo-views',JSON.stringify(VIEWS))}catch(_){}viewStatus()}
+function dirty(i){const u=PHOTOS[i].u;return JSON.stringify(VIEWS[u]??null)!==JSON.stringify(FILE[u]??null)}
+function viewStatus(i=curPhoto){if(i<0)return;$('pc_save').disabled=!dirty(i);status(dirty(i)?'This view has unsaved changes.':(FILE[PHOTOS[i].u]?'This view is saved in photo-views.js.':'This view uses the starting estimate.'))}
+// saving to docs/photo-views.js: Chrome/Edge write the file you pick (and keep writing it after each change); other browsers download it
+let fh=null,lastW=1;
+const idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('f4f-gear',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>res(null);
+  r.onsuccess=()=>{const tx=r.result.transaction('h',op==='get'?'readonly':'readwrite'),s=tx.objectStore('h'),q=op==='get'?s.get('views'):s.put(val,'views');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}}catch(_){res(null)}});
+function status(t){$('pc_status').textContent=t}
+function fileText(){return '// Camera views matched to the reference photos, keyed by photo URL (written by the page\'s "Save views" button).\n// The JSON follows "window.PHOTO_VIEWS =", so the pages can load it from a local file as well as from GitHub Pages.\nwindow.PHOTO_VIEWS = '+JSON.stringify(FILE,null,1)+';\n'}
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileText()],{type:'text/javascript'}));a.download='photo-views.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  status('Downloaded photo-views.js: move it into the docs folder (next to this page), replacing the old one, to keep this view after a reload.')}
+async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
+  const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
+  try{
+    if(!window.showSaveFilePicker){download();$('pc_save').disabled=true;return}
+    if(!fh)fh=await idb('get');
+    if(!fh){fh=await showSaveFilePicker({suggestedName:'photo-views.js',types:[{description:'Photo views',accept:{'text/javascript':['.js']}}]});await idb('put',fh)}
+    if(await fh.queryPermission({mode:'readwrite'})!=='granted'&&await fh.requestPermission({mode:'readwrite'})!=='granted')throw new Error('no permission to write '+fh.name);
+    const w=await fh.createWritable();await w.write(fileText());await w.close();
+    $('pc_save').disabled=true;status('Saved this view to '+fh.name+' at '+new Date().toLocaleTimeString()+'.')}
+  catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
   renderer.setClearColor(0xf1f4f7,on?0:1);
   if(!on){bg.hidden=true;return}
@@ -266,34 +293,30 @@ function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)r
   else{const t=byName[(p.az>=0?'R':'L')+'.wheel'];if(!t.geometry.boundingSphere)t.geometry.computeBoundingSphere();const bs=t.geometry.boundingSphere;
     c=bs.center.clone().applyMatrix4(t.matrix);top=c.clone().add(new THREE.Vector3(0,9.92,0))}
   const [cx,cy]=scr(c),[tx,ty]=scr(top),dpx=2*Math.hypot(tx-cx,ty-cy);   // model anchor on screen and its diameter in px
-  const a=p.f||p.w,n=nudge[curPhoto]||{dx:0,dy:0,k:1},W=dpx/a[2]*n.k,H=W*bg.naturalHeight/bg.naturalWidth;
-  bg.style.width=W+'px';bg.style.height=H+'px';bg.style.left=(cx-a[0]*W+n.dx)+'px';bg.style.top=(cy-a[1]*H+n.dy)+'px'}
+  const a=p.f||p.w,n=nudgeOf(curPhoto),W=dpx/a[2]*n.k,H=W*bg.naturalHeight/bg.naturalWidth;lastW=W;
+  bg.style.width=W+'px';bg.style.height=H+'px';bg.style.left=(cx-a[0]*W+n.dx*W)+'px';bg.style.top=(cy-a[1]*H+n.dy*W)+'px'}
 function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll resizes it (remembered per photo in this browser)
  view.addEventListener('pointerdown',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();nd=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)},{capture:true});
- view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const n=nudge[curPhoto]||(nudge[curPhoto]={dx:0,dy:0,k:1});n.dx+=e.clientX-nd[0];n.dy+=e.clientY-nd[1];nd=[e.clientX,e.clientY]},{capture:true});
- view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null;saveNudge()},{capture:true});
- view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const n=nudge[curPhoto]||(nudge[curPhoto]={dx:0,dy:0,k:1});n.k*=Math.exp(-e.deltaY*0.001);saveNudge()},{capture:true,passive:false});
+ view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ddx=(e.clientX-nd[0])/lastW,ddy=(e.clientY-nd[1])/lastW;nd=[e.clientX,e.clientY];editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
+ view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
+ view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg()});}
-const camAdj=(()=>{try{return JSON.parse(localStorage.getItem('f4f-photo-cam')||'{}')}catch(_){return {}}})();   // your per-photo camera adjustments (this browser)
-function camOf(i){const p=PHOTOS[i],o=camAdj[i]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft}}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(4,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
   for(const [k,u] of [['az','°'],['el','°'],['ft',' ft']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='ft'?1:0)+u}
-  $('pc_reset').disabled=!camAdj[i]}
+  $('pc_reset').disabled=!VIEWS[PHOTOS[i].u];viewStatus(i)}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
   st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   const a=$('photolink');a.href=p.u;a.hidden=false}
 function initPhotoCam(){
-  const save=()=>{try{localStorage.setItem('f4f-photo-cam',JSON.stringify(camAdj))}catch(_){}};
-  for(const k of ['az','el','ft'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const c=camOf(curPhoto);c[k]=+e.target.value;camAdj[curPhoto]=c;save();applyPhotoCam(curPhoto)});
-  $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;delete camAdj[curPhoto];delete nudge[curPhoto];saveNudge();save();applyPhotoCam(curPhoto)});
-  $('pc_copy').addEventListener('click',async()=>{const out=PHOTOS.map((p,i)=>camAdj[i]||nudge[i]?{photo:p.n,...camOf(i),...(nudge[i]?{nudge:nudge[i]}:{})}:null).filter(Boolean);
-    const t=JSON.stringify(out,null,1);try{await navigator.clipboard.writeText(t);$('pc_copy').textContent='Copied'}catch(_){prompt('Copy these settings:',t)}setTimeout(()=>$('pc_copy').textContent='Copy settings',1500)})}
+  for(const k of ['az','el','ft'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
+  $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;delete VIEWS[PHOTOS[curPhoto].u];persist();applyPhotoCam(curPhoto)});
+  $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)})}
 function setView(v){
   st.view=v;const d=120;curPhoto=-1;$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
