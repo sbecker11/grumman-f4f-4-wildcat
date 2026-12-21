@@ -19,7 +19,7 @@ As the gear retracts it rises 9.3 mm. With the gear up the slider, its guides an
   A 16.2 mm rigid rod (|y| 8.03–8.83, front side only) runs from the arm's pin Cp down to the slider's top centre pin G.
 - **Lift:** 9.3 mm on the model (11.7 in at full size).
   The lower pivots go from 5.6 mm below the belly to 3.7 mm above it.
-- Each leg has a single driver rod (crank) on the front side of its oleo, painted white like the wheel rims.
+- Each leg has a single driver rod (crank) behind its oleo, 0.15 mm in front of the round bulkhead, painted white like the wheel rims; pin H runs forward from it through the oleo cap.
 
 ## How it was fitted
 

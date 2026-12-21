@@ -20,7 +20,7 @@ lib2=library(DRILL_D,DRILL_D); zcut=-1e9; ztop=1e9
 for gg in [loaded(0.15*(1-j/5)) for j in range(6)]+poses(2000)[::25]:
     for side in (1,-1):
         for k,sol in leg(lib2,gg,side).items():
-            low=k.startswith('y3_'); top=k.startswith(('crank','oleo','pin_H','bracket','pin_J2'))   # lower tube pair / crank, oleo, knuckle hinge
+            low=k.startswith('y3_'); top=k.startswith(('oleo','bracket','pin_J2'))   # (crank and pin H, by the bulkhead, are trimmed below with the top-view silhouettes)   # lower tube pair / crank, oleo, knuckle hinge
             if not (low or top): continue
             bb=sol.BoundingBox(); cb=cup.BoundingBox()
             if bb.xmax<cb.xmin or bb.xmin>cb.xmax or bb.zmax<cb.zmin or bb.zmin>cb.zmax: continue
@@ -62,6 +62,14 @@ F=unary_union(front).simplify(0.02); T=unary_union(top).simplify(0.02)
 FRONT_TRIM=False   # head-on silhouettes of the struts cover the whole band over the sweep, so this would remove the wells entirely
 if FRONT_TRIM: cup=cup.cut(prism(F,'XZ',30))   # XZ workplane: local (x,y) = world (x,z), extruded along y
 cup=cup.cut(prism(T,'XY',200))             # XY workplane: local (x,y) = world (x,y), extruded along z
+# the crank (back side, by the bulkhead) and pin H: cut the band only within their own fore/aft span
+cs=[];ph=[]
+for gg in [loaded(0.15*(1-j/10)) for j in range(11)]+poses(2000)[::5]:
+    A_,H_=w(A),w(gg['H']); cs.append(LineString([A_,H_]).buffer(RE+0.3,quad_segs=8)); ph.append(LineString([H_,H_]).buffer(PIN_D/2+0.3,quad_segs=8))
+y0c,y1c=-(AM.Y_CR+TL/2+0.3),-(AM.Y_CR-TL/2-0.3); y0p,y1p=-(AM.Y_CR+TL/2),Y_L1
+for poly,ya,yb in ((unary_union(cs).simplify(0.02),y0c,y1c),(unary_union(ph).simplify(0.02),y0p,y1p)):
+    pr=prism(poly,'XZ',(yb-ya)/2).translate(V(0,(ya+yb)/2,0))
+    cup=cup.cut(pr)
 print('well band trimmed to the struts\' top-view%s silhouettes; volume left %.3f mm3'%(' and front-view' if FRONT_TRIM else '',cup.Volume()))
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4

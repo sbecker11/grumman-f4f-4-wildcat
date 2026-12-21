@@ -3,6 +3,7 @@ import cadquery as cq
 from cadquery import Solid, Vector as V
 from parts2 import *
 def deg(r): return r*180/math.pi
+Y_CR=Y_AFT-CLR-TL/2      # driver rod (crank) layer: just in front of the round bulkhead (the leg's back side)
 def place(s,pin,y,d,flip=False):
     if flip: s=s.rotate(V(0,0,0),V(1,0,0),180)
     s=s.rotate(V(0,0,0),V(0,1,0),-deg(math.atan2(d[1],d[0])))
@@ -11,7 +12,7 @@ def sub(a,b): return (a[0]-b[0],a[1]-b[1])
 WASHER=0.4    # wheel stands 0.4 mm further out on its axle (washer) to clear the yoke-3 eyes
 def library(hd,axle_hd):
     br,bi=bracket(hd,axle_hd)
-    return dict(crank=flat_link(C6*K,hd,boss=Y_PIN-(Y_L1+TL/2)),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1),y3=flat_link(Y3*K,hd),
+    return dict(crank=flat_link(C6*K,hd),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1),y3=flat_link(Y3*K,hd),
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))
@@ -45,7 +46,7 @@ def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2'])
     o={}
     for s,n in ((1,'aft'),(-1,'fore')):
-        if s>0: o['crank']=place(lib['crank'],Aw,Y_L1,sub(H,Aw))      # ONE driver rod per leg (as every photo shows), on the front side of the oleo
+        if s>0: o['crank']=place(lib['crank'],Aw,-Y_CR,sub(H,Aw),flip=True)   # ONE driver rod per leg, BEHIND the oleo, just in front of the round bulkhead
         o['y4_'+n]=place(lib['y4a' if s>0 else 'y4f'],D4w,s*Y_L2,sub(P,D4w))      # upper frame (triangle), no flip: J2 must stay on its side
         o['y3_'+n]=place(lib['y3'],D3w,s*Y_L3,sub(Q,D3w))
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
@@ -59,7 +60,7 @@ def leg(lib,g,side=1):
     o['oleo_piston']=cyl(ROD_D/2-0.005,(P[0]-u[0]*(OLEO_SH-1.0),0,P[1]-u[1]*(OLEO_SH-1.0)),(-u[0],0,-u[1]),OLEO_PISTON+1.0)   # 0.020 rod, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-(Y_L1-TL/2),Y_L1+TL/2)                       # through the oleo cap and the single crank
+    o['pin_H']=ypin(H,-(Y_CR+TL/2),Y_L1-TL/2)                       # through the oleo cap and back to the crank by the bulkhead
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl
@@ -70,5 +71,5 @@ def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
-        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-(Y_PIN+PLATE_T),Y_AFT+PLATE_T+1.0)   # fore ear to through the bulkhead (drive aft of it)
+        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_AFT+PLATE_T+1.0)   # fore ear to through the bulkhead (drive aft of it)
     return {k:v.mirror('XZ') for k,v in o.items()}
