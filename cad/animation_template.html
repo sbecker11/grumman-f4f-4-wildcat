@@ -84,7 +84,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="top" aria-pressed="false">Top</button>
         <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views">Kit outlines</button><button type="button" id="sideon" aria-pressed="true" title="Show the thick green side-view profile traced from the kit drawing (fuselage, tail, canopy; the landing gear has its own button)">Side profile</button><button type="button" id="gearon" aria-pressed="false" title="Show the landing gear (main gear and tail wheel) from the kit's side-view drawing">Gear profile</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Pin photo to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
-        <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
+        <button type="button" id="hl" aria-pressed="false">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
         <button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button>
       </div>
@@ -250,7 +250,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={photo:false,well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:true,plates:true,view:'front'};
+let st={photo:false,well:true,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:true,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 $('ovall').textContent=anyInter?'yes, see chart':`none in ${D.N+1} steps`;$('ovall').className=anyInter?'bad':'ok';
 function chart(){
@@ -324,7 +324,7 @@ async function docsDir(){   // Chrome lets a page write only inside a folder you
     await idb('put',dir)}
   return dir}
 async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
-  if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);v.showPhoto=bgOn;v.showModel=modelOn;v.gearProfile=gearGrp.visible;   // gear position, show photo/model and pin mode are part of the view
+  if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);v.showPhoto=bgOn;v.showModel=modelOn;v.gearProfile=gearGrp.visible;v.highlight=st.hl;   // gear position, show photo/model and pin mode are part of the view
     v.pin=pinOn&&pinState?{mode:'backplane',dx:+pinState.dx.toFixed(4),dy:+pinState.dy.toFixed(4),W:+pinState.W.toFixed(4)}:{mode:'wheel'}});
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
   try{
@@ -383,6 +383,7 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   const sv=VIEWS[p.u]||{};st.play=false;st.k=sv.gear!=null?Math.max(0,Math.min(D.N,Math.round(sv.gear*D.N))):(p.fly?D.NL:(p.up?D.N:0));curPhoto=i;   // saved gear position, else the photo's own pose
   if(sv.showPhoto!=null){bgOn=!!sv.showPhoto;$('photobg').setAttribute('aria-pressed',bgOn)}   // saved show photo / show model (else keep the current ones)
   if(sv.showModel!=null){modelOn=!!sv.showModel;$('modelon').setAttribute('aria-pressed',modelOn)}
+  st.hl=!!sv.highlight;   // closest-pair highlight: off unless the view saved it on
   gearGrp.visible=!!sv.gearProfile;$('gearon').setAttribute('aria-pressed',gearGrp.visible);   // off unless the view saved it on
   pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
@@ -515,7 +516,7 @@ $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.N
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;if(Math.abs(v-D.NL)<=Math.max(1,Math.round(D.N*0.025)))v=D.NL;st.k=v;update()});   // snaps to A (touchdown / liftoff)
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
-$('hl').addEventListener('click',()=>{st.hl=!st.hl;update()});
+$('hl').addEventListener('click',()=>{st.hl=!st.hl;if(curPhoto>=0)editView(curPhoto,v=>{v.highlight=st.hl});update()});   // saved per photo view
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
 $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));

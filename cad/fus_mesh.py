@@ -11,7 +11,12 @@ inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0], Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])     # well 
 # oval cross-section centred on the centre line: 62 in deep (kit side view) and just wide enough to clear the kit backplate
 # (43.85 mm = 55.2 in, vs the real 55 in) inside the 0.35 mm skin
 SKIN=0.35; RZ=62*25.4/32/2; RX=1.7265*25.4/2+SKIN+0.05
-def oval(rx,rz): return cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude(L,both=True).val()
+# the section runs from 24 mm aft of the gear station to the back of the engine cowling (the kit side view's cowl-flap
+# trailing edge, 48.88 mm aft of the propeller hub tip), not past it
+import json as _j
+_A_COWL=[c for c in _j.load(open('kit_outline.json'))['cowl']][1][0]
+Y_FRONT=-(AM.Y_AFT+AM.PLATE_T/2)-AM.GEAR_AFT+(79.1+AM.GEAR_AFT)-_A_COWL; Y_BACK=-L
+def oval(rx,rz): return cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude((Y_FRONT-Y_BACK)/2,both=True).val().translate(V(0,(Y_FRONT+Y_BACK)/2,0))
 fus=AM.to_gear(oval(RX,RZ)); fus_in=AM.to_gear(oval(RX-SKIN,RZ-SKIN))
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
 # well wall (no floor): see below
