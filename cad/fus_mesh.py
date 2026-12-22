@@ -14,11 +14,12 @@ SKIN=0.35; RZ=62*25.4/32/2; RX=1.7265*25.4/2+SKIN+0.05
 def oval(rx,rz): return cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude(L,both=True).val()
 fus=AM.to_gear(oval(RX,RZ)); fus_in=AM.to_gear(oval(RX-SKIN,RZ-SKIN))
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
-# well wall: only the band of the cylinder that the stowed tire sits in (inner face - 1/32 in to outer face + 1/32 in),
-# trimmed to the inside of the fuselage; no floor
-BAND=AM.TIRE_W+2*GAP
-band=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),BAND).cut(cyl(RW-0.3,(inner[0]-ad[0],0,inner[1]-ad[1]),(ad[0],0,ad[1]),BAND+2))
-cup=band.intersect(fus)
+# well wall (no floor): see below
+# Dec 22: the well wall runs out to the skin, its outer edge following the opening's outline on the fuselage, and is
+# 1/8 in deep along the axle: keep the part of a long tube that is inside the skin but within 1/8 in of it
+DEPTH=25.4/8
+tube=cyl(RW,(inner[0]-10*ad[0],0,inner[1]-10*ad[1]),(ad[0],0,ad[1]),40).cut(cyl(RW-0.3,(inner[0]-11*ad[0],0,inner[1]-11*ad[1]),(ad[0],0,ad[1]),42))
+cup=tube.intersect(fus).cut(fus.translate(V(-DEPTH*ad[0],0,-DEPTH*ad[1])))
 # cut away the bottom of the band where the lower tube pair passes through it, and the top where the crank and oleo do,
 # during the whole sweep (both legs; the left well mirrors)
 lib2=library(DRILL_D,DRILL_D); zcut=-1e9; ztop=1e9
