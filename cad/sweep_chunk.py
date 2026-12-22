@@ -14,6 +14,7 @@ res=[]; pairmin={}
 for k in range(k0,k1):
     g=POSES[k]; R_=leg(lib,g,1); Lg=leg(lib,g,-1)
     ALL={('R',n):v for n,v in R_.items()}; ALL.update({('L',n):v for n,v in Lg.items()}); ALL.update({('F',n):v for n,v in FR.items()})
+    ALL={kk:(v if kk==('F','plate_aft') else AM.tilt(v)) for kk,v in ALL.items()}   # gear, keel web and sheave shafts lean with the raked swing plane; the bulkhead stays
     bb={kk:v.BoundingBox() for kk,v in ALL.items()}
     inter=[]
     for x,y in itertools.combinations(ALL,2):

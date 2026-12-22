@@ -13,6 +13,7 @@ out['labels']=dict(LABEL); out['labels']['oleo_tube']='oleo cylinder'; out['labe
 # ground under the tires while the gear carries load
 from sweep2_lib import POSES, lib, NL
 from assy2 import wheel_solid
-gz=[round(wheel_solid(lib,g)[0].BoundingBox().zmin,4) for g in POSES[:NL]]
+import assy2 as AM
+gz=[round(AM.tilt(wheel_solid(lib,g)[0]).BoundingBox().zmin,4) for g in POSES[:NL]]   # under the raked (leaned) wheels
 out['ground_k']=gz; out['ground_z']=gz[0]
 json.dump(out,open('anim_data2.json','w')); print('merged',len(res),'poses; overlaps:',sum(1 for r in res if r['inter']),'; min free clearance %.3f mm'%min(r['free'] for r in res))

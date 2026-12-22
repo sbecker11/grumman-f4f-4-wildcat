@@ -42,6 +42,10 @@ def _wheel_local(grow=0.0):
     hub=cyl(RIM_R+0.1,(0,0,HUB_Z0),(0,0,1),HUB_Z1-HUB_Z0).cut(cyl(0.82,(0,0,0),(0,0,1),10))
     return t.fuse(hub).clean()
 _WL={}
+TILT_DEG=6.0   # the gear's swing plane leans 6 deg forward (bottom forward) about the fuselage centre line, as the F4F's raked oleo does
+def tilt(sh,deg=TILT_DEG):
+    """Rotate a solid from the gear's own (vertical) plane into the raked one: about the fuselage centre line's x direction."""
+    return sh.rotate(V(0,0,ZC),V(1,0,ZC),deg)
 def wheel_solid(lib,g,grow=0.0):
     P,Q,W=w(g['P']),w(g['Q']),w(g['W'])
     a=g['ang']+math.pi/2; ad=(math.cos(a),-math.sin(a))
@@ -82,4 +86,9 @@ def frame(lib,plate_solid):
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_AFT+PLATE_T+1.0)   # fore ear to through the bulkhead (drive aft of it)
-    return {k:v.mirror('XZ') for k,v in o.items()}
+    o={k:v.mirror('XZ') for k,v in o.items()}
+    # the bulkhead stays vertical while the gear (and the sheave shafts) lean with the raked swing plane: drill its shaft holes at that angle
+    a=w(A)
+    for s in (1,-1):
+        o['plate_aft']=o['plate_aft'].cut(tilt(cyl(DRILL_D/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
+    return o

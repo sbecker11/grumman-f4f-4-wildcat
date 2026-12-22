@@ -7,7 +7,8 @@ lib=library(DRILL_D,DRILL_D); g=poses(2000)[-1]
 _,Wc,ad=wheel_solid(lib,g)
 GAP=25.4/32; RW=AM.TIRE_R+GAP; L=16.0
 inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0], Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])     # well floor centre
-fus=cyl(R_FUS,(0,-L,ZC),(0,1,0),2*L); fus_in=cyl(R_FUS-0.35,(0,-L,ZC),(0,1,0),2*L)
+# built in the gear's own (unraked) frame: the fuselage is leaned back by the rake here, and every result is leaned forward again at the end
+fus=AM.tilt(cyl(R_FUS,(0,-L,ZC),(0,1,0),2*L),-AM.TILT_DEG); fus_in=AM.tilt(cyl(R_FUS-0.35,(0,-L,ZC),(0,1,0),2*L),-AM.TILT_DEG)
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
 # well wall: only the band of the cylinder that the stowed tire sits in (inner face - 1/32 in to outer face + 1/32 in),
 # trimmed to the inside of the fuselage; no floor
@@ -80,7 +81,7 @@ def mesh(sh):
     vs,ts=sh.tessellate(0.03,0.3); return np.array([[v.x,v.y,v.z] for v in vs],np.float32),np.array(ts,np.uint32)
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
 out={}
-for n,s in (('fuselage',shell),('well_R',cup),('well_L',cup.mirror('YZ'))):
+for n,s in (('fuselage',AM.tilt(shell)),('well_R',AM.tilt(cup)),('well_L',AM.tilt(cup.mirror('YZ')))):
     v,t=mesh(s); out[n]=dict(label=n,kind='fuselage' if n=='fuselage' else 'well',v=b64(v),t=b64(t),leg=False)
 depth_top=None
 _ax=ad; tilt=math.degrees(math.atan2(-_ax[1],_ax[0])); wc=math.degrees(math.atan2(-(Wc[1]-ZC),Wc[0])); hw=math.degrees(math.asin(RW/R_FUS))
