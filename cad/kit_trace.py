@@ -67,7 +67,19 @@ for x in (172,362):
     t_,b_=r_.min(),r_.max(); R=(b_-t_)*ss/2; cu=(yh-(t_+b_)/2)*ss; COWL.append((round(al(x),2),round(R,2),round(cu,2)))
     lines.append([[round(al(x),2),round(cu+R*math.sin(2*math.pi*i/72),2),round(R*math.cos(2*math.pi*i/72),2)] for i in range(73)])
 print('cowling circles (along, radius, centre above CL) mm:',COWL)
-json.dump(dict(side=[S(side),S(canS)],top=[],top3=[top3],lines3=lines,tail_up=round(TAIL_UP,2),cowl=COWL,
+# control surfaces, as thin lines: rudder hinge (side view, column 1755, rows 36-476, in the plane of symmetry);
+# elevator hinges (top view, column 728, from each tip to the tail cone, at the stabilizer's height) with their tip
+# and root edges to the trailing edge (column 785); aileron hinges (top view, (318,44)-(328,174) and its mirror) with
+# their end edges to the wing trailing edge (columns 353 and 371)
+thin=[]
+ar=al(1755); thin.append([[round(ar,2),round(up(36),2),0],[round(ar,2),round(up(476),2),0]])
+ta=lambda x:round((x-tx0)*ts,2); tl=lambda y:round((y-th)*ts,2); TU=round(TAIL_UP,2)
+for y0,y1 in ((335,500),(691,520)):
+    thin.append([[ta(785),TU,tl(y0)],[ta(728),TU,tl(y0)],[ta(728),TU,tl(y1)],[ta(785),TU,tl(y1)]])
+for sgn in (1,-1):
+    Y=lambda y: th+sgn*(y-th)
+    thin.append([[ta(353),0,tl(Y(44))],[ta(318),0,tl(Y(44))],[ta(328),0,tl(Y(174))],[ta(371),0,tl(Y(174))]])
+json.dump(dict(side=[S(side),S(canS)],top=[],top3=[top3],lines3=lines,thin3=thin,tail_up=round(TAIL_UP,2),cowl=COWL,
    note='Traced from the Trumpeter instruction sheet (page 20); 273.8 mm overall; hub tip on the centre line; lines3 = [mm aft of hub tip, mm above centre line, mm to the left]'),
    open('/home/claude/main/kit_outline.json','w'))
 print('blade radius %.1f mm (%.1f in, prop dia %.1f ft); max blade width %.1f mm; prop %.1f mm aft of hub tip; sill %.1f roof %.1f rail %.1f; canopy half-width %.1f'%(

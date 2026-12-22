@@ -235,6 +235,7 @@ const KIT=__KIT__, kitGrp=new THREE.Group(); kitGrp.name='kit_outline';
   for(const pl of KIT.side)kitGrp.add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));
   for(const pl of KIT.top)kitGrp.add(tube(pl.map(([a,l])=>new THREE.Vector3(l,yc,zt-a))));
   for(const pl of KIT.top3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a))));   // top view; its tail raised to the stabilizer's height from the side view
+  for(const pl of KIT.thin3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.18));   // control surfaces: rudder, elevators, ailerons
   for(const pl of KIT.lines3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.3));   // canopy sill, bows, rails and the three-blade propeller
   scene.add(kitGrp)}}
 // the wheel-well openings' edges on the fuselage skin, as thick green lines (hidden with the fuselage)
