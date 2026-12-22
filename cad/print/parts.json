@@ -1,0 +1,106 @@
+[
+ {
+  "file": "drive_rod_crank",
+  "name": "Drive rod (crank) A-H",
+  "qty": 2,
+  "size_mm": [
+   20.62,
+   2.9,
+   0.8
+  ],
+  "vol_mm3": 37.08,
+  "valid": true,
+  "note": "one per leg; left = right flipped over. Large hole at A takes the 1/16 in sheave shaft (drill #52); small hole at H drill #60"
+ },
+ {
+  "file": "upper_frame_aft",
+  "name": "Upper frame, aft plate",
+  "qty": 2,
+  "size_mm": [
+   28.93,
+   6.48,
+   1.9
+  ],
+  "vol_mm3": 65.08,
+  "valid": true,
+  "note": "2 per set (right aft + left fore are the same part)"
+ },
+ {
+  "file": "upper_frame_fore",
+  "name": "Upper frame, fore plate",
+  "qty": 2,
+  "size_mm": [
+   28.93,
+   6.48,
+   1.9
+  ],
+  "vol_mm3": 65.08,
+  "valid": true,
+  "note": "2 per set (right fore + left aft are the same part)"
+ },
+ {
+  "file": "lower_link",
+  "name": "Lower tube link D3-J3",
+  "qty": 4,
+  "size_mm": [
+   29.47,
+   2.2,
+   0.8
+  ],
+  "vol_mm3": 37.19,
+  "valid": true,
+  "note": "two per leg, all four identical"
+ },
+ {
+  "file": "oleo_cap",
+  "name": "Oleo cap (top end fitting)",
+  "qty": 2,
+  "size_mm": [
+   3.5,
+   2.2,
+   1.92
+  ],
+  "vol_mm3": 7.01,
+  "valid": true,
+  "note": "takes the 1/16 in brass tube"
+ },
+ {
+  "file": "oleo_foot",
+  "name": "Oleo foot (bottom end fitting)",
+  "qty": 2,
+  "size_mm": [
+   3.1,
+   2.2,
+   1.92
+  ],
+  "vol_mm3": 6.05,
+  "valid": true,
+  "note": "takes the 0.020 in piston rod in a 1.0 mm socket"
+ },
+ {
+  "file": "axle_bracket",
+  "name": "Axle bracket (knuckle) J2-Q",
+  "qty": 2,
+  "size_mm": [
+   14.88,
+   8.07,
+   2.76
+  ],
+  "vol_mm3": 88.75,
+  "valid": true,
+  "note": "one per leg, left and right identical"
+ },
+ {
+  "file": "keel_web_e7",
+  "name": "Keel web E7 with pivot ears",
+  "qty": 1,
+  "size_mm": [
+   22.4,
+   11.08,
+   7.5
+  ],
+  "vol_mm3": 355.62,
+  "valid": true,
+  "note": "carries both legs' lower pivots D3 and D4; nests in kit part C36"
+ }
+]

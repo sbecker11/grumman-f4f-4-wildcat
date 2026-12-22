@@ -215,7 +215,7 @@ for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
 // centre line: through the round backplane's centre, along the airplane's centre line, front and back (an arrowhead marks the front)
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);
-  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),GA=D.gear_aft||0,LF=79.1+GA,LB=252.73-79.1-GA,col=0x1f6feb;window.BPC=C.clone();   // from the propeller hub tip (front-most point) to where the kit's side profile crosses the centre line at the tail, 265.18 mm aft of the hub tip
+  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),GA=D.gear_aft||0,LF=79.1+GA,LB=283.8-79.1-GA,col=0x1f6feb;window.BPC=C.clone();   // from the propeller hub tip (front-most point) to where the kit's side profile crosses the centre line at the tail, 265.18 mm aft of the hub tip
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([C.clone().add(new THREE.Vector3(0,0,-LB)),C.clone().add(new THREE.Vector3(0,0,LF))]),new THREE.LineBasicMaterial({color:col}));
   const tip=new THREE.Mesh(new THREE.ConeGeometry(1.4,5,16),new THREE.MeshBasicMaterial({color:col}));tip.rotation.x=Math.PI/2;tip.position.copy(C).add(new THREE.Vector3(0,0,LF-2.5));
   const dot=new THREE.Mesh(new THREE.SphereGeometry(0.9,16,12),new THREE.MeshBasicMaterial({color:col}));dot.position.copy(C);
