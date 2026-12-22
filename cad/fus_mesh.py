@@ -1,4 +1,4 @@
-# Round fuselage shell (with the two wheel-well openings) and the wheel-well cups, for the animation
+# Oval fuselage shell (with the two wheel-well openings) and the wheel-well cups, for the animation
 import math, json, base64, numpy as np, cadquery as cq
 from cadquery import Solid, Vector as V
 from assy2 import *
@@ -8,7 +8,11 @@ _,Wc,ad=wheel_solid(lib,g)
 GAP=25.4/32; RW=AM.TIRE_R+GAP; L=16.0
 inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0], Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])     # well floor centre
 # built in the gear's own (unraked) frame: the fuselage is leaned back by the rake here, and every result is leaned forward again at the end
-fus=AM.tilt(cyl(R_FUS,(0,-L,ZC),(0,1,0),2*L),-AM.TILT_DEG); fus_in=AM.tilt(cyl(R_FUS-0.35,(0,-L,ZC),(0,1,0),2*L),-AM.TILT_DEG)
+# oval cross-section centred on the centre line: 62 in deep (kit side view) and just wide enough to clear the kit backplate
+# (43.85 mm = 55.2 in, vs the real 55 in) inside the 0.35 mm skin
+SKIN=0.35; RZ=62*25.4/32/2; RX=1.7265*25.4/2+SKIN+0.05
+def oval(rx,rz): return cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude(L,both=True).val()
+fus=AM.tilt(oval(RX,RZ),-AM.TILT_DEG); fus_in=AM.tilt(oval(RX-SKIN,RZ-SKIN),-AM.TILT_DEG)
 wellR=cyl(RW,(inner[0],0,inner[1]),(ad[0],0,ad[1]),30)
 # well wall: only the band of the cylinder that the stowed tire sits in (inner face - 1/32 in to outer face + 1/32 in),
 # trimmed to the inside of the fuselage; no floor
@@ -74,7 +78,7 @@ for poly,ya,yb in ((unary_union(cs).simplify(0.02),y0c,y1c),(unary_union(ph).sim
 print('well band trimmed to the struts\' top-view%s silhouettes; volume left %.3f mm3'%(' and front-view' if FRONT_TRIM else '',cup.Volume()))
 # belly slot for the struts: below each well, down to 10 deg from the keel, as wide fore/aft as the link layers
 SLOT_A0,SLOT_A1,SLOT_Y=50.0,80.0,Y_L3+TL/2+0.4
-pts=[(0,ZC)]+[((R_FUS+2)*math.cos(math.radians(-a)),ZC+(R_FUS+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
+pts=[(0,ZC)]+[((max(RX,RZ)+2)*math.cos(math.radians(-a)),ZC+(max(RX,RZ)+2)*math.sin(math.radians(-a))) for a in [SLOT_A0+(SLOT_A1-SLOT_A0)*i/12 for i in range(13)]]
 slot=cq.Workplane('XZ').polyline(pts).close().extrude(-SLOT_Y).val().fuse(cq.Workplane('XZ').polyline(pts).close().extrude(SLOT_Y).val())
 shell=fus.cut(fus_in).cut(wellR).cut(wellR.mirror('YZ')).cut(slot).cut(slot.mirror('YZ'))
 def mesh(sh):
@@ -84,7 +88,7 @@ out={}
 for n,s in (('fuselage',AM.tilt(shell)),('well_R',AM.tilt(cup)),('well_L',AM.tilt(cup.mirror('YZ')))):
     v,t=mesh(s); out[n]=dict(label=n,kind='fuselage' if n=='fuselage' else 'well',v=b64(v),t=b64(t),leg=False)
 depth_top=None
-_ax=ad; tilt=math.degrees(math.atan2(-_ax[1],_ax[0])); wc=math.degrees(math.atan2(-(Wc[1]-ZC),Wc[0])); hw=math.degrees(math.asin(RW/R_FUS))
-json.dump(dict(meshes=out,R=R_FUS,ZC=ZC,RW=RW,tilt=round(tilt,1),well=[round(wc-hw,1),round(wc+hw,1)],slot=[SLOT_A0,SLOT_A1,round(SLOT_Y,2)]),open('fus_mesh.json','w'))
+_ax=ad; tilt=math.degrees(math.atan2(-_ax[1],_ax[0])); wc=math.degrees(math.atan2(-(Wc[1]-ZC),Wc[0])); hw=math.degrees(math.asin(RW/RX))
+json.dump(dict(meshes=out,R=RZ,RX=RX,RZ=RZ,ZC=ZC,RW=RW,tilt=round(tilt,1),well=[round(wc-hw,1),round(wc+hw,1)],slot=[SLOT_A0,SLOT_A1,round(SLOT_Y,2)]),open('fus_mesh.json','w'))
 # well depth along the axle, from floor to the skin at the well's top and bottom edges
-print('ok', round(R_FUS,3), round(RW*2,3))
+print('ok', round(RX,3), round(RZ,3), round(RW*2,3))

@@ -4,10 +4,10 @@ window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
   "az": 43,
-  "el": -2.5,
-  "ft": 19,
+  "el": -0.5,
+  "ft": 25.5,
   "roll": 0,
-  "pitch": 4.5,
+  "pitch": 8,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -44,7 +44,7 @@ window.PHOTO_VIEWS = {
   "el": -4,
   "ft": 19.5,
   "roll": 0,
-  "pitch": 18,
+  "pitch": 17.5,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -78,18 +78,18 @@ window.PHOTO_VIEWS = {
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg": {
   "photo": "Airfield Models 16866 (wallpaper size)",
-  "az": 57,
-  "el": 4,
-  "ft": 92,
+  "az": 61,
+  "el": 5.5,
+  "ft": 145.5,
   "roll": 0,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 10,
+  "pitch": 10.5,
   "showModel": true,
-  "gear": 0.1304,
+  "gear": 0,
   "showPhoto": true,
   "pin": {
    "mode": "wheel"
@@ -97,16 +97,16 @@ window.PHOTO_VIEWS = {
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg": {
   "photo": "Jake Peterson AVOSHSC3526: parked, front left, low",
-  "az": 30,
-  "el": 9,
-  "ft": 44,
+  "az": 32,
+  "el": 7,
+  "ft": 200,
   "roll": 0,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 13,
+  "pitch": 15,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -117,7 +117,7 @@ window.PHOTO_VIEWS = {
  "https://flyingplastic.net/photos/f4f-4_1.jpg": {
   "photo": "Flying Plastic f4f-4_1: model, left side",
   "az": 90,
-  "el": -1,
+  "el": -2,
   "ft": 41.5,
   "roll": 0,
   "nudge": {
@@ -125,7 +125,7 @@ window.PHOTO_VIEWS = {
    "dy": 0,
    "k": 1
   },
-  "pitch": 10.5,
+  "pitch": 11.5,
   "gear": 0,
   "showPhoto": true,
   "showModel": true,
@@ -149,13 +149,16 @@ window.PHOTO_VIEWS = {
   "gear": 0,
   "showPhoto": true,
   "pin": {
-   "mode": "wheel"
+   "mode": "backplane",
+   "dx": -10.7336,
+   "dy": -10.3893,
+   "W": 32.2462
   }
  },
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg": {
   "photo": "tvd.im wildcat_4: on a stand, front right, from below",
   "az": -63,
-  "el": -4.5,
+  "el": -3.5,
   "ft": 10.5,
   "nudge": {
    "dx": 0,
@@ -210,11 +213,11 @@ window.PHOTO_VIEWS = {
  },
  "https://flyingplastic.net/photos/f4f-4_4.jpg": {
   "photo": "Flying Plastic f4f-4_4: model, front left",
-  "az": 21,
-  "el": 9.5,
+  "az": 9,
+  "el": 23.5,
   "ft": 200,
   "roll": 0,
-  "pitch": 18.5,
+  "pitch": 30,
   "nudge": {
    "dx": 0,
    "dy": 0,
