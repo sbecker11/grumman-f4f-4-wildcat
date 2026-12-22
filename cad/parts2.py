@@ -35,6 +35,15 @@ def flat_link(L,hd,boss=0.0):
     if boss>0: s=s.fuse(cyl(RB,(0,TL/2-0.05,0),(0,1,0),boss+0.05))
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
+# Dec 22: the sheave shafts A and the drive rods (cranks) carry the retraction torque, so they are heavier: 1/16 in music
+# wire shafts (#52 drill) and a wider crank with a larger eye at A (1.45 mm: the two shafts are only 3.2 mm apart)
+SHAFT_D=0.0625*25.4; SHAFT_DRILL=0.0635*25.4
+RE_CA, RE_CH, LW_C = 1.45, 1.30, 1.20     # crank eye radius at A and at H, crank bar half-width
+def crank_link(L,hd):
+    """Drive rod (crank) A-H, pin-to-pin L, thickness TL: heavy eye at A on the sheave shaft, lighter eye at H."""
+    s=fuse(eye(0,TL,r=RE_CA),eye(0,TL,x=L,r=RE_CH),box(0,L,-TL/2,TL/2,-LW_C,LW_C))
+    return s.cut(yhole(0,0,SHAFT_DRILL)).cut(yhole(L,0,hd))
+
 def flat_tri(L,j2,hd,boss=0.0,bside=1,relief=(),relief_r=1.0):
     """Upper frame (one of a fore/aft pair): eyes at D4 (origin), J1 (L,0) and J2 (j2 = local x,z), joined by bars like
     the photo's two upper tubes and the short J1-J2 member. Thickness TL centred on y=0; optional bearing boss at D4 on

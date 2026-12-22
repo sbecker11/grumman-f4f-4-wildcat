@@ -22,7 +22,7 @@ def _q_relief():
     return pts
 def library(hd,axle_hd):
     br,bi=bracket(hd,axle_hd)
-    return dict(crank=flat_link(C6*K,hd),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1,relief=_q_relief(),relief_r=RB+0.15),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1,relief=_q_relief(),relief_r=RB+0.15),y3=flat_link(Y3*K,hd),
+    return dict(crank=crank_link(C6*K,hd),y4a=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=1,relief=_q_relief(),relief_r=RB+0.15),y4f=flat_tri(Y4*K,J2_LOCAL,hd,boss=Y_PIN-(Y_L2+TL/2),bside=-1,relief=_q_relief(),relief_r=RB+0.15),y3=flat_link(Y3*K,hd),
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))
@@ -94,10 +94,10 @@ def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
-        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_AFT+PLATE_T+1.0)   # fore ear to through the bulkhead (drive aft of it)
+        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_AFT+PLATE_T+1.0,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
     o={k:v.mirror('XZ') for k,v in o.items()}
     # the bulkhead stays vertical while the gear (and the sheave shafts) lean with the raked swing plane: drill its shaft holes at that angle
     a=w(A)
     for s in (1,-1):
-        o['plate_aft']=o['plate_aft'].cut(tilt(cyl(DRILL_D/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
+        o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
     return o
