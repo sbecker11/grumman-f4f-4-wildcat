@@ -2,7 +2,7 @@
 import json
 d=json.load(open('anim_data2.json')); f=json.load(open('fus_mesh.json'))
 for n,m in f['meshes'].items(): d['fixed'][n]=m
-d['fus']={k:f[k] for k in ('R','RX','RZ','ZC','RW','tilt','well','slot')}
+d['fus']={k:f[k] for k in ('R','RX','RZ','ZC','RW','tilt','well','slot','well_edges')}
 json.dump(d,open('anim_data2.json','w')); print('fus merged',d['fus'])
 # stance numbers for the page note
 import geom as G, assy2 as AM

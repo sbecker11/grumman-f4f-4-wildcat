@@ -237,6 +237,11 @@ const KIT=__KIT__, kitGrp=new THREE.Group(); kitGrp.name='kit_outline';
   for(const pl of KIT.top3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a))));   // top view; its tail raised to the stabilizer's height from the side view
   for(const pl of KIT.lines3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.3));   // canopy sill, bows, rails and the three-blade propeller
   scene.add(kitGrp)}}
+// the wheel-well openings' edges on the fuselage skin, as thick green lines (hidden with the fuselage)
+{const mat=new THREE.MeshBasicMaterial({color:0x00c853});
+  for(const pl of (D.fus.well_edges||[])){const pts=pl.map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
+    for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+    const m=new THREE.Mesh(new THREE.TubeGeometry(cp,(pts.length-1)*2,0.4,6,false),mat);scene.add(m);wells.push(m)}}
 function bodyMatrix(o,ang,side){
   const c=Math.cos(ang),s=Math.sin(ang);
   const M=new THREE.Matrix4().set(c,0,-s,o[0], 0,1,0,0, s,0,c,o[1], 0,0,0,1); // R_y(-ang) then translate, cad coords

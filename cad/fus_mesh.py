@@ -89,8 +89,26 @@ for n,s in (('fuselage',AM.to_air(shell)),('well_R',AM.to_air(cup)),('well_L',AM
     v,t=mesh(s); out[n]=dict(label=n,kind='fuselage' if n=='fuselage' else 'well',v=b64(v),t=b64(t),leg=False)
 import c36 as C36   # kit part C36, the belly fairing (airplane coordinates, sockets for the keel web)
 v,t=mesh(C36.c36(C36.keel_air())); out['c36']=dict(label='C36 belly fairing',kind='fairing',v=b64(v),t=b64(t),leg=False)
+# the well openings' edges on the fuselage skin: where each well cylinder meets the oval's outer surface (airplane coords)
+def _air(p):
+    t=math.radians(AM.TILT_DEG); c,s_=math.cos(t),math.sin(t); x,y,z=p
+    return (x, y*c-(z-ZC)*s_-AM.GEAR_AFT, ZC+y*s_+(z-ZC)*c)
+def _out(p): return (p[0]/RX)**2+((p[2]-ZC)/RZ)**2>1
+edge=[]
+for i in range(97):
+    th=2*math.pi*i/96; r=(RW*math.sin(th)*ad[1], RW*math.cos(th), -RW*math.sin(th)*ad[0])
+    P=lambda s_: _air((inner[0]+r[0]+s_*ad[0], r[1], inner[1]+r[2]+s_*ad[1]))
+    lo,hi=0.0,30.0
+    if _out(P(lo)) or not _out(P(hi)): continue
+    for _ in range(40):
+        mid=(lo+hi)/2
+        if _out(P(mid)): hi=mid
+        else: lo=mid
+    edge.append([round(v,3) for v in P(hi)])
+well_edges=[edge,[[-x,y,z] for x,y,z in edge]]
+print('well edge points',len(edge))
 depth_top=None
 _ax=ad; tilt=math.degrees(math.atan2(-_ax[1],_ax[0])); wc=math.degrees(math.atan2(-(Wc[1]-ZC),Wc[0])); hw=math.degrees(math.asin(RW/RX))
-json.dump(dict(meshes=out,R=RZ,RX=RX,RZ=RZ,ZC=ZC,RW=RW,tilt=round(tilt,1),well=[round(wc-hw,1),round(wc+hw,1)],slot=[SLOT_A0,SLOT_A1,round(SLOT_Y,2)]),open('fus_mesh.json','w'))
+json.dump(dict(meshes=out,well_edges=well_edges,R=RZ,RX=RX,RZ=RZ,ZC=ZC,RW=RW,tilt=round(tilt,1),well=[round(wc-hw,1),round(wc+hw,1)],slot=[SLOT_A0,SLOT_A1,round(SLOT_Y,2)]),open('fus_mesh.json','w'))
 # well depth along the axle, from floor to the skin at the well's top and bottom edges
 print('ok', round(RX,3), round(RZ,3), round(RW*2,3))
