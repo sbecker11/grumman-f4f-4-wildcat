@@ -10,7 +10,18 @@ def outline(img,erase):
     cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); c=max(cs,key=cv2.contourArea)[:,0,:]
     p=cv2.approxPolyDP(c.reshape(-1,1,2),1.2,True)[:,0,:]; return np.vstack([p,p[:1]]),c
 # side view without the two-blade propeller (blades erased above and below the hub)
-side,sc_=outline('side.png',[(95,165,0,383),(95,165,484,850)])
+GEARBOX=[(395,690,606,850),(1575,1665,515,850)]   # main gear (below the belly) and tail wheel (below the tail), side view
+side,sc_=outline('side.png',[(95,165,0,383),(95,165,484,850)]+GEARBOX)
+# the drawing's landing gear on its own (own toggle on the page)
+def gear_outlines():
+    a_=cv2.imread('side.png',0); m=(a_<190).astype(np.uint8)*255; keep=np.zeros_like(m)
+    for (xa,xb,ya,yb) in GEARBOX: keep[ya-3:yb,xa:xb]=m[ya-3:yb,xa:xb]
+    keep=cv2.morphologyEx(keep,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); keep=cv2.morphologyEx(keep,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+    cs,_=cv2.findContours(keep,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); out=[]
+    for c in sorted(cs,key=cv2.contourArea,reverse=True)[:2]:
+        p=cv2.approxPolyDP(c,1.0,True)[:,0,:]; out.append(np.vstack([p,p[:1]]))
+    return out
+GEAR=gear_outlines()
 S=lambda p:[[round((x-x0)*ss,2),round((yh-y)*ss,2)] for x,y in p]
 cz=[(78,215),(95,175),(130,110),(160,72),(200,48),(260,38),(420,42),(597,48),(600,250),(270,255),(110,245),(85,232)]
 canS=np.array([(x/2+580,y/2+160) for x,y in cz]); canS=np.vstack([canS,canS[:1]])
@@ -86,7 +97,7 @@ bs=L/769; ba=lambda x:round((803-x)*bs,2); bl=lambda y:round((y-527.5)*bs,2)
 FLAPS=[[(452,188),(489.2,188.5),(476.9,382.7),(423,383)],[(423,385),(475,384.6),(471.2,451.9),(413,452)]]
 for sgn in (1,-1):
     for fl in FLAPS: thin.append([[ba(x),0,bl(527.5+sgn*(y-527.5))] for x,y in fl])
-json.dump(dict(side=[S(side),S(canS)],top=[],top3=[top3],lines3=lines,thin3=thin,tail_up=round(TAIL_UP,2),cowl=COWL,
+json.dump(dict(side=[S(side),S(canS)],gear=[S(g) for g in GEAR],top=[],top3=[top3],lines3=lines,thin3=thin,tail_up=round(TAIL_UP,2),cowl=COWL,
    note='Traced from the Trumpeter instruction sheet (page 20); 273.8 mm overall; hub tip on the centre line; lines3 = [mm aft of hub tip, mm above centre line, mm to the left]'),
    open('/home/claude/main/kit_outline.json','w'))
 print('blade radius %.1f mm (%.1f in, prop dia %.1f ft); max blade width %.1f mm; prop %.1f mm aft of hub tip; sill %.1f roof %.1f rail %.1f; canopy half-width %.1f'%(
