@@ -217,7 +217,7 @@ for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
 // centre line: through the round backplane's centre, along the airplane's centre line, front and back (an arrowhead marks the front)
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);
-  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),LF=79.1,LB=194.7,col=0x1f6feb;   // to the propeller hub tip and the tail point (kit profile scaled to the 28 ft 9 in overall length)window.BPC=C.clone();
+  const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),LF=79.1,LB=194.7,col=0x1f6feb;window.BPC=C.clone();   // to the propeller hub tip and the tail point (kit profile scaled to the 28 ft 9 in overall length)
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([C.clone().add(new THREE.Vector3(0,0,-LB)),C.clone().add(new THREE.Vector3(0,0,LF))]),new THREE.LineBasicMaterial({color:col}));
   const tip=new THREE.Mesh(new THREE.ConeGeometry(1.4,5,16),new THREE.MeshBasicMaterial({color:col}));tip.rotation.x=Math.PI/2;tip.position.copy(C).add(new THREE.Vector3(0,0,LF-2.5));
   const dot=new THREE.Mesh(new THREE.SphereGeometry(0.9,16,12),new THREE.MeshBasicMaterial({color:col}));dot.position.copy(C);
@@ -270,7 +270,8 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
  {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45,w:[0.254,0.788,0.063]}];
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
-let curPhoto=-1, bgOn=false, modelOn=true, pinOn=(()=>{try{return localStorage.getItem('f4f-pin')==='1'}catch(_){return false}})(); const bg=$('bgimg');
+let curPhoto=-1, bgOn=false, modelOn=true, pinOn=false; const bg=$('bgimg');   // pinOn: per photo, saved with its view
+function pinShow(){$('pinbp').textContent=pinOn?'Pin photo to backplane':'Pin photo to wheel'}   // the label names the current mode
 // ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
 const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
 function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft,roll:o.roll??p.roll??0,pitch:o.pitch??p.pitch??0}}
@@ -303,6 +304,8 @@ async function docsDir(){   // Chrome lets a page write only inside a folder you
     await idb('put',dir)}
   return dir}
 async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
+  if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);   // gear position and pin mode are part of the view
+    v.pin=pinOn&&pinState?{mode:'backplane',dx:+pinState.dx.toFixed(4),dy:+pinState.dy.toFixed(4),W:+pinState.W.toFixed(4)}:{mode:'wheel'}});
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
   try{
     if(!window.showDirectoryPicker){download();return}
@@ -341,8 +344,8 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
  view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);loadBg();update()});
- const pinShow=()=>{$('pinbp').textContent=pinOn?'Pin photo to backplane':'Pin photo to wheel'};pinShow();   // the label names the current mode
- $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinState=null;pinShow();try{localStorage.setItem('f4f-pin',pinOn?'1':'0')}catch(_){}});
+ pinShow();
+ $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
@@ -354,13 +357,14 @@ function applyPhotoCam(i){const c=camOf(i);
   viewStatus(i)}
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
-  st.play=false;st.k=p.fly?D.NL:(p.up?D.N:0);curPhoto=i;pinState=null;loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
+  const sv=VIEWS[p.u]||{};st.play=false;st.k=sv.gear!=null?Math.max(0,Math.min(D.N,Math.round(sv.gear*D.N))):(p.fly?D.NL:(p.up?D.N:0));curPhoto=i;   // saved gear position, else the photo's own pose
+  pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
-    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();applyPhotoCam(curPhoto);pinState=null});
+    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();setPhotoView(curPhoto)});   // camera, gear position and pin mode
   $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function setView(v){

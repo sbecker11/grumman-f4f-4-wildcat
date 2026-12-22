@@ -3,11 +3,11 @@
 window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
-  "az": 46,
-  "el": 2,
-  "ft": 45.5,
+  "az": 37,
+  "el": -2.5,
+  "ft": 19,
   "roll": 0,
-  "pitch": 9,
+  "pitch": 2.5,
   "nudge": {
    "dx": 0,
    "dy": 0,
