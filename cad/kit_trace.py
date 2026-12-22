@@ -1,5 +1,5 @@
 # Trace the Trumpeter F4F-4 painting guide (page 20) into outlines for the animation: kit_outline.json
-# inputs: side.png = crop (150,470,2090,1320) and top.png = crop (2330,320,3140,1350) of the 3300 px scan "full view.jpeg"
+# inputs: side.png = crop (150,470,2090,1320), top.png = crop (2330,320,3140,1350) and bot.png = crop (2330,1380,3160,2440) of the 3300 px scan "full view.jpeg"
 import cv2, numpy as np, json, math
 L=273.8; ss=273.8/1871; x0=28; yh=433.5          # side view: mm/px, hub tip column, centre-line row
 def outline(img,erase):
@@ -79,6 +79,13 @@ for y0,y1 in ((335,500),(691,520)):
 for sgn in (1,-1):
     Y=lambda y: th+sgn*(y-th)
     thin.append([[ta(353),0,tl(Y(44))],[ta(318),0,tl(Y(44))],[ta(328),0,tl(Y(174))],[ta(371),0,tl(Y(174))]])
+# wing flaps (split flaps on the underside), from the bottom view (bot.png = crop (2330,1380,3160,2440); nose to the
+# right, hub tip at column 803 / row 527.5, 769 px long = 273.8 mm): outer and inner flap panels on each wing, each
+# drawn as its hinge (forward edge) and end edges out to the wing trailing edge
+bs=L/769; ba=lambda x:round((803-x)*bs,2); bl=lambda y:round((y-527.5)*bs,2)
+FLAPS=[[(452,188),(489.2,188.5),(476.9,382.7),(423,383)],[(423,385),(475,384.6),(471.2,451.9),(413,452)]]
+for sgn in (1,-1):
+    for fl in FLAPS: thin.append([[ba(x),0,bl(527.5+sgn*(y-527.5))] for x,y in fl])
 json.dump(dict(side=[S(side),S(canS)],top=[],top3=[top3],lines3=lines,thin3=thin,tail_up=round(TAIL_UP,2),cowl=COWL,
    note='Traced from the Trumpeter instruction sheet (page 20); 273.8 mm overall; hub tip on the centre line; lines3 = [mm aft of hub tip, mm above centre line, mm to the left]'),
    open('/home/claude/main/kit_outline.json','w'))
