@@ -28,11 +28,11 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/right-rear.jpg": {
   "photo": "iModeler right-rear: model, rear right",
-  "az": -141,
-  "el": 3,
-  "ft": 120,
+  "az": -155,
+  "el": -4,
+  "ft": 25.5,
   "roll": 0,
-  "pitch": 0,
+  "pitch": 13.5,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -50,7 +50,7 @@ window.PHOTO_VIEWS = {
    "dy": 0,
    "k": 1
   },
-  "pitch": 19
+  "pitch": 7
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg": {
   "photo": "Airfield Models 16866 (wallpaper size)",
@@ -103,5 +103,18 @@ window.PHOTO_VIEWS = {
    "dy": 0,
    "k": 1
   }
+ },
+ "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg": {
+  "photo": "tvd.im wildcat_4: on a stand, front right, from below",
+  "az": -79,
+  "el": 8.5,
+  "ft": 41.5,
+  "nudge": {
+   "dx": 0,
+   "dy": 0,
+   "k": 1
+  },
+  "roll": -5.5,
+  "pitch": 15.5
  }
 };
