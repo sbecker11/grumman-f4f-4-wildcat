@@ -46,6 +46,15 @@ TILT_DEG=6.0   # the gear's swing plane leans 6 deg forward (bottom forward) abo
 def tilt(sh,deg=TILT_DEG):
     """Rotate a solid from the gear's own (vertical) plane into the raked one: about the fuselage centre line's x direction."""
     return sh.rotate(V(0,0,ZC),V(1,0,ZC),deg)
+# leaning about the centre line swings the wheel forward; the kit's side view puts it 7.2 mm further aft, so the whole
+# gear assembly, backplane included, sits 7.2 mm (9.1 in full scale) aft of where it was. Same as leaning it about the axle.
+GEAR_AFT=7.2
+def to_air(sh,deg=TILT_DEG):
+    """Gear frame -> airplane: lean the swing plane, then move the assembly aft."""
+    return tilt(sh,deg).translate(V(0,-GEAR_AFT,0))
+def to_gear(sh):
+    """Airplane -> gear frame (the inverse of to_air)."""
+    return tilt(sh.translate(V(0,GEAR_AFT,0)),-TILT_DEG)
 def wheel_solid(lib,g,grow=0.0):
     P,Q,W=w(g['P']),w(g['Q']),w(g['W'])
     a=g['ang']+math.pi/2; ad=(math.cos(a),-math.sin(a))

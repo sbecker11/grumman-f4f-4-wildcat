@@ -63,7 +63,7 @@ for k,g in enumerate(POSES):
 out['oleo_sh']=OLEO_SH
 # ground: bottom of the fully loaded wheel; well: around the stowed tire
 wl,_,_=wheel_solid(lib,POSES[0]); out['ground_z']=round(AM.tilt(wl).BoundingBox().zmin,4)
-out['tilt']=AM.TILT_DEG; out['tilt_zc']=ZC   # the page leans the gear, keel web and shafts by this much about the centre line
+out['tilt']=AM.TILT_DEG; out['tilt_zc']=ZC; out['gear_aft']=AM.GEAR_AFT   # the page leans the gear, keel web and shafts by this much about the centre line
 gu=POSES[-1]; wu,Wcu,adu=wheel_solid(lib,gu)
 _t=math.radians(AM.TILT_DEG); _c,_s=math.cos(_t),math.sin(_t)
-out['stowed']=dict(center=[Wcu[0],-(Wcu[1]-ZC)*_s,ZC+(Wcu[1]-ZC)*_c],axis=[adu[0],-adu[1]*_s,adu[1]*_c])
+out['stowed']=dict(center=[Wcu[0],-(Wcu[1]-ZC)*_s-AM.GEAR_AFT,ZC+(Wcu[1]-ZC)*_c],axis=[adu[0],-adu[1]*_s,adu[1]*_c])
