@@ -14,7 +14,8 @@ BW = F.ZC-F.R                                   # belly z in world
 def W(p): return (p[0], p[1]+BW)
 import os
 DX=(float(os.environ.get('TRACK','84.6'))-84.6)/2*25.4/32   # narrower track: the visible leg moves inward rigidly
-J1 = W((23.2+DX,-2.9)); J2 = W((28.2+DX,-9.1)); J3 = W((29.1+DX,-15.1)); WC = W((33.7+DX,-21.4))
+DZ=float(os.environ.get('LEGDZ','0'))   # lower stance: the visible leg moves up toward the belly rigidly by DZ mm
+J1 = W((23.2+DX,-2.9+DZ)); J2 = W((28.2+DX,-9.1+DZ)); J3 = W((29.1+DX,-15.1+DZ)); WC = W((33.7+DX,-21.4+DZ))
 DIR_UP  = math.atan2(0.5-(-2.9), 11.0-23.2)     # upper tube, J1 toward its belly end
 DIR_LO  = math.atan2(-3.0-(-15.1), 4.5-29.1)    # lower tube, J3 toward the keel
 DIR_OL  = math.atan2(10.5-(-2.9), 20.8-23.2)    # oleo, J1 toward its top

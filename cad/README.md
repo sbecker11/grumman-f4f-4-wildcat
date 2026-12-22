@@ -8,23 +8,28 @@ The gear is designed to match the real airplane at rest. The reference is US Nav
 
 **Stowed attitude from photos (Dec 21):** refit so the retracted wheel matches the LIFE right-side photo: axle 20° below horizontal and tire top tangent to the wing's lower surface (`fit2w.py`, `TILT_T=-20 TILTW=5 TOPW=20 WING_DZ=1.5 ANG=3 D3XMIN=1.75`, result `fit2_stow20.json`). Strut directions stay within 3° of the photo.
 
+**Stance lowered 2.5 in (Dec 21):** in the kit's side-view drawing (instruction sheet p. 20, scaled to the official 28 ft 9 in overall length) the centre line (propeller axis) is 73.3 in above the tire bottoms with the gear drawn extended, so about 67.3 in loaded (the oleo compresses 6.0 in). The model had 69.8 in. The visible leg moved 1.99 mm up toward the belly as a rigid piece and the hidden pivots were refitted with the same stowed targets (`LEGDZ=1.99 BELLY_IN=36.69`, result `fit2_stance67.json`).
+
+**Fuselage size check:** the official F4F-4 fuselage diameter is 4 ft 7 in (55 in). The kit's backplate measures 55.3 in wide by 57.8 in tall at full scale (56.1 × 58.7 in to the outside of the skin), so its width matches. The kit's side view shows the fuselage 61.9 in deep at the backplane station (it is taller than wide). The model's round fuselage, 60.7 in across, sits between the two: about right for depth and the centre line, 5.7 in wider than the real airplane.
+
 Measured on the 3840 px original at 0.1034 mm per pixel on the model. The scale is the average of the tire diameter and the 38 ft span, which agree within about 8%.
 
 | Full scale | From the photo | Model |
 |---|---|---|
 | Track, tire centre to centre | 84.6 in (narrowed to 78 in, see below) | 62.2 mm (78.3 in) |
-| Belly to ground, loaded | 39.2 in | 31.3 mm (39.5 in) |
+| Belly to ground, loaded | 39.2 in (lowered to 37.0 in, see below) | 29.3 mm (37.0 in) |
+| Centre line to ground, loaded | 69.8 in (lowered to 67.3 in, see below) | 53.4 mm (67.3 in) |
 | Fuselage width at the gear | 60.7 in | round, 48.18 mm (1.897 in) diameter |
 
 The visible joints are fixed to the photo in the loaded (on-the-ground) pose: oleo bottom **J1**, top of the knuckle **J2**, knuckle/lower-tube joint **J3**, the wheel, and the directions of the oleo, both upper tubes and the lower tube. The page shows an outline traced from the photo under the animated parts (front view, **Photo outline** button).
 
 ## The linkage (as seen in the photo)
 
-- **Oleo** (one per side): from a hidden **crank** (sheave) near the top of the fuselage down to J1. 25.52 mm extended, 21.70 mm loaded (15% stroke).
-- **Upper frame**: a rigid triangle pivoting on the keel inside the fuselage at **D4**, with eyes at J1 and J2. This is the photo's two upper tubes plus the short J1–J2 member. D4 to J1 is 19.76 mm.
+- **Oleo** (one per side): from a hidden **crank** (sheave) near the top of the fuselage down to J1. 24.93 mm extended, 21.19 mm loaded (15% stroke).
+- **Upper frame**: a rigid triangle pivoting on the keel inside the fuselage at **D4**, with eyes at J1 and J2. This is the photo's two upper tubes plus the short J1–J2 member. D4 to J1 is 19.50 mm.
 - **Axle knuckle**: hinges on the upper frame at J2. J2 to J3 is 6.07 mm. The axle sits below and outboard of J3, as on the real airplane.
-- **Lower tubes**: J3 to **D3**, 27.01 mm. D3 sits 4.28 mm below the belly, 1.74 mm either side of the centre line (its eye clears the keel web by 0.14 mm), where the photo's lower tubes point. It is carried by the **keel web E7** (below).
-- **Crank**: 18.16 mm. It turns **125°** from gear down to gear up.
+- **Lower tubes**: J3 to **D3**, 25.80 mm. D3 sits 2.95 mm below the belly, 2.77 mm either side of the centre line, where the photo's lower tubes point. It is carried by the **keel web E7** (below).
+- **Crank**: 16.84 mm. It turns **130°** from gear down to gear up.
 
 The hidden pivots (crank A, D4, D3) and the strut lengths were fitted by `fit2.py` (on top of `fit_photo.py`) so the gear folds into the round fuselage. The fit enforces these rules:
 - every part clears the tires and the other leg;
@@ -73,9 +78,9 @@ The webs' size and position are otherwise free, since everything here is fabrica
 
 | Part | Qty |
 |---|---|
-| crank / driver rod, 18.16 mm pin to pin | 2 |
-| upper frame, triangle D4–J1–J2, D4 to J1 19.76 mm, with a 0.42 mm clearance notch in the D4–J2 bar for the knuckle's J3 boss at gear-up (2 with the boss aft, 2 with it fore) | 4 |
-| lower tube link, 27.01 mm pin to pin | 4 |
+| crank / driver rod, 16.84 mm pin to pin | 2 |
+| upper frame, triangle D4–J1–J2, D4 to J1 19.50 mm, with a clearance notch in the D4–J2 bar for the knuckle's J3 boss at gear-up (2 with the boss aft, 2 with it fore) | 4 |
+| lower tube link, 25.80 mm pin to pin | 4 |
 | oleo cap (carries the 1/16 cylinder) | 2 |
 | oleo foot (socket for the 0.020 rod) | 2 |
 | axle knuckle | 2 |
@@ -110,6 +115,6 @@ More adjustments are expected once the built gear is fitted into the Trumpeter f
 
 - Possible future extension, parked: a keel fitting that retracts with the gear, so the lower pivots and the photo's triangular covers fold up inside the fuselage in flight. See `experiments/moving-keel/README.md` (prescribed motion: promising) and `experiments/keel-rocker/README.md` (a real rocker mechanism: blocked by collisions around the crank shaft and D4).
 
-- The drive (a sheave or crank arm on shaft A) and the up-stop at 125°.
+- The drive (a sheave or crank arm on shaft A) and the up-stop at 130°.
 - Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
 - Re-running `export.py` for the new printed parts (`print/` still holds the old patent-based parts).
