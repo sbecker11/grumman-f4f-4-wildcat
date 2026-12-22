@@ -82,7 +82,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" data-v="side" aria-pressed="false">Side</button>
         <button type="button" data-v="iso" aria-pressed="false">Isometric</button>
         <button type="button" data-v="top" aria-pressed="false">Top</button>
-        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views">Kit outlines</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Pin photo to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
+        <label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views">Kit outlines</button><button type="button" id="sideon" aria-pressed="true" title="Show the thick green side-view profile traced from the kit drawing (gear, fuselage, tail, canopy)">Side profile</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Pin photo to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a>
         <button type="button" id="plates" aria-pressed="true">Pivot plates</button>
         <button type="button" id="hl" aria-pressed="true">Highlight closest pair</button>
         <button type="button" id="well" aria-pressed="true">Fuselage</button>
@@ -228,11 +228,11 @@ for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m
   rim.name='plate_rim_top';scene.add(rim)}}
 // the kit's side and top views (Trumpeter sheet, page 20), traced as thick green outlines: hub tip on the centre line,
 // scaled to the 28 ft 9 in overall length; the side view stands in the plane of symmetry, the top view lies at the centre line's height
-const KIT=__KIT__, kitGrp=new THREE.Group(); kitGrp.name='kit_outline';
+const KIT=__KIT__, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(); kitGrp.name='kit_outline'; sideGrp.name='kit_side';
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh),zt=(bb.min.z+bb.max.z)/2+79.1+(D.gear_aft||0),yc=D.fus.ZC;
   const mat=new THREE.MeshBasicMaterial({color:0x00c853});
   const tube=(pts,r=0.5)=>{const cp=new THREE.CurvePath();for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));return new THREE.Mesh(new THREE.TubeGeometry(cp,Math.max(8,(pts.length-1)*2),r,6,false),mat)};
-  for(const pl of KIT.side)kitGrp.add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));
+  for(const pl of KIT.side)sideGrp.add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));kitGrp.add(sideGrp);   // side-view profile, its own toggle
   for(const pl of KIT.top)kitGrp.add(tube(pl.map(([a,l])=>new THREE.Vector3(l,yc,zt-a))));
   for(const pl of KIT.top3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a))));   // top view; its tail raised to the stabilizer's height from the side view
   for(const pl of KIT.thin3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.18));   // control surfaces: rudder, elevators, ailerons
@@ -365,6 +365,7 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showPhoto=bgOn});loadBg();update()});
  pinShow();
  $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
+ $('sideon').addEventListener('click',()=>{sideGrp.visible=!sideGrp.visible;$('sideon').setAttribute('aria-pressed',sideGrp.visible)});
  $('kiton').addEventListener('click',()=>{kitGrp.visible=!kitGrp.visible;$('kiton').setAttribute('aria-pressed',kitGrp.visible)});
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showModel=modelOn});if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
