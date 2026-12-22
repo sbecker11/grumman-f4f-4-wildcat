@@ -22,15 +22,15 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
-  "az": 19,
-  "el": -5.5,
-  "ft": 76,
+  "az": 18,
+  "el": 1.5,
+  "ft": 102.5,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 7.5,
+  "pitch": 17,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -41,7 +41,7 @@ window.PHOTO_VIEWS = {
  "https://imodeler.com/uploads/2012/12/right-rear.jpg": {
   "photo": "iModeler right-rear: model, rear right",
   "az": -143,
-  "el": -4,
+  "el": -1,
   "ft": 19.5,
   "roll": 0,
   "pitch": 17.5,
@@ -117,7 +117,7 @@ window.PHOTO_VIEWS = {
  "https://flyingplastic.net/photos/f4f-4_1.jpg": {
   "photo": "Flying Plastic f4f-4_1: model, left side",
   "az": 90,
-  "el": -2,
+  "el": 3,
   "ft": 41.5,
   "roll": 0,
   "nudge": {
@@ -176,15 +176,15 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/right-full-view.jpg": {
   "photo": "iModeler right-full-view: model, right side",
-  "az": 89,
-  "el": -1,
+  "az": -93,
+  "el": 2.5,
   "ft": 140.5,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": -11.5,
+  "pitch": 11.5,
   "gear": 0,
   "pin": {
    "mode": "wheel"
