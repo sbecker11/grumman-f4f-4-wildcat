@@ -29,6 +29,9 @@ WC_UP = np.array([0,ZC]) + (D_OUT-TIRE_W/2)*AX_UP
 RW = TIRE_R+25.4/32                         # well radius about the stowed axle
 LOAD = 0.15
 import os
+# oval fuselage (Dec 22): the stowed tire is judged against the oval skin in the gear's plane (RX wide, RZ/cos 6 deg deep)
+OVAL=int(os.environ.get('OVAL','0')); ORX=float(os.environ.get('ORX','22.327')); ORZ=float(os.environ.get('ORZ','24.741'))
+FL2W=float(os.environ.get('FL2W','0'))   # weight: both rim edges of the stowed tire's outer face on the oval skin
 WX=float(os.environ.get('WX','60')); WL=float(os.environ.get('WL','60')); WP=float(os.environ.get('WP','100'))
 NL, NR = 6, 40
 
@@ -119,7 +122,9 @@ def cost1(v,s1,s2,R,ZC,GROUND,wdx,wdz,wux,wuz,aux,auz,RW,TIRE_W,TIRE_R,detail,WB
                 for b_ in (-1.0,1.0):
                     cx=Wx+a_*TIRE_W/2*adx+b_*TIRE_R*tx; cz=Wz+a_*TIRE_W/2*adz+b_*TIRE_R*tz
                     rr=math.hypot(cx,cz-ZC)
+                    if OVAL: rr=R*math.sqrt((cx/ORX)**2+((cz-ZC)/ORZ)**2)
                     if rr>R+0.3: pen+=200*(rr-R-0.3)**2
+                    if OVAL and a_>0 and FL2W>0: pen+=FL2W*(rr-(R-0.15))**2
                     if rr>rmax: rmax=rr
             eU=max(0.0,R-0.6-rmax)                       # flush: outermost rim edge within 0.6 mm of the skin
             if Wz>ZC-1.0: eU+=(Wz-(ZC-1.0))              # below the fuselage centre line (the wing root)

@@ -14,8 +14,9 @@ CAP_L, CAP_W = 0.166*IN, 0.228*IN         # 4.2 x 5.8 mm (photo)
 BAR_W, BAR_T = 0.116*IN, 1.2              # 2.95 mm wide strip
 HOOD_L, HOOD_W = LEN-GAPL-CAP_L, 0.373*IN # 15.3 x 9.5 mm
 BAR_T = 1.0
-# the keel web's bottom edge slopes down aft at the 6 deg lean: 3.13 mm below the belly at station 60.7, 5.17 mm at 80.2
-def web_bot(a): return 3.13+(a-60.7)*(5.17-3.13)/(80.2-60.7)
+# the keel web's bottom edge slopes down aft at the 6 deg lean: 1.79 mm below the belly at station 60.7, 3.83 mm at 80.2
+# (after the Dec 22 oval refit raised D3 1.3 mm)
+def web_bot(a): return 1.79+(a-60.7)*(3.83-1.79)/(80.2-60.7)
 TAIL_A = 95.0                             # hood tail, mm aft of the hub tip
 RZ = 62*25.4/32/2; BELLY = ZC-RZ          # oval fuselage bottom
 def y_of(a):                              # airplane cad y (front +) of a station a mm aft of the hub tip
