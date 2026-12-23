@@ -33,8 +33,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 input[type=range]{width:100%;accent-color:var(--acc)}
 .posw{position:relative;display:block;padding-top:14px}
 #pos{height:30px;margin:0;display:block}
-#cv{background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.09) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-#cv.photo{background:none}
+#view{background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.09) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
 .diamond{position:absolute;top:1px;width:12px;height:12px;background:#d9480f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:0;padding:0}
 .diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
 .diamond.near{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
@@ -149,7 +148,7 @@ const SHIFT=new THREE.Matrix4().makeTranslation(0,-(D.gear_aft||0),0);   // the 
 const KEYS=()=>({posG:0,posA:D.NL,posF:D.N});   // slider diamonds: on ground (fully loaded), touchdown / liftoff, in flight (gear fully retracted)
 const MX=new THREE.Matrix4().makeScale(-1,1,1);
 const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
-renderer.setClearColor(0x0b3a6f,0);   // blueprint: the canvas is transparent over the blue grid paper (CSS)
+renderer.setClearColor(0x0b3a6f,0);   // blueprint: the canvas is transparent; the blue grid paper (CSS on #view) lies behind both the photo and the model
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const ocam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);let cam=ocam;   // orthographic for the standard views; photo views switch to a perspective camera
@@ -352,8 +351,6 @@ async function saveView(i){   // copy this one view into the file's contents and
     const w=await fh.createWritable();await w.write(fileText());await w.close();
     status('Saved this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
-// the blueprint paper steps aside only while a photo is actually showing (a photo that fails to load leaves it)
-new MutationObserver(()=>$('cv').classList.toggle('photo',!bg.hidden)).observe(bg,{attributes:true,attributeFilter:['hidden']});
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
   if(!on){bg.hidden=true;return}
   if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u)};bg.onerror=()=>{bg.hidden=true;$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
