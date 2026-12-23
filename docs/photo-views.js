@@ -270,15 +270,15 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/right-full-view.jpg": {
   "photo": "iModeler right-full-view: model, right side",
-  "az": -93,
-  "el": 2.5,
-  "ft": 140.5,
+  "az": -93.08,
+  "el": 0,
+  "ft": 47.61,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 9,
+  "pitch": 11.14,
   "gear": 0,
   "pin": {
    "mode": "wheel"
@@ -286,7 +286,63 @@ window.PHOTO_VIEWS = {
   "showPhoto": true,
   "showModel": true,
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "points": {
+   "hub_tip": [
+    993,
+    173.1
+   ],
+   "cowl_top": [
+    891.5,
+    110.1
+   ],
+   "cowl_bot": [
+    920.3,
+    246.5
+   ],
+   "ws_base": [
+    667.8,
+    133.2
+   ],
+   "canopy_aft": [
+    528.6,
+    122.4
+   ],
+   "fin_top": [
+    69.2,
+    134
+   ],
+   "rudder_te": [
+    66,
+    329.5
+   ],
+   "tw_axle": [
+    185.7,
+    386.4
+   ],
+   "htail_R": [
+    14.9,
+    287.2
+   ],
+   "wingtip_R": [
+    698.4,
+    155.5
+   ],
+   "wroot_R": [
+    772.1,
+    217.2
+   ],
+   "R.tire": [
+    779.3,
+    422.3
+   ]
+  },
+  "roll": -1.93,
+  "sim": {
+   "s": 1.398716,
+   "tx": -1.883561,
+   "ty": -0.696357
+  }
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg": {
   "photo": "Jake Peterson AVRARUD2132: in flight, gear down, front right",

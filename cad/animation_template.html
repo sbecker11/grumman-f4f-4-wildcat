@@ -174,7 +174,7 @@ __PP_CSS__
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="300" step="0.5"></label>
         <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
         <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="30" step="0.5"></label>
-        <button type="button" id="pc_reset" title="Undo unsaved changes: go back to this photo's saved view (or the starting estimate if none is saved)">Reset view</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
+        <button type="button" id="pc_reset" title="Undo unsaved changes: go back to this photo's saved view (or the starting estimate if none is saved)">Reset view</button><button type="button" id="pc_undo" title="Undo the last change to this photo's view (⌘Z; ⇧⌘Z redoes)" disabled>Undo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><button type="button" id="pc_auto" aria-pressed="false" title="Save this photo's view to docs/photo-views.js automatically a moment after each change">Auto-save</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
       </div>
       </div>
     </div>
@@ -356,12 +356,16 @@ function setRoll(deg,pitch=0){const C=new THREE.Vector3(0,D.fus.ZC,0);   // turn
 function nudgeOf(i){const o=VIEWS[PHOTOS[i].u];return o&&o.nudge?o.nudge:{dx:0,dy:0,k:1}}   // dx, dy as fractions of the photo's shown width
 // undo / redo (Cmd+Z, Shift+Cmd+Z) for each photo's view: camera, photo placement and match points. Every editView call first saves the view as it was;
 // quick runs of edits (a slider drag, Alt-drag) count as one step.
-const UNDO={},REDO={};let undoAt=0,undoU='';
+const UNDO={},REDO={},SAVED={};let undoAt=0,undoU='';   // SAVED[u]: undo depth at the last save
 function snapView(u){return VIEWS[u]?JSON.stringify(VIEWS[u]):null}
 function editView(i,fn){const p=PHOTOS[i],now=performance.now();
   if(!(p.u===undoU&&now-undoAt<500)){(UNDO[p.u]=UNDO[p.u]||[]).push(snapView(p.u));if(UNDO[p.u].length>100)UNDO[p.u].shift();REDO[p.u]=[]}
   undoU=p.u;undoAt=now;
-  const v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist()}
+  const v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist();if(autoOn&&!autoBusy)schedAuto(i)}
+function updUndoUI(){const u=curPhoto>=0?PHOTOS[curPhoto].u:null,n=u?(UNDO[u]||[]).length:0;
+  const same=!u||JSON.stringify(VIEWS[u]||null)===JSON.stringify(FILE[u]||null),m=same?0:Math.max(1,Math.abs(n-(SAVED[u]||0)));
+  const bu=$('pc_undo'),bs=$('pc_save'),tu=n?`Undo (${n})`:'Undo',ts=m?`Save view (${m})`:'Save view';
+  if(bu.textContent!==tu)bu.textContent=tu;if(bu.disabled!==!n)bu.disabled=!n;if(bs.textContent!==ts)bs.textContent=ts}
 function undoView(redo){if(curPhoto<0){status('Undo works on a photo view: pick a photo first.');return}
   const u=PHOTOS[curPhoto].u,from=redo?REDO:UNDO,to=redo?UNDO:REDO,st_=from[u]||[];
   if(!st_.length){status(redo?'Nothing to redo.':'Nothing to undo.');return}
@@ -376,7 +380,7 @@ function dirty(i){const u=PHOTOS[i].u;return JSON.stringify(VIEWS[u]??null)!==JS
 function viewStatus(i=curPhoto){if(i<0)return;status(dirty(i)?'This view has unsaved changes.':(FILE[PHOTOS[i].u]?'This view is saved in photo-views.js.':'This view uses the starting estimate.'))}
 // saving to docs/photo-views.js: Chrome/Edge write the file you pick (and keep writing it after each change); other browsers download it
 let lastW=1;
-const idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('f4f-gear',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>res(null);
+let idb=(op,val)=>new Promise(res=>{try{const r=indexedDB.open('f4f-gear',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>res(null);
   r.onsuccess=()=>{try{const tx=r.result.transaction('h',op==='get'?'readonly':'readwrite'),s=tx.objectStore('h'),q=op==='get'?s.get('docsdir'):s.put(val,'docsdir');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(_){res(null)}}}catch(_){res(null)}});
 function status(t){$('pc_status').textContent=t}
 function fileText(){return '// Camera views matched to the reference photos, keyed by photo URL (written by the page\'s "Save views" button).\n// The JSON follows "window.PHOTO_VIEWS =", so the pages can load it from a local file as well as from GitHub Pages.\nwindow.PHOTO_VIEWS = '+JSON.stringify(FILE,null,1)+';\n'}
@@ -394,7 +398,14 @@ async function docsDir(){   // Chrome lets a page write only inside a folder you
     if(!await isDocs(dir))throw new Error('"'+dir.name+'" is not the repo\'s docs folder. Click "Save view" again and pick workspace-wildcat/grumman-f4f-4-wildcat/docs (the folder holding this page and photo-views.js).');
     await idb('put',dir)}
   return dir}
-async function saveView(i){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
+// auto-save: a moment after the last change, write the view without asking (needs the docs folder granted once, by a click on Save view or Auto-save)
+let autoOn=false,autoBusy=false,autoT=0;try{autoOn=localStorage.getItem('f4fAutoSave')==='1'}catch(_){}
+function schedAuto(i){clearTimeout(autoT);autoT=setTimeout(()=>autoSave(i),1500)}
+async function autoSave(i){if(!autoOn||i!==curPhoto||!window.showDirectoryPicker)return;
+  let dir=null;try{dir=await idb('get')}catch(_){}
+  if(!dir||await dir.queryPermission({mode:'readwrite'})!=='granted'){status('Auto-save is on but has no access to the docs folder yet: click Save view once.');return}
+  autoBusy=true;try{await saveView(i,true)}finally{autoBusy=false}}
+async function saveView(i,auto){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
   if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);v.showPhoto=bgOn;v.showModel=modelOn;v.gearProfile=gearGrp.visible;v.highlight=st.hl;   // gear position, show photo/model and pin mode are part of the view
     v.pin=pinOn&&pinState?{mode:'backplane',dx:+pinState.dx.toFixed(4),dy:+pinState.dy.toFixed(4),W:+pinState.W.toFixed(4)}:{mode:'wheel'}});
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
@@ -403,7 +414,8 @@ async function saveView(i){   // copy this one view into the file's contents and
     const dir=await docsDir();
     const fh=await dir.getFileHandle('photo-views.js');
     const w=await fh.createWritable();await w.write(fileText());await w.close();
-    status('Saved this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
+    SAVED[u]=(UNDO[u]||[]).length;
+    status((auto?'Auto-saved':'Saved')+' this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
 // Blueprint paper drawn by WebGL itself as the scene background (a grid at screen scale), so it shows whatever the
 // browser does with canvas transparency; it steps aside only while a photo is actually showing behind the model
@@ -524,7 +536,7 @@ function drawLM(){const sv=$('lmov');if(!sv)return;syncPtRows();sv.hidden=!model
   if(modelOn&&sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}
   const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));if(!(curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0))return;put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
 function initPoints(){
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pc_copyname,#pc_reset,#pc_save,#fitph,.pp-btn');if(!b||b.disabled)return;b.classList.remove('btnflash');void b.offsetWidth;b.classList.add('btnflash')});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pc_copyname,#pc_reset,#pc_save,#pc_undo,#fitph,.pp-btn');if(!b||b.disabled)return;b.classList.remove('btnflash');void b.offsetWidth;b.classList.add('btnflash')});
   document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('btnflash'))e.target.classList.remove('btnflash')});   // these buttons flash when clicked
   {const sv=$('lmov');sv.addEventListener('pointerdown',e=>{const sc=e.target.closest('circle[data-sid]');if(sc){e.stopPropagation();e.preventDefault();const id=sc.dataset.sid;lmSel=lmSel==='s:'+id?null:'s:'+id;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Solved point: '+LMI[id].name;$('hovline').append(b,' · where the model puts it with this camera');sv.dataset.h='';return}
      const c=e.target.closest('circle[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();
@@ -547,6 +559,9 @@ function initPhotoCam(){
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
     if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();setPhotoView(curPhoto);status(FILE[u]?'View reset to the one saved in photo-views.js.':'View reset to the starting estimate.')});   // camera, gear position and pin mode
   $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});
+  $('pc_undo').addEventListener('click',()=>undoView(false));
+  {const b=$('pc_auto'),set=v=>{autoOn=v;b.setAttribute('aria-pressed',v);try{localStorage.setItem('f4fAutoSave',v?'1':'0')}catch(_){}};set(autoOn);
+   b.addEventListener('click',()=>{set(!autoOn);if(autoOn&&curPhoto>=0){autoBusy=true;saveView(curPhoto,true).finally(()=>autoBusy=false)}else if(!autoOn){clearTimeout(autoT);status('Auto-save is off.')}})}   // turning it on saves now (this click can grant the docs folder)
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function setView(v){
   st.view=v;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
@@ -681,7 +696,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM();updUndoUI()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
