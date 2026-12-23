@@ -1124,7 +1124,8 @@ let lmSel=null;   // the model point last clicked: its name always shows
 let lmOn=false;try{lmOn=localStorage.getItem('f4fModelPts')==='1'}catch(_){}
 let plOn=true,slOn=true;try{slOn=localStorage.getItem('f4fSolvedPts')!=='0'}catch(_){}
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function syncPtRows(){{const ok=curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0;for(const [id,v_] of [['plon',plOn],['slon',slOn]]){const b=$(id),p=String(ok&&v_);if(b.disabled===ok)b.disabled=!ok;if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p)}if(!ok)for(const [c,s] of [['plc',''],['slc',''],['rmse','—']])if($(c).textContent!==s)$(c).textContent=s;return ok}}   // placed and solved points: unticked and locked until a photo has loaded
+function syncPtRows(){{const ok=curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0;for(const [id,v_,en] of [['lmon',lmOn,modelOn],['plon',plOn,ok],['slon',slOn,ok&&modelOn]]){const b=$(id),p=String(en&&v_);if(b.disabled===en)b.disabled=!en;   // model and solved points ride on the model: off and locked while it is hidden
+   if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p)}if(!ok)for(const [c,s] of [['plc',''],['slc',''],['rmse','—']])if($(c).textContent!==s)$(c).textContent=s;return ok}}   // placed and solved points: unticked and locked until a photo has loaded
 function drawLM(){const sv=$('lmov');if(!sv)return;syncPtRows();sv.hidden=!modelOn;   // with the model hidden nothing is drawn, but the counts and RMSE below still update
   const ox=canvas.offsetLeft,oy=canvas.offsetTop,s=6;let h='';
   const at=id=>{const P=new THREE.Vector3(...lmModel(id)).applyMatrix4(scene.matrixWorld),q=P.clone().project(cam);if(q.z>1||q.z<-1)return null;const [x,y]=scr(P);return [x+ox,y+oy]};
