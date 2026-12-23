@@ -152,6 +152,9 @@
       else if (n < o.minPoints) msg = `Place ${o.minPoints - n} more to solve`;
       sMsg.textContent = msg ? ' · ' + msg : '';
       sMsg.classList.toggle('pp-warn', !placing && !!(solved && !stale && (solved.warning || !solved.ok)));
+      if (!active) { for (const c of [selEl, bPlace, bRemove, bClear, bSolve, autoC]) c.disabled = true; sMsg.textContent = ' · Load a photo to place points'; sMsg.classList.remove('pp-warn'); }
+      else { selEl.disabled = bPlace.disabled = autoC.disabled = false; }
+      panel.classList.toggle('pp-off', !active);
     }
     function render() { redraw(); updatePanel(); }
 
@@ -288,7 +291,7 @@
       render();
     }
     function setPhotoActive(b) {
-      active = !!b; panel.hidden = !active;
+      active = !!b;   // the panel stays visible; its controls are disabled until a photo is loaded
       if (!active) { placing = false; drag = null; }
       render();
     }

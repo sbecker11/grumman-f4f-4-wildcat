@@ -39,3 +39,5 @@
 .pp-res.pp-good{stroke:#3ee07a}.pp-proj.pp-good{fill:#3ee07a}
 .pp-res.pp-fair{stroke:#ffa31a}.pp-proj.pp-fair{fill:#ffa31a}
 .pp-res.pp-bad{stroke:#ff4a4f}.pp-proj.pp-bad{fill:#ff4a4f}
+
+.pp-off{opacity:.55}

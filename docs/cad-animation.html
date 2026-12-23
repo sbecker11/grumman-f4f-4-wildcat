@@ -66,7 +66,11 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rcol h2{margin:0 0 4px}
 .rcol .ctl{margin-top:8px}
 .rcol .cgrp{border-top:0;padding-top:0}
-.rcol .glab{display:none}
+.rcol .glab{flex:1 1 100%;margin-bottom:-2px}
+.rcol .rphoto .glab{display:none}
+.rcol .cgrp:not(.rphoto){margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.rcol .pcam{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.rcol #pinbp{flex:1 1 100%}
 .rcol .photov,.rcol .photov select{width:100%;max-width:none}
 .rcol .pcam .slide{flex:1 1 100%}
 #ppbox .pp-panel{margin-top:10px}
@@ -123,6 +127,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .pp-res.pp-fair{stroke:#ffa31a}.pp-proj.pp-fair{fill:#ffa31a}
 .pp-res.pp-bad{stroke:#ff4a4f}.pp-proj.pp-bad{fill:#ff4a4f}
 
+.pp-off{opacity:.55}
+
 </style>
 </head>
 <body>
@@ -135,22 +141,22 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
+        <label class="slide" for="spd" style="flex:0 1 260px;margin-left:8px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
         <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posG" class="diamond red" title="Jump to: on ground (oleo fully loaded)" aria-label="Jump to on ground"></button><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button><button type="button" id="posF" class="diamond red" title="Jump to: in flight (gear fully retracted)" aria-label="Jump to in flight"></button></span></label>
-        <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
       </div>
       <div class="ctl cgrp" role="group" aria-label="Camera"><span class="glab">Camera</span><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="side" aria-pressed="false">Side</button><button type="button" data-v="iso" aria-pressed="false">Isometric</button><button type="button" data-v="top" aria-pressed="false">Top</button></div>
-      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button><button type="button" id="hl" aria-pressed="false">Highlight closest pair</button></div>
-      <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
       <div class="legend"><span><i class="sw" style="background:#2f78d0"></i>printed resin</span><span><i class="sw" style="background:#ff4fd8"></i>driver rod (crank), shown in magenta</span><span><i class="sw" style="background:#dcecff;border:1px solid #aab"></i>wheel rims</span><span><i class="sw" style="background:#9cc8ff"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#0f3360"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#e6f2ff;border:1px solid #00e5ff"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#ffffff;border:1px solid #00e5ff"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#6aa8ff"></i>oval fuselage</span><span><i class="sw" style="background:#8fd0ff"></i>wheel well, 1/8 in deep</span><span><i class="sw" style="background:#ffffff;border:1px solid #aab"></i>ground grid</span><span><i class="sw" style="background:#ff9f43"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#7fb2ff"></i>pivot plates</span><span><i class="sw" style="background:#ffa31a"></i>closest pair</span><span><i class="sw" style="background:#ffe14d"></i>kit outline</span><span><i class="sw" style="background:#00e5ff"></i>centre line</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card rcol">
         <h2>Photo</h2>
-      <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Zoom the view so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
+      <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Zoom the view so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div id="ppbox"></div>
+      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
-        <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
+        <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button><div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
         <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="300" step="0.5"></label>
@@ -591,6 +597,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       else if (n < o.minPoints) msg = `Place ${o.minPoints - n} more to solve`;
       sMsg.textContent = msg ? ' · ' + msg : '';
       sMsg.classList.toggle('pp-warn', !placing && !!(solved && !stale && (solved.warning || !solved.ok)));
+      if (!active) { for (const c of [selEl, bPlace, bRemove, bClear, bSolve, autoC]) c.disabled = true; sMsg.textContent = ' · Load a photo to place points'; sMsg.classList.remove('pp-warn'); }
+      else { selEl.disabled = bPlace.disabled = autoC.disabled = false; }
+      panel.classList.toggle('pp-off', !active);
     }
     function render() { redraw(); updatePanel(); }
 
@@ -727,7 +736,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       render();
     }
     function setPhotoActive(b) {
-      active = !!b; panel.hidden = !active;
+      active = !!b;   // the panel stays visible; its controls are disabled until a photo is loaded
       if (!active) { placing = false; drag = null; }
       render();
     }
@@ -799,6 +808,11 @@ for(const side of ['R','L']){
    o.visible=false;o.renderOrder=2;o.raycast=()=>{};t.add(o);t.userData.outline=o}
   const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC,key:side+'.rim',kind:'white'};scene.add(h);bodies.push(h);
 }
+// tail wheel: 0.300 in diameter, the main wheel's tire and rim scaled down, at the axle traced from the kit's tail-wheel contour (it does not retract)
+{const tw=LANDMARKS.landmarks.find(l=>l.id==='tw_axle');
+ if(tw){const R0=Math.max(...D.wheel.profile.map(p=>p[0])),y0=Math.max(...D.wheel.profile.map(p=>p[1]))/2,k=0.300*25.4/2/R0;
+  const M=new THREE.Matrix4().makeTranslation(...tw.world).multiply(new THREE.Matrix4().makeRotationZ(Math.PI/2)).multiply(new THREE.Matrix4().makeScale(k,k,k)).multiply(new THREE.Matrix4().makeTranslation(0,-y0,0));   // lathe axis (y) turned to the airplane's lateral axis (x)
+  for(const [g,m,key] of [[tireGeo,tireMat,'tail.wheel'],[hubGeo,hubMat,'tail.rim']]){const x=new THREE.Mesh(g,m);x.matrixAutoUpdate=false;x.matrix.copy(M);x.userData={tail:true,key,base:m};x.name=key;scene.add(x)}}}
 // ground: where the fully loaded tires touch
 const gz=D.ground_z;
 const ground=new THREE.GridHelper(120,24,0xffffff,0xa8d0ff);ground.material.transparent=true;ground.material.opacity=.35;ground.position.set(0,gz,0);ground.raycast=()=>{};scene.add(ground);   // ground: a white grid
@@ -952,9 +966,9 @@ function paper(w,h){const c=paperTex.image,r=Math.min(devicePixelRatio,2);c.widt
   paperTex.needsUpdate=true}
 const paperOn=()=>{scene.background=bg.hidden?paperTex:null};paperOn();
 new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidden']});
-function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on);{const b=$('ppon');if(b)b.hidden=on||!p}
+function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on&&bg.dataset.u===(p&&p.u)&&bg.complete&&bg.naturalWidth>0);
   if(!on){bg.hidden=true;return}
-  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);requestAnimationFrame(fitPhoto)};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
+  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(fitPhoto)};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=p.u}
   else bg.hidden=false}
 function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
 function wheelPlace(p){   // photo placement from its anchor: the near wheel (or, for the gear-up photo, the fuselage)
@@ -1008,9 +1022,9 @@ function applyPhotoCam(i){const c=camOf(i);
 function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   applyPhotoCam(i);$('pcam').hidden=false;
   const sv=VIEWS[p.u]||{};st.play=false;st.k=sv.gear!=null?Math.max(0,Math.min(D.N,Math.round(sv.gear*D.N))):(p.fly?D.NL:(p.up?D.N:0));curPhoto=i;   // saved gear position, else the photo's own pose
-  if(sv.showPhoto!=null){bgOn=!!sv.showPhoto;$('photobg').setAttribute('aria-pressed',bgOn)}   // saved show photo / show model (else keep the current ones)
+  bgOn=true;$('photobg').setAttribute('aria-pressed','true');   // picking a photo always shows it
   if(sv.showModel!=null){modelOn=!!sv.showModel;$('modelon').setAttribute('aria-pressed',modelOn)}
-  st.hl=!!sv.highlight;   // closest-pair highlight: off unless the view saved it on
+  st.hl=false;   // closest-pair highlight: off unless the view saved it on
   gearGrp.visible=!!sv.gearProfile;$('gearon').setAttribute('aria-pressed',gearGrp.visible);   // off unless the view saved it on
   pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
@@ -1035,8 +1049,6 @@ function initPoints(){
     onChange:points=>{if(curPhoto<0)return;editView(curPhoto,v=>{v.points=points});   // clearing points keeps the photo where the last fit put it; the pin button goes back to the wheel/backplane anchors
    pinShow()},
     onSolve:solvePoints});
-  const b=document.createElement('button');b.type='button';b.id='ppon';b.textContent='Match points…';b.title='Show the photo and click where model landmarks are in it';b.hidden=true;b.style.marginTop='10px';
-  b.addEventListener('click',()=>{if(!bgOn)$('photobg').click()});$('ppbox').appendChild(b);
   ppUI.setPhotoActive(false)}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
@@ -1081,7 +1093,7 @@ function update(){
   for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').textContent=st.play?'Pause':'Play';$('play').setAttribute('aria-pressed',st.play);
-  $('plates').setAttribute('aria-pressed',st.plates);$('hl').setAttribute('aria-pressed',st.hl);
+  $('plates').setAttribute('aria-pressed',st.plates);
 }
 function spdLabel(){$('spdv').textContent=`${Math.round(st.speed*100)}% · ${(FULL_MS/1000/st.speed).toFixed(1)} s`}
 $('spd').addEventListener('input',e=>{st.speed=+e.target.value/100;spdLabel()});spdLabel();
@@ -1162,7 +1174,7 @@ for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefa
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
-$('hl').addEventListener('click',()=>{st.hl=!st.hl;if(curPhoto>=0)editView(curPhoto,v=>{v.highlight=st.hl});update()});   // saved per photo view
+
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
 $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
