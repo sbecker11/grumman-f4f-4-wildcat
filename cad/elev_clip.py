@@ -21,3 +21,10 @@ for i in (1,2):
         poly.append(s[1])
     print(i,pl,'->',poly); k['thin3'][i]=poly
 json.dump(k,open('kit_outline.json','w'),separators=(',',':'))
+# make the two elevators mirror images: average the left and right lines (the traced outline is slightly lopsided)
+k=json.load(open('kit_outline.json'))
+L,R=k['thin3'][1],k['thin3'][2]
+avg=[[round((a[0]+b[0])/2,2),a[1],round((abs(a[2])+abs(b[2]))/2,2)] for a,b in zip(L,R)]
+k['thin3'][1]=[[p[0],p[1],-p[2]] for p in avg]; k['thin3'][2]=[list(p) for p in avg]
+print('mirrored:',k['thin3'][1],k['thin3'][2])
+json.dump(k,open('kit_outline.json','w'),separators=(',',':'))
