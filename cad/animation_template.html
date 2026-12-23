@@ -350,8 +350,9 @@ async function saveView(i){   // copy this one view into the file's contents and
     const w=await fh.createWritable();await w.write(fileText());await w.close();
     status('Saved this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
+// the blueprint paper steps aside only while a photo is actually showing (a photo that fails to load leaves it)
+new MutationObserver(()=>$('cv').classList.toggle('photo',!bg.hidden)).observe(bg,{attributes:true,attributeFilter:['hidden']});
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
-  $('cv').classList.toggle('photo',on);
   if(!on){bg.hidden=true;return}
   if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u)};bg.onerror=()=>{bg.hidden=true;$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
   else bg.hidden=false}
