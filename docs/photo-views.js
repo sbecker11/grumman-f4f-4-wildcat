@@ -118,22 +118,24 @@ window.PHOTO_VIEWS = {
  },
  "https://flyingplastic.net/photos/f4f-4_1.jpg": {
   "photo": "Flying Plastic f4f-4_1: model, left side",
-  "az": 90,
-  "el": 3,
-  "ft": 41.5,
+  "az": 92,
+  "el": 6.5,
+  "ft": 40.5,
   "roll": 0,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 11.5,
+  "pitch": 9,
   "gear": 0,
   "showPhoto": true,
   "showModel": true,
   "pin": {
    "mode": "wheel"
-  }
+  },
+  "gearProfile": false,
+  "highlight": false
  },
  "https://flyingplastic.net/photos/f4f-4_5.jpg": {
   "photo": "Flying Plastic f4f-4_5: model, left side",
@@ -186,13 +188,15 @@ window.PHOTO_VIEWS = {
    "dy": 0,
    "k": 1
   },
-  "pitch": 11.5,
+  "pitch": 9,
   "gear": 0,
   "pin": {
    "mode": "wheel"
   },
   "showPhoto": true,
-  "showModel": true
+  "showModel": true,
+  "gearProfile": false,
+  "highlight": false
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg": {
   "photo": "Jake Peterson AVRARUD2132: in flight, gear down, front right",

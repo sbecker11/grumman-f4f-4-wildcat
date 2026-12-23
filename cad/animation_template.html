@@ -74,6 +74,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .hovline b{color:inherit;background:#ffe8a3;color:#1d1f24;padding:1px 6px;border-radius:5px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .note{color:var(--mute);font-size:13px;margin:8px 0 0}
+__PP_CSS__
 </style>
 </head>
 <body>
@@ -131,8 +132,10 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <script src="photo-views.js"></script>   <!-- saved photo views (optional: the page works without it) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>__SOLVE_JS__</script>
+<script>__PP_JS__</script>
 <script>
-const D=__DATA__;
+const D=__DATA__, LANDMARKS=__LANDMARKS__;
 const $=i=>document.getElementById(i);
 const nice=s=>partName(s);
 const nice0=s=>{const [side,n]=s.split('.');const L={R:'right ',L:'left ',F:''}[side];return L+(D.labels[n]||n.replace(/_/g,' '))};
@@ -306,7 +309,7 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
 let curPhoto=-1, bgOn=false, modelOn=true, pinOn=false; const bg=$('bgimg');   // pinOn: per photo, saved with its view
-function pinShow(){$('pinbp').textContent=pinOn?'Photo pinned to backplane':'Photo pinned to wheel'}   // the label names the current mode
+function pinShow(){const sv=curPhoto>=0&&VIEWS[PHOTOS[curPhoto].u];$('pinbp').textContent=sv&&sv.sim?'Photo placed by matched points':pinOn?'Photo pinned to backplane':'Photo pinned to wheel'}   // the label names the current mode
 // ---- per-photo views: built-in estimates < docs/photo-views.js (loaded by a <script> tag, so it works from a local file) < unsaved edits in this browser
 const VIEWS=(()=>{let l={};try{l=JSON.parse(localStorage.getItem('f4f-photo-views')||'{}')}catch(_){}return Object.assign(JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{})),l)})();
 function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.el??p.el,ft:o.ft??p.ft,roll:o.roll??p.roll??0,pitch:o.pitch??p.pitch??0}}
@@ -359,7 +362,7 @@ function paper(w,h){const c=paperTex.image,r=Math.min(devicePixelRatio,2);c.widt
   paperTex.needsUpdate=true}
 const paperOn=()=>{scene.background=bg.hidden?paperTex:null};paperOn();
 new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidden']});
-function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
+function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on);
   if(!on){bg.hidden=true;return}
   if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u)};bg.onerror=()=>{bg.hidden=true;$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
   else bg.hidden=false}
@@ -375,8 +378,10 @@ function wheelPlace(p){   // photo placement from its anchor: the near wheel (or
 let pinState=null,pinS=1;   // pinned: the photo's place and size relative to the backplane centre's screen point, in units of 10 mm there
 function bpScreen(){const P=BPC.clone().applyMatrix4(scene.matrixWorld),[px,py]=scr(P),[qx,qy]=scr(P.clone().add(new THREE.Vector3(0,10,0)));return [px,py,Math.hypot(qx-px,qy-py)]}
 function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)return;
-  let pl;
-  if(pinOn&&typeof BPC!=='undefined'){const [px,py,s]=bpScreen();pinS=s;
+  let pl;const sim=(VIEWS[p.u]||{}).sim;
+  if(sim){const Hc=canvas.clientHeight,cx=canvas.offsetLeft+canvas.clientWidth/2,cy=canvas.offsetTop+Hc/2;   // matched points: photo pixel (u,v) sits at s*(u,v)/imgH + t in canvas-height units from the canvas centre
+    pl={left:cx+sim.tx*Hc,top:cy+sim.ty*Hc,W:sim.s*Hc*bg.naturalWidth/bg.naturalHeight}}
+  else   if(pinOn&&typeof BPC!=='undefined'){const [px,py,s]=bpScreen();pinS=s;
     if(!pinState||pinState.i!==curPhoto){const w=wheelPlace(p);pinState={i:curPhoto,dx:(w.left-px)/s,dy:(w.top-py)/s,W:w.W/s}}   // capture where the photo is right now
     pl={left:px+pinState.dx*s,top:py+pinState.dy*s,W:pinState.W*s}}
   else{pinState=null;pl=wheelPlace(p)}
@@ -384,12 +389,12 @@ function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)r
   bg.style.width=pl.W+'px';bg.style.height=H+'px';bg.style.left=pl.left+'px';bg.style.top=pl.top+'px'}
 function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll resizes it (remembered per photo in this browser)
  view.addEventListener('pointerdown',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();nd=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)},{capture:true});
- view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ex=e.clientX-nd[0],ey=e.clientY-nd[1];nd=[e.clientX,e.clientY];if(pinOn&&pinState){pinState.dx+=ex/pinS;pinState.dy+=ey/pinS;return}const ddx=ex/lastW,ddy=ey/lastW;editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
+ view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ex=e.clientX-nd[0],ey=e.clientY-nd[1];nd=[e.clientX,e.clientY];{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const Hc=canvas.clientHeight;editView(curPhoto,v=>{v.sim.tx+=ex/Hc;v.sim.ty+=ey/Hc});return}}if(pinOn&&pinState){pinState.dx+=ex/pinS;pinState.dy+=ey/pinS;return}const ddx=ex/lastW,ddy=ey/lastW;editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
- view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
+ view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2)/r.height,my=(e.clientY-r.top-r.height/2)/r.height;editView(curPhoto,v=>{v.sim.s*=f_;v.sim.tx=mx+(v.sim.tx-mx)*f_;v.sim.ty=my+(v.sim.ty-my)*f_});return}}if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showPhoto=bgOn});loadBg();update()});
  pinShow();
- $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
+ $('pinbp').addEventListener('click',()=>{if(curPhoto>=0&&(VIEWS[PHOTOS[curPhoto].u]||{}).sim){editView(curPhoto,v=>{delete v.sim});pinState=null;pinShow();return}pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
  $('gearon').addEventListener('click',()=>{gearGrp.visible=!gearGrp.visible;$('gearon').setAttribute('aria-pressed',gearGrp.visible);if(curPhoto>=0)editView(curPhoto,v=>{v.gearProfile=gearGrp.visible})});
  {const vt=document.querySelector('.vtitle'),x=$('vtx'),set=on=>{vt.hidden=!on;x.textContent=on?'×':'T';x.title=x.ariaLabel=on?'Hide the title':'Show the title';try{localStorage.setItem('f4fTitle',on?'1':'0')}catch(e){}};
   let on=true;try{on=localStorage.getItem('f4fTitle')!=='0'}catch(e){}set(on);x.addEventListener('click',()=>set(vt.hidden))}   // title block: hide or show, remembered in this browser
@@ -412,7 +417,27 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   gearGrp.visible=!!sv.gearProfile;$('gearon').setAttribute('aria-pressed',gearGrp.visible);   // off unless the view saved it on
   pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
+  if(window.ppUI)ppUI.load((VIEWS[p.u]||{}).points||{});pinShow();
   const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
+// ---- matched points: click where named model landmarks appear in the photo; the solver fits the photo camera and the photo's place and size
+const LM=LANDMARKS.landmarks,LMI=Object.fromEntries(LM.map(l=>[l.id,l]));
+function lmModel(id){const l=LMI[id];return l.worldK?l.worldK[Math.max(0,Math.min(l.worldK.length-1,st.k))]:l.world}   // model coordinates (before the roll/pitch turn) at this gear step
+function solvePoints(points){
+  if(curPhoto<0||!bg.naturalWidth)return {ok:false,warning:'Show the photo first.'};
+  const ids=Object.keys(points).filter(id=>LMI[id]),imgW=bg.naturalWidth,imgH=bg.naturalHeight;
+  const r=PhotoSolve.solve({pairs:ids.map(id=>({uv:points[id],P:lmModel(id)})),imgW,imgH,init:camOf(curPhoto),opts:{ZC:D.fus.ZC,CY}});
+  if(!r.ok)return {ok:false,rmsPx:r.rmsPx,warning:r.warning||'No fit.'};
+  const q=r.params;editView(curPhoto,v=>{v.az=+q.az.toFixed(2);v.el=+q.el.toFixed(2);v.ft=+q.ft.toFixed(2);v.roll=+q.roll.toFixed(2);v.pitch=+q.pitch.toFixed(2);v.sim={s:+r.sim.s.toFixed(6),tx:+r.sim.tx.toFixed(6),ty:+r.sim.ty.toFixed(6)};v.points=points;v.gear=+(st.k/D.N).toFixed(4)});
+  applyPhotoCam(curPhoto);pinShow();update();
+  const sim=VIEWS[PHOTOS[curPhoto].u].sim,projected={},residualsPx={};
+  ids.forEach((id,i)=>{const [x,y]=PhotoSolve.project(q,lmModel(id),{ZC:D.fus.ZC,CY});projected[id]=[(x-sim.tx)/sim.s*imgH,(y-sim.ty)/sim.s*imgH];residualsPx[id]=r.residualsPx[i]});
+  return {ok:true,rmsPx:r.rmsPx,warning:r.warning?r.warning.replace(/pair (\d+)/,(m,n)=>'"'+(LMI[ids[+n]]||{}).name+'"'):'',projected,residualsPx}}
+function initPoints(){
+  window.ppUI=PhotoPoints.create({container:$('pcam'),img:bg,overlayParent:view,landmarks:LM.map(l=>({id:l.id,name:l.name,group:l.group})),
+    getPoints:()=>curPhoto>=0?((VIEWS[PHOTOS[curPhoto].u]||{}).points||{}):{},
+    onChange:points=>{if(curPhoto<0)return;editView(curPhoto,v=>{v.points=points;if(!Object.keys(points).length)delete v.sim});pinShow()},
+    onSolve:solvePoints});
+  ppUI.setPhotoActive(false)}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
@@ -550,7 +575,7 @@ $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$('photosel').append(o)});
 $('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
-initBgEvents();initPhotoCam();
+initBgEvents();initPhotoCam();initPoints();
 addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('view'));
 let dir=1,last=0,hold=0;

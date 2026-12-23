@@ -136,3 +136,7 @@ More adjustments are expected once the built gear is fitted into the Trumpeter f
 - The drive (a sheave or crank arm on shaft A) and the up-stop at 130°.
 - Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
 - Re-running `export.py` for the new printed parts (`print/` still holds the old patent-based parts).
+
+## Matching a photo by points (Dec 23)
+Pick a photo, turn on Show photo, then use **Match points** under the photo camera sliders: choose a landmark, click where it is in the photo (drag to adjust, Delete removes, Esc stops placing). With 4+ points (6+ recommended, spread out) the solver fits the camera angle, height, distance, roll and pitch plus the photo's place and size; lines show each point's error. The points, the fitted camera and the photo placement (`sim`) are saved with the view in docs/photo-views.js. Click "Photo placed by matched points" to go back to the wheel/backplane anchors.
+Files in cad/photo_points/: landmarks.json (23 named points; gear points have a position per gear step) from gen_landmarks.py (reads the built page headless), solve.js (LM solver, `node test.js`), points.js/points.css (the panel); build_animation.py inlines them. Height and nose pitch trade off against each other in near head-on/tail-on photos; the solver keeps the fit nearest the starting view.
