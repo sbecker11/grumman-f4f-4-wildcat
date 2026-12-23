@@ -23,6 +23,8 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 #view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
 #bgimg{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
 .vtitle{position:absolute;left:16px;top:12px;pointer-events:none;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,30px);line-height:1.1;letter-spacing:.01em;background:rgba(11,58,111,.82);border:1px solid rgba(191,227,255,.6);border-radius:4px;padding:8px 12px}
+#vtx{position:absolute;left:8px;top:4px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid rgba(191,227,255,.8);background:#0b3a6f;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}
+#vtx:hover,#vtx:focus-visible{background:#1d5aa0;outline:2px solid #ffe14d;outline-offset:1px}
 .vtitle span{display:block;font-size:.6em;font-weight:500;color:#bfe3ff;margin-top:4px}
 .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#cfe6ff;pointer-events:none}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
@@ -79,7 +81,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
-      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
+      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posG" class="diamond red" title="Jump to: on ground (oleo fully loaded)" aria-label="Jump to on ground"></button><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button><button type="button" id="posF" class="diamond red" title="Jump to: in flight (gear fully retracted)" aria-label="Jump to in flight"></button></span></label>
@@ -394,6 +396,8 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  $('pinbp').addEventListener('click',()=>{pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
  $('gearon').addEventListener('click',()=>{gearGrp.visible=!gearGrp.visible;$('gearon').setAttribute('aria-pressed',gearGrp.visible);if(curPhoto>=0)editView(curPhoto,v=>{v.gearProfile=gearGrp.visible})});
  $('sideon').addEventListener('click',()=>{sideGrp.visible=!sideGrp.visible;$('sideon').setAttribute('aria-pressed',sideGrp.visible)});
+ {const vt=document.querySelector('.vtitle'),x=$('vtx'),set=on=>{vt.hidden=!on;x.textContent=on?'×':'T';x.title=x.ariaLabel=on?'Hide the title':'Show the title';try{localStorage.setItem('f4fTitle',on?'1':'0')}catch(e){}};
+  let on=true;try{on=localStorage.getItem('f4fTitle')!=='0'}catch(e){}set(on);x.addEventListener('click',()=>set(vt.hidden))}   // title block: hide or show, remembered in this browser
  $('kiton').addEventListener('click',()=>{kitGrp.visible=!kitGrp.visible;$('kiton').setAttribute('aria-pressed',kitGrp.visible)});
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showModel=modelOn});if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
