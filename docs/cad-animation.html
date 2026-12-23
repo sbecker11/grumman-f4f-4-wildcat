@@ -20,6 +20,10 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 @media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 #view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
+#lmov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+#lmov[hidden]{display:none}
+#lmov path{stroke:#ffe14d;stroke-width:3.2;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 1.5px #0b3a6f)}
+#lmov text{font:600 10px/1 system-ui,-apple-system,sans-serif;fill:#ffe14d;stroke:#0b3a6f;stroke-width:2.5px;paint-order:stroke}
 #vresize{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;z-index:3;touch-action:none}
 #vresize::after{content:'';position:absolute;left:50%;top:4px;width:56px;height:4px;margin-left:-28px;border-radius:2px;background:rgba(191,227,255,.55)}
 #vresize:hover::after{background:#ffe14d}
@@ -145,7 +149,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
-      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div id="vresize" title="Drag to resize the view · double-click to fit it to the photo" aria-hidden="true"></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
+      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><svg id="lmov" aria-hidden="true"></svg><div id="vresize" title="Drag to resize the view · double-click to fit it to the photo" aria-hidden="true"></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="spd" style="flex:0 1 260px;margin-left:8px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
@@ -161,7 +165,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
-      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Show model points</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
@@ -564,7 +568,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
     }
     function redraw() {
       rect = measure();
-      svg.style.display = active && rect && (showC.checked || placing) ? '' : 'none';
+      svg.style.display = active && rect && (showC.checked || placing || (sel && points[sel])) ? '' : 'none';
       if (!rect) return;
       Object.assign(svg.style, { left: rect.l + 'px', top: rect.t + 'px', width: rect.w + 'px', height: rect.h + 'px' });
       svg.setAttribute('width', rect.w); svg.setAttribute('height', rect.h);
@@ -572,6 +576,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       gLines.textContent = ''; gProj.textContent = '';
       for (const lid in points) {
         const m = markFor(lid), [x, y] = toScr(points[lid][0], points[lid][1]), r = residual(lid);
+        const vis = showC.checked || lid === sel || lid === selEl.value;   // with Show points off, only the point being placed or selected shows
+        m.g.style.display = vis ? '' : 'none';
         m.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
         m.g.setAttribute('class', 'pp-mk' + (lid === sel ? ' pp-selected' : ''));
         m.text.setAttribute('class', 'pp-lab' + (r !== undefined ? ' ' + errClass(r) : ''));
@@ -581,7 +587,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         m.g.setAttribute('aria-label', m.name + (r !== undefined ? `, off by ${fmt(r)}` : '') + '. Arrow keys move it, Delete removes it.');
         m.g.setAttribute('aria-pressed', lid === sel ? 'true' : 'false');
         const p = solved && !stale && solved.projected && solved.projected[lid];
-        if (p) {
+        if (p && vis) {
           const [px, py] = toScr(p[0], p[1]), c = r !== undefined ? errClass(r) : '';
           el('svg:line', { class: 'pp-res ' + c, x1: x, y1: y, x2: px, y2: py }, gLines);
           el('svg:circle', { class: 'pp-proj', cx: px, cy: py, r: 5 }, gProj);   // model landmark after a solve: a cyan ○
@@ -1068,7 +1074,16 @@ function solvePoints(points){
   const sim=VIEWS[PHOTOS[curPhoto].u].sim,projected={},residualsPx={};
   ids.forEach((id,i)=>{const [x,y]=PhotoSolve.project(q,lmModel(id),{ZC:D.fus.ZC,CY});projected[id]=[(x-sim.tx)/sim.s*imgH,(y-sim.ty)/sim.s*imgH];residualsPx[id]=r.residualsPx[i]});
   return {ok:true,rmsPx:r.rmsPx,warning:r.warning?r.warning.replace(/pair (\d+)/,(m,n)=>'"'+(LMI[ids[+n]]||{}).name+'"'):'',projected,residualsPx}}
+// model points: every landmark drawn as a heavy yellow plus mark with its name, riding on the model (independent of any photo)
+let lmOn=false;try{lmOn=localStorage.getItem('f4fModelPts')==='1'}catch(_){}
+function drawLM(){const sv=$('lmov');if(!sv)return;const on=lmOn&&modelOn;sv.hidden=!on;if(!on)return;
+  const ox=canvas.offsetLeft,oy=canvas.offsetTop,s=6;let h='';
+  for(const l of LM){const P=new THREE.Vector3(...lmModel(l.id)).applyMatrix4(scene.matrixWorld),q=P.clone().project(cam);if(q.z>1||q.z<-1)continue;
+    const [x,y]=scr(P),X=x+ox,Y=y+oy;h+=`<path d="M${(X-s).toFixed(1)},${Y.toFixed(1)}H${(X+s).toFixed(1)}M${X.toFixed(1)},${(Y-s).toFixed(1)}V${(Y+s).toFixed(1)}"/><text x="${(X+7).toFixed(1)}" y="${(Y-6).toFixed(1)}">${l.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`}
+  if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}}
 function initPoints(){
+  $('lmon').setAttribute('aria-pressed',lmOn);$('lmon').addEventListener('click',()=>{lmOn=!lmOn;$('lmon').setAttribute('aria-pressed',lmOn);try{localStorage.setItem('f4fModelPts',lmOn?'1':'0')}catch(_){}});
+
   window.ppUI=PhotoPoints.create({container:$('ppbox'),img:bg,overlayParent:view,landmarks:LM.map(l=>({id:l.id,name:l.name,group:l.group})),
     getPoints:()=>curPhoto>=0?((VIEWS[PHOTOS[curPhoto].u]||{}).points||{}):{},
     onChange:points=>{if(curPhoto<0)return;editView(curPhoto,v=>{v.points=points});   // clearing points keeps the photo where the last fit put it; the pin button goes back to the wheel/backplane anchors
@@ -1173,7 +1188,8 @@ function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
-view.addEventListener('pointerdown',e=>{const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
+view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk'))return;   // placing or dragging a match point: the photo overlay has it
+  const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
   drag={side:o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
 view.addEventListener('pointermove',e=>{
@@ -1213,7 +1229,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  alignBg();scene.visible=modelOn;renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  alignBg();scene.visible=modelOn;renderer.render(scene,cam);drawLM();glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);

@@ -111,7 +111,7 @@
     }
     function redraw() {
       rect = measure();
-      svg.style.display = active && rect && (showC.checked || placing) ? '' : 'none';
+      svg.style.display = active && rect && (showC.checked || placing || (sel && points[sel])) ? '' : 'none';
       if (!rect) return;
       Object.assign(svg.style, { left: rect.l + 'px', top: rect.t + 'px', width: rect.w + 'px', height: rect.h + 'px' });
       svg.setAttribute('width', rect.w); svg.setAttribute('height', rect.h);
@@ -119,6 +119,8 @@
       gLines.textContent = ''; gProj.textContent = '';
       for (const lid in points) {
         const m = markFor(lid), [x, y] = toScr(points[lid][0], points[lid][1]), r = residual(lid);
+        const vis = showC.checked || lid === sel || lid === selEl.value;   // with Show points off, only the point being placed or selected shows
+        m.g.style.display = vis ? '' : 'none';
         m.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
         m.g.setAttribute('class', 'pp-mk' + (lid === sel ? ' pp-selected' : ''));
         m.text.setAttribute('class', 'pp-lab' + (r !== undefined ? ' ' + errClass(r) : ''));
@@ -128,7 +130,7 @@
         m.g.setAttribute('aria-label', m.name + (r !== undefined ? `, off by ${fmt(r)}` : '') + '. Arrow keys move it, Delete removes it.');
         m.g.setAttribute('aria-pressed', lid === sel ? 'true' : 'false');
         const p = solved && !stale && solved.projected && solved.projected[lid];
-        if (p) {
+        if (p && vis) {
           const [px, py] = toScr(p[0], p[1]), c = r !== undefined ? errClass(r) : '';
           el('svg:line', { class: 'pp-res ' + c, x1: x, y1: y, x2: px, y2: py }, gLines);
           el('svg:circle', { class: 'pp-proj', cx: px, cy: py, r: 5 }, gProj);   // model landmark after a solve: a cyan ○
