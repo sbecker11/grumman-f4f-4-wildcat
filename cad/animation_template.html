@@ -39,6 +39,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
 .diamond.near{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
 .diamond.at{background:#ff6a2b;box-shadow:0 0 0 3px #ffb000,0 0 10px 3px rgba(255,176,0,.8)}
+.diamond.red{background:#e5262b}.diamond.red:hover,.diamond.red:focus-visible,.diamond.red.near,.diamond.red.at{background:#ff4a4f}
 .diamond.flash{animation:dflash .5s ease-out}
 @keyframes dflash{0%{box-shadow:0 0 0 0 rgba(255,176,0,1);transform:translateX(-50%) rotate(45deg) scale(1.6)}100%{box-shadow:0 0 0 10px rgba(255,176,0,0);transform:translateX(-50%) rotate(45deg) scale(1)}}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -82,7 +83,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
-        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button></span></label>
+        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posG" class="diamond red" title="Jump to: on ground (oleo fully loaded)" aria-label="Jump to on ground"></button><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button><button type="button" id="posF" class="diamond red" title="Jump to: in flight (gear fully retracted)" aria-label="Jump to in flight"></button></span></label>
         <label class="slide" for="spd" style="flex:0 1 190px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
       </div>
       <div class="ctl" role="group" aria-label="View">
@@ -145,6 +146,7 @@ const S=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
 const TILT=(()=>{const a=(D.tilt||0)*Math.PI/180,z=D.tilt_zc||0;   // raked swing plane: lean about the centre line (cad x axis through z = ZC), bottom forward
   return new THREE.Matrix4().makeTranslation(0,-(D.gear_aft||0),z).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(0,0,-z))})();
 const SHIFT=new THREE.Matrix4().makeTranslation(0,-(D.gear_aft||0),0);   // the backplane moves aft with the gear (no lean)
+const KEYS=()=>({posG:0,posA:D.NL,posF:D.N});   // slider diamonds: on ground (fully loaded), touchdown / liftoff, in flight (gear fully retracted)
 const MX=new THREE.Matrix4().makeScale(-1,1,1);
 const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
 renderer.setClearColor(0x0b3a6f,0);   // blueprint: the canvas is transparent over the blue grid paper (CSS)
@@ -427,6 +429,7 @@ function update(){
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
   for(const p of plates)p.visible=st.plates;
   $('pos').value=k;
+  for(const [id,kk] of Object.entries(KEYS()))if(id!=='posA')$(id).classList.toggle('at',k===kk);
   {const d=$('posA');d.classList.toggle('at',k===D.NL);                       // lit while the gear sits at A
    if(update.pk!==undefined&&(update.pk-D.NL)*(k-D.NL)<0){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}   // flash when the gear passes A
    if(update.pk!==undefined&&k!==update.pk)update.dir=Math.sign(k-update.pk);  // +1 toward gear-up (takeoff), -1 toward the ground (landing)
@@ -527,10 +530,11 @@ view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:t
 view.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
-{const wrap=document.querySelector('.posw'),d=$('posA');                     // diamond lights up when the cursor comes within 16 px of it
- const near=e=>{const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;d.classList.toggle('near',Math.hypot(e.clientX-cx,(e.clientY-cy)*0.5)<16)};
- wrap.addEventListener('pointermove',near);wrap.addEventListener('pointerleave',()=>d.classList.remove('near'))}
-$('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;if(Math.abs(v-D.NL)<=Math.max(1,Math.round(D.N*0.025)))v=D.NL;st.k=v;update()});   // snaps to A (touchdown / liftoff)
+for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // red diamonds: on ground, in flight
+{const wrap=document.querySelector('.posw'),ds=['posG','posA','posF'].map($);   // a diamond lights up when the cursor comes within 16 px of it
+ const near=e=>{for(const d of ds){const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;d.classList.toggle('near',Math.hypot(e.clientX-cx,(e.clientY-cy)*0.5)<16)}};
+ wrap.addEventListener('pointermove',near);wrap.addEventListener('pointerleave',()=>ds.forEach(d=>d.classList.remove('near')))}
+$('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=!st.play;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
 $('hl').addEventListener('click',()=>{st.hl=!st.hl;if(curPhoto>=0)editView(curPhoto,v=>{v.highlight=st.hl});update()});   // saved per photo view
@@ -549,7 +553,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
   alignBg();scene.visible=modelOn;renderer.render(scene,cam);glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
-{const f=D.NL/D.N, x=`calc(9px + (100% - 18px) * ${f})`;$('posA').style.left=x}   /* thumb ~18 px wide */
+for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
 </script>
 </body>
