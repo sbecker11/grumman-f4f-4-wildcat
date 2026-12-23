@@ -89,6 +89,27 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rcol .glab{flex:1 1 100%;margin-bottom:-2px}
 .rcol .rphoto .glab{display:none}
 .rcol .cgrp:not(.rphoto){margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.ptsec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.ptsec .glab{margin-bottom:4px}
+.ptrow,.ptrow[aria-pressed]{display:grid;grid-template-columns:16px 4.6em minmax(0,1fr) 3.6em 22px;align-items:center;gap:6px;width:100%;text-align:left;font-weight:500;font-size:14px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink)}
+.ptrow:hover{background:rgba(127,140,160,.12)}
+.ptrow[aria-pressed="true"]{background:transparent;color:var(--ink)}
+.ptrow[aria-pressed="false"]{color:var(--mute)}
+.ptrow[aria-pressed="false"] .pti{opacity:.35}
+.ptk{width:16px;height:16px;flex:0 0 16px;border:1.5px solid var(--mute);border-radius:4px;display:grid;place-items:center;font-size:12px;line-height:1}
+.ptrow[aria-pressed="true"] .ptk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ptrow[aria-pressed="true"] .ptk::after{content:'✓'}
+.ptro .ptk{visibility:hidden}
+.ptn{font-weight:600}
+.ptd{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pthd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding-top:0;padding-bottom:2px}
+.pthd:hover{background:transparent}
+.pthd .ptk{visibility:hidden}
+.pthd .pti{font-size:10px;text-align:center}
+.pthd .ptn{font-weight:700}
+.ptc{font-variant-numeric:tabular-nums;color:var(--mute);min-width:3ch;text-align:right}
+.pti{width:18px;height:18px;justify-self:center}
+.pthd .pti{width:auto;height:auto}
 .rcol .pcam{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .rcol #pinbp{flex:1 1 100%}
 .rcol .photov,.rcol .photov select{width:100%;max-width:none}
@@ -133,9 +154,16 @@ __PP_CSS__
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
+      <div class="ptsec" role="group" aria-label="Points"><span class="glab">Points</span>
+        <div class="ptrow pthd" aria-hidden="true"><span class="ptk"></span><span class="ptn">Point</span><span class="ptd">Description</span><span class="ptc">Count</span><span class="pti">Sym</span></div>
+        <button type="button" class="ptrow" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks"><span class="ptk"></span><span class="ptn">Model</span><span class="ptd">on the model</span><span class="ptc" id="lmc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6" fill="rgba(11,58,111,.35)" stroke="#ffe14d" stroke-width="1.6"/><path d="M-4,0H4M0,-4V4" stroke="#ffe14d" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button type="button" class="ptrow" id="plon" aria-pressed="true" title="Show your clicked points on the photo (photo only)"><span class="ptk"></span><span class="ptn">Placed</span><span class="ptd">clicks on photo</span><span class="ptc" id="plc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5,-4.5L4.5,4.5M-4.5,4.5L4.5,-4.5" stroke="#ffe14d" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button type="button" class="ptrow" id="slon" aria-pressed="true" title="Show where each matched model point lands with the current camera (cyan ○, moves with the model) and its error line to your click"><span class="ptk"></span><span class="ptn">Solved</span><span class="ptd">via solved camera</span><span class="ptc" id="slc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="none" stroke="#00e5ff" stroke-width="2.2"/></svg></button>
+        <div class="ptrow ptro" title="Root-mean-square distance between your clicks and the solved points, in photo pixels, with the current camera"><span class="ptk"></span><span class="ptn">RMSE</span><span class="ptd">placed vs solved</span><span class="ptc" id="rmse">—</span><span class="pti"></span></div>
+        <button type="button" class="ptrow" id="lblon" aria-pressed="true" title="Show or hide the names on model points, placed points and solved points"><span class="ptk"></span><span class="ptn">Labels</span><span class="ptd">point names</span><span class="ptc"></span><svg class="pti" viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe14d" stroke="#0b3a6f" stroke-width="2" paint-order="stroke">Aa</text></svg></button>
+      </div>
       <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
-      <div class="ctl cgrp" role="group" aria-label="Points"><span class="glab">Points</span><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Model points</button><button type="button" id="plon" aria-pressed="true" title="Show your clicked points on the photo (photo only)">Placed points</button><button type="button" id="slon" aria-pressed="true" title="Show where each matched model point lands with the current camera (cyan ○, moves with the model) and its error line to your click">Solved points</button><button type="button" id="lblon" aria-pressed="true" title="Show or hide the names on model points, placed points and solved points">Point labels</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
@@ -470,10 +498,12 @@ function drawLM(){const sv=$('lmov');if(!sv)return;sv.hidden=!modelOn;if(!modelO
     h+=`<circle data-id="${l.id}"${sl} cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="9"/><path d="M${(X-s).toFixed(1)},${Y.toFixed(1)}H${(X+s).toFixed(1)}M${X.toFixed(1)},${(Y-s).toFixed(1)}V${(Y+s).toFixed(1)}"/><text${sl} x="${(X+11).toFixed(1)}" y="${(Y-8).toFixed(1)}">${esc(l.name)}</text>`}
   // solved points: each matched landmark projected with the current camera (so it rides on the model), a cyan ring, with its error line to your click
   const ph=PHOTOS[curPhoto],v=ph&&VIEWS[ph.u];
-  if(slOn&&v&&v.sim&&v.points&&!bg.hidden&&bg.naturalWidth){const k=parseFloat(bg.style.width)/bg.naturalWidth,L=parseFloat(bg.style.left),T=parseFloat(bg.style.top);
-    for(const id in v.points){if(!LMI[id])continue;const p=at(id);if(!p)continue;const [X,Y]=p,cx=L+v.points[id][0]*k,cy=T+v.points[id][1]*k,err=Math.hypot(X-cx,Y-cy)/k,c=err<3?'g':err<8?'f':'b',sl=('s:'+id)===lmSel?' sel':'';
+  let nP=v&&v.points?Object.keys(v.points).filter(id=>LMI[id]).length:0,nS=0,se=0;
+  if(v&&v.sim&&v.points&&!bg.hidden&&bg.naturalWidth){const k=parseFloat(bg.style.width)/bg.naturalWidth,L=parseFloat(bg.style.left),T=parseFloat(bg.style.top);
+    for(const id in v.points){if(!LMI[id])continue;const p=at(id);if(!p)continue;const [X,Y]=p,cx=L+v.points[id][0]*k,cy=T+v.points[id][1]*k,err=Math.hypot(X-cx,Y-cy)/k,c=err<3?'g':err<8?'f':'b',sl=('s:'+id)===lmSel?' sel':'';nS++;se+=err*err;if(!slOn)continue;
       h+=`<g class="slv ${c}${sl}"><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}"/><circle data-sid="${id}" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="5.5"/><text x="${(X+9).toFixed(1)}" y="${(Y+14).toFixed(1)}">${esc(LMI[id].name)} · ${err.toFixed(1)} px</text></g>`}}
-  if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}}
+  if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}
+  const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
 function initPoints(){
   {const sv=$('lmov');sv.addEventListener('pointerdown',e=>{const sc=e.target.closest('circle[data-sid]');if(sc){e.stopPropagation();e.preventDefault();const id=sc.dataset.sid;lmSel=lmSel==='s:'+id?null:'s:'+id;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Solved point: '+LMI[id].name;$('hovline').append(b,' · where the model puts it with this camera');sv.dataset.h='';return}
      const c=e.target.closest('circle[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();

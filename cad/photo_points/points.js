@@ -55,8 +55,6 @@
     showL.appendChild(document.createTextNode(' Show points'));
     showC.addEventListener('change', () => render());
     showL.style.display = 'none';   // the host page has a Placed points button (setShowPoints)
-    const key = el('div', { class: 'pp-key' }, panel);
-    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks (×)</span><span><i class="pp-k-model"></i>model landmarks after a solve (○)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
     const sCount = el('span', { class: 'pp-count' }, status);
     const sRms = el('span', { class: 'pp-rms' }, status);
@@ -152,7 +150,7 @@
       svg.classList.toggle('pp-placing', placing);
       sCount.textContent = `${n} of ${o.minPoints}+ points`;
       if (solved && solved.ok && !stale && isFinite(solved.rmsPx)) {
-        sRms.textContent = ` · rms ${fmt(solved.rmsPx)}`; sRms.className = 'pp-rms ' + errClass(solved.rmsPx);
+        sRms.textContent = ''; sRms.className = 'pp-rms';   // the error is shown as RMSE in the Points section
       } else { sRms.textContent = solved && stale ? ' · moved since solve' : ''; sRms.className = 'pp-rms'; }
       let msg = '';
       if (placing) msg = `Click the photo where “${(byId[cur] || {}).name || cur}” is · Esc to stop`;
