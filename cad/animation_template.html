@@ -445,6 +445,7 @@ function update(){
   else if(k<D.NL)$('posv').textContent=(update.dir<0?'oleo compressing as the gear takes on more weight':'oleo expanding as the gear takes on less weight')+` (${pct}% of the weight)`;
   else if(k===D.NL)$('posv').textContent=update.dir<0?'the gear is touching the ground, the oleo starts to compress':'the gear carries no weight, the oleo is fully extended';
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'the gear carries no weight, the oleo is fully extended':k===D.N?'the gear is fully retracted into the fuselage':(update.dir<0?'extending '+(100-pct):'retracting '+pct)+'%'}
+  $('posv').textContent=(k===0?'on ground':k<=D.NL?'taking off/landing':'in flight')+': '+$('posv').textContent;   // phase prefix
   $('olen').textContent=P.oleo_len.toFixed(2)+' mm'+(k<D.NL?' (compressed '+(D.poses[D.NL].oleo_len-P.oleo_len).toFixed(2)+')':'');
   // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
   // (k = NL, oleo fully extended, tires just touching). It sits under the tires at every step in between.
