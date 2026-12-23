@@ -22,7 +22,18 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 #view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
 #lmov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 #lmov[hidden]{display:none}
+#lmov circle{pointer-events:all;cursor:pointer}
+#lmov text.sel{display:inline!important;fill:#fff}
+#lmov circle.sel{stroke:#fff;stroke-width:2.6}
+body.nolabels .pp-mk.pp-selected .pp-lab{display:inline}
+.legend .lgi{width:14px;height:14px;vertical-align:-3px;margin-right:5px;background:#0b3a6f;border-radius:3px}
 body.nolabels #lmov text,body.nolabels .pp-lab{display:none}
+#lmov .slv line{stroke-width:1.6;stroke-dasharray:3 2}
+#lmov .slv.g line{stroke:#3ee07a}#lmov .slv.f line{stroke:#ffa31a}#lmov .slv.b line{stroke:#ff4a4f}
+#lmov .slv circle{fill:none!important;stroke:#00e5ff!important;stroke-width:2.4!important}
+#lmov .slv.sel circle{stroke:#fff!important}
+#lmov .slv text{display:none;fill:#9ff4ff}
+#lmov .slv.sel text{display:inline!important}
 #lmov circle{fill:rgba(11,58,111,.35);stroke:#ffe14d;stroke-width:2;filter:drop-shadow(0 0 1.5px #0b3a6f)}
 #lmov path{stroke:#ffe14d;stroke-width:3.2;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 1.5px #0b3a6f)}
 #lmov text{font:600 10px/1 system-ui,-apple-system,sans-serif;fill:#ffe14d;stroke:#0b3a6f;stroke-width:2.5px;paint-order:stroke}
@@ -159,7 +170,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       </div>
       <div class="ctl cgrp" role="group" aria-label="Camera"><span class="glab">Camera</span><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="side" aria-pressed="false">Side</button><button type="button" data-v="iso" aria-pressed="false">Isometric</button><button type="button" data-v="top" aria-pressed="false">Top</button></div>
       <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
-      <div class="legend"><span><i class="sw" style="background:#2f78d0"></i>printed resin</span><span><i class="sw" style="background:#ff4fd8"></i>driver rod (crank), shown in magenta</span><span><i class="sw" style="background:#dcecff;border:1px solid #aab"></i>wheel rims</span><span><i class="sw" style="background:#9cc8ff"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#0f3360"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#e6f2ff;border:1px solid #00e5ff"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#ffffff;border:1px solid #00e5ff"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#6aa8ff"></i>oval fuselage</span><span><i class="sw" style="background:#8fd0ff"></i>wheel well, 1/8 in deep</span><span><i class="sw" style="background:#ffffff;border:1px solid #aab"></i>ground grid</span><span><i class="sw" style="background:#ff9f43"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#7fb2ff"></i>pivot plates</span><span><i class="sw" style="background:#ffa31a"></i>closest pair</span><span><i class="sw" style="background:#ffe14d"></i>kit outline</span><span><i class="sw" style="background:#00e5ff"></i>centre line</span></div>
+      <div class="legend"><span><i class="sw" style="background:#2f78d0"></i>printed resin</span><span><i class="sw" style="background:#ff4fd8"></i>driver rod (crank), shown in magenta</span><span><i class="sw" style="background:#dcecff;border:1px solid #aab"></i>wheel rims</span><span><i class="sw" style="background:#9cc8ff"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#0f3360"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#e6f2ff;border:1px solid #00e5ff"></i>oleo: 1/16 cylinder</span><span><i class="sw" style="background:#ffffff;border:1px solid #00e5ff"></i>sliding 0.020 in rod</span><span><i class="sw" style="background:#6aa8ff"></i>oval fuselage</span><span><i class="sw" style="background:#8fd0ff"></i>wheel well, 1/8 in deep</span><span><i class="sw" style="background:#ffffff;border:1px solid #aab"></i>ground grid</span><span><i class="sw" style="background:#ff9f43"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#7fb2ff"></i>pivot plates</span><span><i class="sw" style="background:#ffa31a"></i>closest pair</span><span><i class="sw" style="background:#ffe14d"></i>kit outline</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6" fill="rgba(11,58,111,.35)" stroke="#ffe14d" stroke-width="1.6"/><path d="M-4,0H4M0,-4V4" stroke="#ffe14d" stroke-width="2.2" stroke-linecap="round"/></svg>model point (part of the model; click one for its name)</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5,-4.5L4.5,4.5M-4.5,4.5L4.5,-4.5" stroke="#e6b800" stroke-width="2.4" stroke-linecap="round"/></svg>placed point (your click on the photo; photo only)</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="none" stroke="#00b8cc" stroke-width="2"/></svg>solved point (a matched model point seen with the current camera; part of the model, dashed line to your click)</span><span><i class="sw" style="background:#00e5ff"></i>centre line</span></div>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card rcol">
@@ -167,8 +178,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
-      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Show model points</button><button type="button" id="lblon" aria-pressed="false" title="Hide the names on model points, placed points and solved points">Hide point labels</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Points"><span class="glab">Points</span><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Model points</button><button type="button" id="plon" aria-pressed="true" title="Show your clicked points on the photo (photo only)">Placed points</button><button type="button" id="slon" aria-pressed="true" title="Show where each matched model point lands with the current camera (cyan ○, moves with the model) and its error line to your click">Solved points</button><button type="button" id="lblon" aria-pressed="false" title="Hide the names on model points, placed points and solved points">Hide point labels</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
@@ -513,6 +525,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
     const showC = el('input', { type: 'checkbox' }, showL); showC.checked = true;
     showL.appendChild(document.createTextNode(' Show points'));
     showC.addEventListener('change', () => render());
+    showL.style.display = 'none';   // the host page has a Placed points button (setShowPoints)
     const key = el('div', { class: 'pp-key' }, panel);
     key.innerHTML = '<span><i class="pp-k-click"></i>your clicks (×)</span><span><i class="pp-k-model"></i>model landmarks after a solve (○)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
@@ -768,7 +781,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       panel.remove(); svg.remove();
     }
     load(o.getPoints ? o.getPoints() : {});
-    return { setPhotoActive, load, refresh: render, destroy, getPoints: copy, solve };
+    return { setPhotoActive, load, refresh: render, destroy, getPoints: copy, solve, setShowPoints: v => { showC.checked = !!v; if (!v) sel = null; render(); } };
   }
 
   global.PhotoPoints = { create };
@@ -1074,16 +1087,31 @@ function solvePoints(points){
   const q=r.params;editView(curPhoto,v=>{v.az=+q.az.toFixed(2);v.el=+q.el.toFixed(2);v.ft=+q.ft.toFixed(2);v.roll=+q.roll.toFixed(2);v.pitch=+q.pitch.toFixed(2);v.sim={s:+r.sim.s.toFixed(6),tx:+r.sim.tx.toFixed(6),ty:+r.sim.ty.toFixed(6)};v.points=points;v.gear=+(st.k/D.N).toFixed(4)});
   applyPhotoCam(curPhoto);pinShow();update();fitPhoto();
   const sim=VIEWS[PHOTOS[curPhoto].u].sim,projected={},residualsPx={};
-  ids.forEach((id,i)=>{const [x,y]=PhotoSolve.project(q,lmModel(id),{ZC:D.fus.ZC,CY});projected[id]=[(x-sim.tx)/sim.s*imgH,(y-sim.ty)/sim.s*imgH];residualsPx[id]=r.residualsPx[i]});
+  ids.forEach((id,i)=>{const [x,y]=PhotoSolve.project(q,lmModel(id),{ZC:D.fus.ZC,CY});residualsPx[id]=r.residualsPx[i]});
   return {ok:true,rmsPx:r.rmsPx,warning:r.warning?r.warning.replace(/pair (\d+)/,(m,n)=>'"'+(LMI[ids[+n]]||{}).name+'"'):'',projected,residualsPx}}
 // model points: every landmark drawn as a heavy yellow plus mark with its name, riding on the model (independent of any photo)
+let lmSel=null;   // the model point last clicked: its name always shows
 let lmOn=false;try{lmOn=localStorage.getItem('f4fModelPts')==='1'}catch(_){}
-function drawLM(){const sv=$('lmov');if(!sv)return;const on=lmOn&&modelOn;sv.hidden=!on;if(!on)return;
+let slOn=true;try{slOn=localStorage.getItem('f4fSolvedPts')!=='0'}catch(_){}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function drawLM(){const sv=$('lmov');if(!sv)return;sv.hidden=!modelOn;if(!modelOn)return;
   const ox=canvas.offsetLeft,oy=canvas.offsetTop,s=6;let h='';
-  for(const l of LM){const P=new THREE.Vector3(...lmModel(l.id)).applyMatrix4(scene.matrixWorld),q=P.clone().project(cam);if(q.z>1||q.z<-1)continue;
-    const [x,y]=scr(P),X=x+ox,Y=y+oy;h+=`<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="9"/><path d="M${(X-s).toFixed(1)},${Y.toFixed(1)}H${(X+s).toFixed(1)}M${X.toFixed(1)},${(Y-s).toFixed(1)}V${(Y+s).toFixed(1)}"/><text x="${(X+11).toFixed(1)}" y="${(Y-8).toFixed(1)}">${l.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`}
+  const at=id=>{const P=new THREE.Vector3(...lmModel(id)).applyMatrix4(scene.matrixWorld),q=P.clone().project(cam);if(q.z>1||q.z<-1)return null;const [x,y]=scr(P);return [x+ox,y+oy]};
+  if(lmOn)for(const l of LM){const p=at(l.id);if(!p)continue;const [X,Y]=p,sl=l.id===lmSel?' class="sel"':'';
+    h+=`<circle data-id="${l.id}"${sl} cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="9"/><path d="M${(X-s).toFixed(1)},${Y.toFixed(1)}H${(X+s).toFixed(1)}M${X.toFixed(1)},${(Y-s).toFixed(1)}V${(Y+s).toFixed(1)}"/><text${sl} x="${(X+11).toFixed(1)}" y="${(Y-8).toFixed(1)}">${esc(l.name)}</text>`}
+  // solved points: each matched landmark projected with the current camera (so it rides on the model), a cyan ring, with its error line to your click
+  const ph=PHOTOS[curPhoto],v=ph&&VIEWS[ph.u];
+  if(slOn&&v&&v.sim&&v.points&&!bg.hidden&&bg.naturalWidth){const k=parseFloat(bg.style.width)/bg.naturalWidth,L=parseFloat(bg.style.left),T=parseFloat(bg.style.top);
+    for(const id in v.points){if(!LMI[id])continue;const p=at(id);if(!p)continue;const [X,Y]=p,cx=L+v.points[id][0]*k,cy=T+v.points[id][1]*k,err=Math.hypot(X-cx,Y-cy)/k,c=err<3?'g':err<8?'f':'b',sl=('s:'+id)===lmSel?' sel':'';
+      h+=`<g class="slv ${c}${sl}"><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}"/><circle data-sid="${id}" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="5.5"/><text x="${(X+9).toFixed(1)}" y="${(Y+14).toFixed(1)}">${esc(LMI[id].name)} · ${err.toFixed(1)} px</text></g>`}}
   if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}}
 function initPoints(){
+  {const sv=$('lmov');sv.addEventListener('pointerdown',e=>{const sc=e.target.closest('circle[data-sid]');if(sc){e.stopPropagation();e.preventDefault();const id=sc.dataset.sid;lmSel=lmSel==='s:'+id?null:'s:'+id;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Solved point: '+LMI[id].name;$('hovline').append(b,' · where the model puts it with this camera');sv.dataset.h='';return}
+     const c=e.target.closest('circle[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();
+     lmSel=lmSel===c.dataset.id?null:c.dataset.id;const l=LMI[c.dataset.id];$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Model point: '+l.name;$('hovline').append(b);sv.dataset.h=''})}   // click a model point: its name shows (also with labels hidden); click again to let it go
+  view.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.pp-mk');if(!m||!LMI[m.dataset.id])return;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Placed point: '+LMI[m.dataset.id].name;$('hovline').append(b,' · your click on the photo')},{capture:true});   // click a placed point: its name
+  $('slon').setAttribute('aria-pressed',slOn);$('slon').addEventListener('click',()=>{slOn=!slOn;$('slon').setAttribute('aria-pressed',slOn);try{localStorage.setItem('f4fSolvedPts',slOn?'1':'0')}catch(_){}});
+  {let on=true;try{on=localStorage.getItem('f4fPlacedPts')!=='0'}catch(_){}const b=$('plon'),set=v=>{on=v;b.setAttribute('aria-pressed',v);if(window.ppUI&&ppUI.setShowPoints)ppUI.setShowPoints(v);try{localStorage.setItem('f4fPlacedPts',v?'1':'0')}catch(_){}};requestAnimationFrame(()=>set(on));b.addEventListener('click',()=>set(!on))}
   {let off=false;try{off=localStorage.getItem('f4fNoLabels')==='1'}catch(_){}const b=$('lblon'),set=v=>{off=v;document.body.classList.toggle('nolabels',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('f4fNoLabels',v?'1':'0')}catch(_){}};
    set(off);b.addEventListener('click',()=>set(!off))}   // one switch for every point label: model points, your clicks and their errors
   $('lmon').setAttribute('aria-pressed',lmOn);$('lmon').addEventListener('click',()=>{lmOn=!lmOn;$('lmon').setAttribute('aria-pressed',lmOn);try{localStorage.setItem('f4fModelPts',lmOn?'1':'0')}catch(_){}});
@@ -1192,7 +1220,7 @@ function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
-view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk'))return;   // placing or dragging a match point: the photo overlay has it
+view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle'))return;   // placing or dragging a match point: the photo overlay has it
   const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
   drag={side:o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
@@ -1209,7 +1237,7 @@ view.addEventListener('pointermove',e=>{
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
 view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:true});
-view.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
+view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // red diamonds: on ground, in flight

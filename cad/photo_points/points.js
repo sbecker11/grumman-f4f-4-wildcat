@@ -54,6 +54,7 @@
     const showC = el('input', { type: 'checkbox' }, showL); showC.checked = true;
     showL.appendChild(document.createTextNode(' Show points'));
     showC.addEventListener('change', () => render());
+    showL.style.display = 'none';   // the host page has a Placed points button (setShowPoints)
     const key = el('div', { class: 'pp-key' }, panel);
     key.innerHTML = '<span><i class="pp-k-click"></i>your clicks (×)</span><span><i class="pp-k-model"></i>model landmarks after a solve (○)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
@@ -309,7 +310,7 @@
       panel.remove(); svg.remove();
     }
     load(o.getPoints ? o.getPoints() : {});
-    return { setPhotoActive, load, refresh: render, destroy, getPoints: copy, solve };
+    return { setPhotoActive, load, refresh: render, destroy, getPoints: copy, solve, setShowPoints: v => { showC.checked = !!v; if (!v) sel = null; render(); } };
   }
 
   global.PhotoPoints = { create };

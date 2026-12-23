@@ -3,11 +3,11 @@
 window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
-  "az": 43,
-  "el": -0.5,
-  "ft": 25.5,
-  "roll": 0,
-  "pitch": 8,
+  "az": 40.83,
+  "el": -30,
+  "ft": 23.72,
+  "roll": -19.2,
+  "pitch": -13.93,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -18,7 +18,68 @@ window.PHOTO_VIEWS = {
    "mode": "wheel"
   },
   "showPhoto": true,
-  "showModel": true
+  "showModel": false,
+  "points": {
+   "hub_tip": [
+    52.9,
+    180.9
+   ],
+   "cowl_top": [
+    164,
+    112.6
+   ],
+   "cowl_bot": [
+    121.5,
+    312.7
+   ],
+   "ws_base": [
+    414.6,
+    158.6
+   ],
+   "canopy_aft": [
+    517.4,
+    170.2
+   ],
+   "tw_axle": [
+    696.1,
+    466.1
+   ],
+   "wroot_L": [
+    406.2,
+    250.9
+   ],
+   "L.axle": [
+    463,
+    524.6
+   ],
+   "L.tire": [
+    458,
+    586.2
+   ],
+   "L.strut_top": [
+    437.8,
+    356.8
+   ],
+   "L.strut_bot": [
+    458.8,
+    450.2
+   ],
+   "R.axle": [
+    206.9,
+    498.1
+   ],
+   "R.tire": [
+    205.2,
+    549.3
+   ]
+  },
+  "sim": {
+   "s": 0.919707,
+   "tx": -0.520502,
+   "ty": -0.553673
+  },
+  "gearProfile": false,
+  "highlight": false
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
