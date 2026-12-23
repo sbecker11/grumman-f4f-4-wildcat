@@ -114,7 +114,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .pp-mk{pointer-events:all;cursor:grab;outline:none}
 .pp-ov.pp-placing .pp-mk{cursor:pointer}
 .pp-hit{fill:transparent;stroke:none}
-.pp-ring{fill:none;stroke:#ffe14d;stroke-width:2;paint-order:stroke;filter:drop-shadow(0 0 1.5px #0b3a6f) drop-shadow(0 0 1px #0b3a6f)}
+.pp-ring{fill:none;stroke:#ffe14d;stroke-width:2.4;stroke-linecap:round;paint-order:stroke;filter:drop-shadow(0 0 1.5px #0b3a6f) drop-shadow(0 0 1px #0b3a6f)}
 .pp-dot{fill:#ffe14d;stroke:#0b3a6f;stroke-width:.6}
 .pp-lab{font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;fill:#fff;stroke:#0b3a6f;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;pointer-events:none;user-select:none}
 .pp-mk.pp-selected .pp-ring{stroke:#fff;stroke-width:3}
@@ -133,8 +133,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .pp-lab.pp-good{fill:#3ee07a}.pp-lab.pp-fair{fill:#ffa31a}.pp-lab.pp-bad{fill:#ff4a4f}
 .pp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute,#667);margin-top:4px}
 .pp-key i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
-.pp-k-click{border:2px solid #ffe14d;border-radius:50%;box-sizing:border-box;background:radial-gradient(#ffe14d 25%,transparent 30%)}
-.pp-k-model{background:linear-gradient(45deg,transparent 42%,#00e5ff 42%,#00e5ff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#00e5ff 42%,#00e5ff 58%,transparent 58%)}
+.pp-k-click{background:linear-gradient(45deg,transparent 40%,#ffe14d 40%,#ffe14d 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ffe14d 40%,#ffe14d 60%,transparent 60%)}
+.pp-k-model{border:2px solid #00e5ff;border-radius:50%;box-sizing:border-box}
 
 </style>
 </head>
@@ -508,7 +508,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
     showL.appendChild(document.createTextNode(' Show points'));
     showC.addEventListener('change', () => render());
     const key = el('div', { class: 'pp-key' }, panel);
-    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks</span><span><i class="pp-k-model"></i>model landmarks (after a solve)</span>';
+    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks (×)</span><span><i class="pp-k-model"></i>model landmarks after a solve (○)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
     const sCount = el('span', { class: 'pp-count' }, status);
     const sRms = el('span', { class: 'pp-rms' }, status);
@@ -556,8 +556,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       const g = el('svg:g', { class: 'pp-mk', tabindex: '0', role: 'button', 'data-id': lid }, gMarks);
       const title = el('svg:title', {}, g);
       el('svg:circle', { class: 'pp-hit', r: 11 }, g);
-      el('svg:circle', { class: 'pp-ring', r: 6 }, g);
-      el('svg:circle', { class: 'pp-dot', r: 1.2 }, g);
+      el('svg:path', { class: 'pp-ring', d: 'M-5.5,-5.5L5.5,5.5M-5.5,5.5L5.5,-5.5' }, g);   // your click: a yellow ×
       const text = el('svg:text', { class: 'pp-lab', x: 9, y: -8 }, g);
       g.addEventListener('pointerdown', ev => onMarkDown(ev, lid));
       g.addEventListener('focus', () => select(lid, false));
@@ -585,7 +584,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         if (p) {
           const [px, py] = toScr(p[0], p[1]), c = r !== undefined ? errClass(r) : '';
           el('svg:line', { class: 'pp-res ' + c, x1: x, y1: y, x2: px, y2: py }, gLines);
-          const s_ = 4.5; el('svg:path', { class: 'pp-proj', d: `M${px - s_},${py - s_}L${px + s_},${py + s_}M${px - s_},${py + s_}L${px + s_},${py - s_}` }, gProj);   // model landmark: a cyan ×
+          el('svg:circle', { class: 'pp-proj', cx: px, cy: py, r: 5 }, gProj);   // model landmark after a solve: a cyan ○
         }
       }
       if (sel && marks[sel] && gMarks.lastChild !== marks[sel].g) {   // selected on top, without losing keyboard focus

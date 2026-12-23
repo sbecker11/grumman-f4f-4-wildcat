@@ -55,7 +55,7 @@
     showL.appendChild(document.createTextNode(' Show points'));
     showC.addEventListener('change', () => render());
     const key = el('div', { class: 'pp-key' }, panel);
-    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks</span><span><i class="pp-k-model"></i>model landmarks (after a solve)</span>';
+    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks (×)</span><span><i class="pp-k-model"></i>model landmarks after a solve (○)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
     const sCount = el('span', { class: 'pp-count' }, status);
     const sRms = el('span', { class: 'pp-rms' }, status);
@@ -103,8 +103,7 @@
       const g = el('svg:g', { class: 'pp-mk', tabindex: '0', role: 'button', 'data-id': lid }, gMarks);
       const title = el('svg:title', {}, g);
       el('svg:circle', { class: 'pp-hit', r: 11 }, g);
-      el('svg:circle', { class: 'pp-ring', r: 6 }, g);
-      el('svg:circle', { class: 'pp-dot', r: 1.2 }, g);
+      el('svg:path', { class: 'pp-ring', d: 'M-5.5,-5.5L5.5,5.5M-5.5,5.5L5.5,-5.5' }, g);   // your click: a yellow ×
       const text = el('svg:text', { class: 'pp-lab', x: 9, y: -8 }, g);
       g.addEventListener('pointerdown', ev => onMarkDown(ev, lid));
       g.addEventListener('focus', () => select(lid, false));
@@ -132,7 +131,7 @@
         if (p) {
           const [px, py] = toScr(p[0], p[1]), c = r !== undefined ? errClass(r) : '';
           el('svg:line', { class: 'pp-res ' + c, x1: x, y1: y, x2: px, y2: py }, gLines);
-          const s_ = 4.5; el('svg:path', { class: 'pp-proj', d: `M${px - s_},${py - s_}L${px + s_},${py + s_}M${px - s_},${py + s_}L${px + s_},${py - s_}` }, gProj);   // model landmark: a cyan ×
+          el('svg:circle', { class: 'pp-proj', cx: px, cy: py, r: 5 }, gProj);   // model landmark after a solve: a cyan ○
         }
       }
       if (sel && marks[sel] && gMarks.lastChild !== marks[sel].g) {   // selected on top, without losing keyboard focus
