@@ -351,6 +351,16 @@ async function saveView(i){   // copy this one view into the file's contents and
     const w=await fh.createWritable();await w.write(fileText());await w.close();
     status('Saved this view to docs/photo-views.js at '+new Date().toLocaleTimeString()+'.')}
   catch(e){if(before===undefined)delete FILE[u];else FILE[u]=before;if(e.name!=='AbortError')status('Not saved: '+e.message)}}
+// Blueprint paper drawn by WebGL itself as the scene background (a grid at screen scale), so it shows whatever the
+// browser does with canvas transparency; it steps aside only while a photo is actually showing behind the model
+const paperTex=new THREE.CanvasTexture(document.createElement('canvas'));
+function paper(w,h){const c=paperTex.image,r=Math.min(devicePixelRatio,2);c.width=Math.max(1,w*r);c.height=Math.max(1,h*r);const x=c.getContext('2d');
+  x.fillStyle='#0b3a6f';x.fillRect(0,0,c.width,c.height);
+  for(const [step,a] of [[20,.09],[100,.22]]){x.strokeStyle=`rgba(160,205,255,${a})`;x.lineWidth=r;x.beginPath();
+    for(let i=0;i<=c.width;i+=step*r){x.moveTo(i+.5,0);x.lineTo(i+.5,c.height)}for(let j=0;j<=c.height;j+=step*r){x.moveTo(0,j+.5);x.lineTo(c.width,j+.5)}x.stroke()}
+  paperTex.needsUpdate=true}
+const paperOn=()=>{scene.background=bg.hidden?paperTex:null};paperOn();
+new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidden']});
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;
   if(!on){bg.hidden=true;return}
   if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u)};bg.onerror=()=>{bg.hidden=true;$('hovline').textContent='That site would not let this page show its photo; use "open photo" instead.'};bg.src=p.u}
@@ -417,7 +427,7 @@ function setView(v){
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
 // fit the whole assembly (both wheels, ground to pivot plates) whatever the panel's shape
-function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();
+function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);paper(w,h);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();
   ocam.left=-half*a;ocam.right=half*a;ocam.top=half;ocam.bottom=-half;ocam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
