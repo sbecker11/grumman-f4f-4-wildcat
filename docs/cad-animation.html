@@ -22,6 +22,7 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 #view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
 #lmov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 #lmov[hidden]{display:none}
+body.nolabels #lmov text,body.nolabels .pp-lab{display:none}
 #lmov path{stroke:#ffe14d;stroke-width:3.2;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 1.5px #0b3a6f)}
 #lmov text{font:600 10px/1 system-ui,-apple-system,sans-serif;fill:#ffe14d;stroke:#0b3a6f;stroke-width:2.5px;paint-order:stroke}
 #vresize{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;z-index:3;touch-action:none}
@@ -165,7 +166,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
-      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Show model points</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks">Show model points</button><button type="button" id="lblon" aria-pressed="false" title="Hide the names on model points, placed points and solved points">Hide point labels</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
@@ -1063,7 +1064,7 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
 // ---- matched points: click where named model landmarks appear in the photo; the solver fits the photo camera and the photo's place and size
 const LM=LANDMARKS.landmarks,LMI=Object.fromEntries(LM.map(l=>[l.id,l]));
-function lmModel(id){const l=LMI[id];return l.worldK?l.worldK[Math.max(0,Math.min(l.worldK.length-1,st.k))]:l.world}   // model coordinates (before the roll/pitch turn) at this gear step
+function lmModel(id){const l=LMI[id];return l.worldK?l.worldK[Math.max(0,Math.min(l.worldK.length-1,Math.round(st.k)))]:l.world}   // st.k is fractional while the gear plays or is dragged   // model coordinates (before the roll/pitch turn) at this gear step
 function solvePoints(points){
   if(curPhoto<0||!bg.naturalWidth)return {ok:false,warning:'Show the photo first.'};
   const ids=Object.keys(points).filter(id=>LMI[id]),imgW=bg.naturalWidth,imgH=bg.naturalHeight;
@@ -1082,6 +1083,8 @@ function drawLM(){const sv=$('lmov');if(!sv)return;const on=lmOn&&modelOn;sv.hid
     const [x,y]=scr(P),X=x+ox,Y=y+oy;h+=`<path d="M${(X-s).toFixed(1)},${Y.toFixed(1)}H${(X+s).toFixed(1)}M${X.toFixed(1)},${(Y-s).toFixed(1)}V${(Y+s).toFixed(1)}"/><text x="${(X+7).toFixed(1)}" y="${(Y-6).toFixed(1)}">${l.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`}
   if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}}
 function initPoints(){
+  {let off=false;try{off=localStorage.getItem('f4fNoLabels')==='1'}catch(_){}const b=$('lblon'),set=v=>{off=v;document.body.classList.toggle('nolabels',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('f4fNoLabels',v?'1':'0')}catch(_){}};
+   set(off);b.addEventListener('click',()=>set(!off))}   // one switch for every point label: model points, your clicks and their errors
   $('lmon').setAttribute('aria-pressed',lmOn);$('lmon').addEventListener('click',()=>{lmOn=!lmOn;$('lmon').setAttribute('aria-pressed',lmOn);try{localStorage.setItem('f4fModelPts',lmOn?'1':'0')}catch(_){}});
 
   window.ppUI=PhotoPoints.create({container:$('ppbox'),img:bg,overlayParent:view,landmarks:LM.map(l=>({id:l.id,name:l.name,group:l.group})),
@@ -1229,7 +1232,7 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
   const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  alignBg();scene.visible=modelOn;renderer.render(scene,cam);drawLM();glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 $('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
