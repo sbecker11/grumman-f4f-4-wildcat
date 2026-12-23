@@ -404,9 +404,9 @@ const paperOn=()=>{scene.background=bg.hidden?paperTex:null};paperOn();
 new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidden']});
 let photoZ=1,photoPan=[0,0];   // photo mode zoom and pan (see fitPhoto)
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on&&bg.dataset.u===(p&&p.u)&&bg.complete&&bg.naturalWidth>0);
-  if(!on){bg.hidden=true;if(photoPan[0]||photoPan[1]){photoPan=[0,0];pcam.clearViewOffset()}return}
+  if(!on){bg.hidden=true;return}   // hiding the photo keeps the zoom and pan, so showing it again lands it where it was
   if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(()=>fitPhoto(true))};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=p.u}
-  else bg.hidden=false}
+  else{bg.hidden=false;requestAnimationFrame(()=>fitPhoto(true))}}
 function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
 function wheelPlace(p){   // photo placement from its anchor: the near wheel (or, for the gear-up photo, the fuselage)
   let c,top;
