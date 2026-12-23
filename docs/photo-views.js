@@ -3,11 +3,11 @@
 window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
-  "az": 40.83,
+  "az": 40.92,
   "el": -30,
-  "ft": 23.72,
-  "roll": -19.2,
-  "pitch": -13.93,
+  "ft": 23.69,
+  "roll": -19.1,
+  "pitch": -13.81,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -18,7 +18,7 @@ window.PHOTO_VIEWS = {
    "mode": "wheel"
   },
   "showPhoto": true,
-  "showModel": false,
+  "showModel": true,
   "points": {
    "hub_tip": [
     52.9,
@@ -60,10 +60,6 @@ window.PHOTO_VIEWS = {
     437.8,
     356.8
    ],
-   "L.strut_bot": [
-    458.8,
-    450.2
-   ],
    "R.axle": [
     206.9,
     498.1
@@ -74,9 +70,9 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 0.919707,
-   "tx": -0.520502,
-   "ty": -0.553673
+   "s": 0.926472,
+   "tx": -0.520893,
+   "ty": -0.553061
   },
   "gearProfile": false,
   "highlight": false
@@ -222,22 +218,67 @@ window.PHOTO_VIEWS = {
  },
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_4.jpg": {
   "photo": "tvd.im wildcat_4: on a stand, front right, from below",
-  "az": -63,
-  "el": -3.5,
-  "ft": 10.5,
+  "az": -141.69,
+  "el": -19.57,
+  "ft": 300,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "roll": 13,
-  "pitch": 10.5,
+  "roll": 0.7,
+  "pitch": 30,
   "gear": 1,
   "pin": {
    "mode": "wheel"
   },
   "showPhoto": true,
-  "showModel": true
+  "showModel": true,
+  "points": {
+   "hub_tip": [
+    684.5,
+    198.1
+   ],
+   "cowl_top": [
+    618.8,
+    167.6
+   ],
+   "cowl_bot": [
+    645.8,
+    260.4
+   ],
+   "ws_base": [
+    437.8,
+    193.9
+   ],
+   "canopy_aft": [
+    333.1,
+    216.4
+   ],
+   "fin_top": [
+    146.2,
+    242.9
+   ],
+   "rudder_te": [
+    142.3,
+    385.6
+   ],
+   "htail_L": [
+    4,
+    389.3
+   ],
+   "wingtip_L": [
+    46.8,
+    384.5
+   ]
+  },
+  "sim": {
+   "s": 1.396514,
+   "tx": -1.393953,
+   "ty": -0.821531
+  },
+  "gearProfile": false,
+  "highlight": false
  },
  "https://imodeler.com/uploads/2012/12/right-full-view.jpg": {
   "photo": "iModeler right-full-view: model, right side",
