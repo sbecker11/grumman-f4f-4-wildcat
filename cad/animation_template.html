@@ -73,6 +73,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rcol #pinbp{flex:1 1 100%}
 .rcol .photov,.rcol .photov select{width:100%;max-width:none}
 .rcol .pcam .slide{flex:1 1 100%}
+.rcol .pcname{margin-top:8px}
+.rcol .pcname:has(#pc_name:empty){display:none}
 #ppbox .pp-panel{margin-top:10px}
 .pcname{flex:1 1 100%;font-size:13px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .pcname #pc_name{user-select:text;-webkit-user-select:text}
@@ -109,11 +111,12 @@ __PP_CSS__
       <div class="card rcol">
         <h2>Photo</h2>
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Zoom the view so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
+      <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
       <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
-        <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button><div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
+        <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
         <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="300" step="0.5"></label>
@@ -284,7 +287,7 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
  {n:'iModeler front-best: model, head-on, low',u:'https://imodeler.com/uploads/2012/12/front-best.jpg',az:12,el:2,ft:18,w:[0.723,0.702,0.125]},
  {n:'iModeler right-full-view: model, right side',u:'https://imodeler.com/uploads/2012/12/right-full-view.jpg',az:-85,el:3,ft:45,w:[0.759,0.689,0.072]},
  {n:'iModeler right-rear: model, rear right',u:'https://imodeler.com/uploads/2012/12/right-rear.jpg',az:-140,el:3,ft:60,w:[0.576,0.693,0.047]},
- {n:'Airfield Models 16866 (wallpaper size)',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg',az:45,el:10,ft:25,w:[0.579,0.884,0.136]},
+ {n:'Airfield Models 16866',u:'https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg',az:45,el:10,ft:25,w:[0.579,0.884,0.136]},
  {n:'Jake Peterson AVOSHSC3526: parked, front left, low',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg',az:35,el:3,ft:30,w:[0.583,0.897,0.132]},
  {n:'Jake Peterson AVRARUD2132: in flight, gear down, front right',u:'https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg',az:-35,el:5,ft:60,fly:true,w:[0.417,0.752,0.052]},
  {n:'Flying Plastic f4f-4_1: model, left side',u:'https://flyingplastic.net/photos/f4f-4_1.jpg',az:80,el:5,ft:40,w:[0.233,0.810,0.070]},

@@ -79,7 +79,7 @@ window.PHOTO_VIEWS = {
   "showModel": true
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg": {
-  "photo": "Airfield Models 16866 (wallpaper size)",
+  "photo": "Airfield Models 16866",
   "az": 61,
   "el": 5.5,
   "ft": 145.5,
