@@ -69,6 +69,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rcol .glab{display:none}
 .rcol .photov,.rcol .photov select{width:100%;max-width:none}
 .rcol .pcam .slide{flex:1 1 100%}
+#ppbox .pp-panel{margin-top:10px}
 .pcname{flex:1 1 100%;font-size:13px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .pcname #pc_name{user-select:text;-webkit-user-select:text}
 .pcname button{font-size:12px;padding:2px 8px;margin-left:6px}
@@ -147,6 +148,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <div class="card rcol">
         <h2>Photo</h2>
       <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Zoom the view so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
+      <div id="ppbox"></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
@@ -1028,13 +1030,13 @@ function solvePoints(points){
   ids.forEach((id,i)=>{const [x,y]=PhotoSolve.project(q,lmModel(id),{ZC:D.fus.ZC,CY});projected[id]=[(x-sim.tx)/sim.s*imgH,(y-sim.ty)/sim.s*imgH];residualsPx[id]=r.residualsPx[i]});
   return {ok:true,rmsPx:r.rmsPx,warning:r.warning?r.warning.replace(/pair (\d+)/,(m,n)=>'"'+(LMI[ids[+n]]||{}).name+'"'):'',projected,residualsPx}}
 function initPoints(){
-  window.ppUI=PhotoPoints.create({container:$('pcam'),img:bg,overlayParent:view,landmarks:LM.map(l=>({id:l.id,name:l.name,group:l.group})),
+  window.ppUI=PhotoPoints.create({container:$('ppbox'),img:bg,overlayParent:view,landmarks:LM.map(l=>({id:l.id,name:l.name,group:l.group})),
     getPoints:()=>curPhoto>=0?((VIEWS[PHOTOS[curPhoto].u]||{}).points||{}):{},
     onChange:points=>{if(curPhoto<0)return;editView(curPhoto,v=>{v.points=points});   // clearing points keeps the photo where the last fit put it; the pin button goes back to the wheel/backplane anchors
    pinShow()},
     onSolve:solvePoints});
   const b=document.createElement('button');b.type='button';b.id='ppon';b.textContent='Match points…';b.title='Show the photo and click where model landmarks are in it';b.hidden=true;b.style.marginTop='10px';
-  b.addEventListener('click',()=>{if(!bgOn)$('photobg').click()});$('pcam').appendChild(b);
+  b.addEventListener('click',()=>{if(!bgOn)$('photobg').click()});$('ppbox').appendChild(b);
   ppUI.setPhotoActive(false)}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
