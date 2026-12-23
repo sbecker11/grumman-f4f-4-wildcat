@@ -79,15 +79,15 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
-  "az": 15,
-  "el": 1.5,
-  "ft": 102.5,
+  "az": 16.09,
+  "el": -0.01,
+  "ft": 56.54,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 11.5,
+  "pitch": 10.86,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -95,7 +95,59 @@ window.PHOTO_VIEWS = {
    "mode": "wheel"
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "points": {
+   "hub_tip": [
+    430,
+    121.6
+   ],
+   "cowl_top": [
+    483.6,
+    27.5
+   ],
+   "cowl_bot": [
+    468,
+    254.1
+   ],
+   "tw_axle": [
+    773.9,
+    478.2
+   ],
+   "wroot_L": [
+    709.4,
+    191.5
+   ],
+   "L.axle": [
+    739,
+    484.4
+   ],
+   "L.tire": [
+    742.1,
+    547.4
+   ],
+   "L.strut_bot": [
+    687,
+    366.1
+   ],
+   "R.axle": [
+    365.8,
+    491.4
+   ],
+   "R.tire": [
+    383.1,
+    537.8
+   ],
+   "R.strut_bot": [
+    444.5,
+    365.5
+   ]
+  },
+  "roll": 0.45,
+  "sim": {
+   "s": 0.968686,
+   "tx": -0.7863,
+   "ty": -0.455449
+  }
  },
  "https://imodeler.com/uploads/2012/12/right-rear.jpg": {
   "photo": "iModeler right-rear: model, rear right",

@@ -354,7 +354,22 @@ function camOf(i){const p=PHOTOS[i],o=VIEWS[p.u]||{};return {az:o.az??p.az,el:o.
 function setRoll(deg,pitch=0){const C=new THREE.Vector3(0,D.fus.ZC,0);   // turn the whole model about the round fuselage's centre: roll about the centre line (z), then pitch it nose up (about x)
   scene.rotation.set(-pitch*Math.PI/180,0,deg*Math.PI/180,'XYZ');scene.position.copy(C).sub(C.clone().applyEuler(scene.rotation));scene.updateMatrixWorld(true)}
 function nudgeOf(i){const o=VIEWS[PHOTOS[i].u];return o&&o.nudge?o.nudge:{dx:0,dy:0,k:1}}   // dx, dy as fractions of the photo's shown width
-function editView(i,fn){const p=PHOTOS[i],v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist()}
+// undo / redo (Cmd+Z, Shift+Cmd+Z) for each photo's view: camera, photo placement and match points. Every editView call first saves the view as it was;
+// quick runs of edits (a slider drag, Alt-drag) count as one step.
+const UNDO={},REDO={};let undoAt=0,undoU='';
+function snapView(u){return VIEWS[u]?JSON.stringify(VIEWS[u]):null}
+function editView(i,fn){const p=PHOTOS[i],now=performance.now();
+  if(!(p.u===undoU&&now-undoAt<500)){(UNDO[p.u]=UNDO[p.u]||[]).push(snapView(p.u));if(UNDO[p.u].length>100)UNDO[p.u].shift();REDO[p.u]=[]}
+  undoU=p.u;undoAt=now;
+  const v=VIEWS[p.u]||(VIEWS[p.u]={photo:p.n,...camOf(i),nudge:{...nudgeOf(i)}});fn(v);persist()}
+function undoView(redo){if(curPhoto<0){status('Undo works on a photo view: pick a photo first.');return}
+  const u=PHOTOS[curPhoto].u,from=redo?REDO:UNDO,to=redo?UNDO:REDO,st_=from[u]||[];
+  if(!st_.length){status(redo?'Nothing to redo.':'Nothing to undo.');return}
+  (to[u]=to[u]||[]).push(snapView(u));const s=st_.pop();if(s===null)delete VIEWS[u];else VIEWS[u]=JSON.parse(s);undoAt=0;
+  persist();const z=photoZ,pan=photoPan.slice();setPhotoView(curPhoto);
+  status((redo?'Redid':'Undid')+` the last change · ${st_.length} more to ${redo?'redo':'undo'}.`)}
+addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return;const tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&tg.type==='text')))return;
+  e.preventDefault();undoView(e.shiftKey)});
 const FILE=JSON.parse(JSON.stringify(window.PHOTO_VIEWS||{}));   // what docs/photo-views.js holds (updated one view at a time by "Save view")
 function persist(){try{localStorage.setItem('f4f-photo-views',JSON.stringify(VIEWS))}catch(_){}viewStatus()}
 function dirty(i){const u=PHOTOS[i].u;return JSON.stringify(VIEWS[u]??null)!==JSON.stringify(FILE[u]??null)}
