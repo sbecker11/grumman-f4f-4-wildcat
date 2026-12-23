@@ -20,6 +20,9 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 @media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 #view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
+#vresize{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;z-index:3;touch-action:none}
+#vresize::after{content:'';position:absolute;left:50%;top:4px;width:56px;height:4px;margin-left:-28px;border-radius:2px;background:rgba(191,227,255,.55)}
+#vresize:hover::after{background:#ffe14d}
 #view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
 #bgimg{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
 .vtitle{position:absolute;left:16px;top:12px;pointer-events:none;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,30px);line-height:1.1;letter-spacing:.01em;background:rgba(11,58,111,.82);border:1px solid rgba(191,227,255,.6);border-radius:4px;padding:8px 12px}
@@ -97,7 +100,7 @@ __PP_CSS__
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
   <div class="grid">
     <div>
-      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
+      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><div id="vresize" title="Drag to resize the view · double-click to fit it to the photo" aria-hidden="true"></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
       <div class="ctl">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <label class="slide" for="spd" style="flex:0 1 260px;margin-left:8px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
@@ -110,7 +113,7 @@ __PP_CSS__
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card rcol">
         <h2>Photo</h2>
-      <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Zoom the view so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
+      <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
       <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
       <div id="ppbox"></div>
       <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="true">Fuselage</button><button type="button" id="plates" aria-pressed="true">Pivot plates</button></div>
@@ -349,9 +352,10 @@ function paper(w,h){const c=paperTex.image,r=Math.min(devicePixelRatio,2);c.widt
   paperTex.needsUpdate=true}
 const paperOn=()=>{scene.background=bg.hidden?paperTex:null};paperOn();
 new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidden']});
+let photoZ=1,photoPan=[0,0];   // photo mode zoom and pan (see fitPhoto)
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on&&bg.dataset.u===(p&&p.u)&&bg.complete&&bg.naturalWidth>0);
-  if(!on){bg.hidden=true;return}
-  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(fitPhoto)};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=p.u}
+  if(!on){bg.hidden=true;if(photoPan[0]||photoPan[1]){photoPan=[0,0];pcam.clearViewOffset()}return}
+  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(()=>fitPhoto(true))};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=p.u}
   else bg.hidden=false}
 function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
 function wheelPlace(p){   // photo placement from its anchor: the near wheel (or, for the gear-up photo, the fuselage)
@@ -364,16 +368,21 @@ function wheelPlace(p){   // photo placement from its anchor: the near wheel (or
   return {left:cx-a[0]*W+n.dx*W,top:cy-a[1]*H+n.dy*W,W}}
 let pinState=null,pinS=1;   // pinned: the photo's place and size relative to the backplane centre's screen point, in units of 10 mm there
 function bpScreen(){const P=BPC.clone().applyMatrix4(scene.matrixWorld),[px,py]=scr(P),[qx,qy]=scr(P.clone().add(new THREE.Vector3(0,10,0)));return [px,py,Math.hypot(qx-px,qy-py)]}
-let photoZ=1;   // photo mode: the model's projection and the photo are scaled together about the canvas centre so the whole photo fits
-function fitPhoto(){if(curPhoto<0||bg.hidden||!bg.naturalWidth||cam!==pcam)return;
-  for(let it=0;it<2;it++){alignBg();const cw=canvas.clientWidth,ch=canvas.clientHeight,cx=canvas.offsetLeft+cw/2,cy=canvas.offsetTop+ch/2,L=parseFloat(bg.style.left),T=parseFloat(bg.style.top),W=parseFloat(bg.style.width),H=parseFloat(bg.style.height);
-    const f=0.98*Math.min((cw/2)/Math.max(Math.abs(L-cx),Math.abs(L+W-cx),1),(ch/2)/Math.max(Math.abs(T-cy),Math.abs(T+H-cy),1));if(!isFinite(f)||f<=0)return;
-    photoZ=Math.min(8,Math.max(0.1,photoZ*f));pcam.zoom=photoZ;pcam.updateProjectionMatrix()}
+// photo mode: the model's projection and the photo are scaled together about the canvas centre so the whole photo fits
+function fitPhoto(setH){if(curPhoto<0||bg.hidden||!bg.naturalWidth||cam!==pcam)return;
+  if(setH===true){const v=$('view'),h=Math.round(Math.min(innerHeight*0.92,Math.max(380,v.clientWidth*bg.naturalHeight/bg.naturalWidth)));   // the view takes the photo's shape
+    if(Math.abs(v.clientHeight-h)>2){v.style.height=h+'px';resize()}}
+  const cw=canvas.clientWidth,ch=canvas.clientHeight,cx=canvas.offsetLeft+cw/2,cy=canvas.offsetTop+ch/2;
+  const rect=()=>{alignBg();const L=parseFloat(bg.style.left),T=parseFloat(bg.style.top),W=parseFloat(bg.style.width),H=parseFloat(bg.style.height);return {L,T,W,H}};
+  photoPan=[0,0];pcam.clearViewOffset();
+  for(let it=0;it<3;it++){let r=rect();const f=0.985*Math.min(cw/r.W,ch/r.H);if(!isFinite(f)||f<=0)return;   // zoom so the photo just fits ...
+    photoZ=Math.min(8,Math.max(0.1,photoZ*f));pcam.zoom=photoZ;pcam.updateProjectionMatrix();
+    r=rect();photoPan=[photoPan[0]+r.L+r.W/2-cx,photoPan[1]+r.T+r.H/2-cy];pcam.setViewOffset(cw,ch,photoPan[0],photoPan[1],cw,ch)}   // ... and pan so it is centred (model and photo move together)
   alignBg()}
 function alignBg(){const p=PHOTOS[curPhoto];if(!p||bg.hidden||!bg.naturalWidth)return;
   let pl;const sim=(VIEWS[p.u]||{}).sim;
   if(sim){const Hc=canvas.clientHeight,cx=canvas.offsetLeft+canvas.clientWidth/2,cy=canvas.offsetTop+Hc/2;   // matched points: photo pixel (u,v) sits at s*(u,v)/imgH + t in canvas-height units from the canvas centre
-    pl={left:cx+sim.tx*Hc*photoZ,top:cy+sim.ty*Hc*photoZ,W:sim.s*Hc*photoZ*bg.naturalWidth/bg.naturalHeight}}
+    pl={left:cx+sim.tx*Hc*photoZ-photoPan[0],top:cy+sim.ty*Hc*photoZ-photoPan[1],W:sim.s*Hc*photoZ*bg.naturalWidth/bg.naturalHeight}}
   else   if(pinOn&&typeof BPC!=='undefined'){const [px,py,s]=bpScreen();pinS=s;
     if(!pinState||pinState.i!==curPhoto){const w=wheelPlace(p);pinState={i:curPhoto,dx:(w.left-px)/s,dy:(w.top-py)/s,W:w.W/s}}   // capture where the photo is right now
     pl={left:px+pinState.dx*s,top:py+pinState.dy*s,W:pinState.W*s}}
@@ -384,10 +393,15 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerdown',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();nd=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)},{capture:true});
  view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ex=e.clientX-nd[0],ey=e.clientY-nd[1];nd=[e.clientX,e.clientY];{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const Hc=canvas.clientHeight;editView(curPhoto,v=>{v.sim.tx+=ex/Hc/photoZ;v.sim.ty+=ey/Hc/photoZ});return}}if(pinOn&&pinState){pinState.dx+=ex/pinS;pinState.dy+=ey/pinS;return}const ddx=ex/lastW,ddy=ey/lastW;editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
- view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2)/r.height/photoZ,my=(e.clientY-r.top-r.height/2)/r.height/photoZ;editView(curPhoto,v=>{v.sim.s*=f_;v.sim.tx=mx+(v.sim.tx-mx)*f_;v.sim.ty=my+(v.sim.ty-my)*f_});return}}if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
+ view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2+photoPan[0])/r.height/photoZ,my=(e.clientY-r.top-r.height/2+photoPan[1])/r.height/photoZ;editView(curPhoto,v=>{v.sim.s*=f_;v.sim.tx=mx+(v.sim.tx-mx)*f_;v.sim.ty=my+(v.sim.ty-my)*f_});return}}if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showPhoto=bgOn});loadBg();update()});
  pinShow();
- $('fitph').addEventListener('click',fitPhoto);
+ $('fitph').addEventListener('click',()=>fitPhoto(true));
+ {const h=$('vresize'),v=$('view');let y0=null,h0=0;try{const s=+localStorage.getItem('f4fViewH');if(s>=300)v.style.height=s+'px'}catch(_){}   // drag the bar at the bottom of the view to resize it (remembered in this browser)
+  h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();y0=e.clientY;h0=v.clientHeight;h.setPointerCapture(e.pointerId)});
+  h.addEventListener('pointermove',e=>{if(y0===null)return;e.stopPropagation();v.style.height=Math.round(Math.min(innerHeight*0.95,Math.max(300,h0+e.clientY-y0)))+'px'});
+  h.addEventListener('pointerup',e=>{if(y0===null)return;y0=null;try{localStorage.setItem('f4fViewH',v.clientHeight)}catch(_){}});
+  h.addEventListener('dblclick',e=>{e.stopPropagation();fitPhoto(true)})}
  $('pinbp').addEventListener('click',()=>{if(curPhoto>=0&&(VIEWS[PHOTOS[curPhoto].u]||{}).sim){editView(curPhoto,v=>{delete v.sim});pinState=null;pinShow();return}pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
  $('gearon').addEventListener('click',()=>{gearGrp.visible=!gearGrp.visible;$('gearon').setAttribute('aria-pressed',gearGrp.visible);if(curPhoto>=0)editView(curPhoto,v=>{v.gearProfile=gearGrp.visible})});
  {const vt=document.querySelector('.vtitle'),x=$('vtx'),set=on=>{vt.hidden=!on;x.textContent=on?'×':'T';x.title=x.ariaLabel=on?'Hide the title':'Show the title';try{localStorage.setItem('f4fTitle',on?'1':'0')}catch(e){}};
@@ -411,7 +425,7 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   gearGrp.visible=!!sv.gearProfile;$('gearon').setAttribute('aria-pressed',gearGrp.visible);   // off unless the view saved it on
   pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();if($('play')){$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
-  if(window.ppUI)ppUI.load((VIEWS[p.u]||{}).points||{});pinShow();requestAnimationFrame(fitPhoto);
+  if(window.ppUI)ppUI.load((VIEWS[p.u]||{}).points||{});pinShow();requestAnimationFrame(()=>fitPhoto(true));
   const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
 // ---- matched points: click where named model landmarks appear in the photo; the solver fits the photo camera and the photo's place and size
 const LM=LANDMARKS.landmarks,LMI=Object.fromEntries(LM.map(l=>[l.id,l]));
@@ -446,7 +460,7 @@ function setView(v){
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
 // fit the whole assembly (both wheels, ground to pivot plates) whatever the panel's shape
-function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);paper(w,h);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();if(cam===pcam)requestAnimationFrame(fitPhoto);
+function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);paper(w,h);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();if(cam===pcam)requestAnimationFrame(()=>fitPhoto());
   ocam.left=-half*a;ocam.right=half*a;ocam.top=half;ocam.bottom=-half;ocam.updateProjectionMatrix()}
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];

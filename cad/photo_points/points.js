@@ -50,6 +50,12 @@
     const autoL = el('label', { class: 'pp-auto', title: 'Solve again after every placement or drag' }, head);
     const autoC = el('input', { type: 'checkbox' }, autoL); autoC.checked = true;
     autoL.appendChild(document.createTextNode(' Auto'));
+    const showL = el('label', { class: 'pp-auto', title: 'Show or hide the points on the photo (placing shows them)' }, head);
+    const showC = el('input', { type: 'checkbox' }, showL); showC.checked = true;
+    showL.appendChild(document.createTextNode(' Show points'));
+    showC.addEventListener('change', () => render());
+    const key = el('div', { class: 'pp-key' }, panel);
+    key.innerHTML = '<span><i class="pp-k-click"></i>your clicks</span><span><i class="pp-k-model"></i>model landmarks (after a solve)</span>';
     const status = el('div', { class: 'pp-status', role: 'status', 'aria-live': 'polite' }, panel);
     const sCount = el('span', { class: 'pp-count' }, status);
     const sRms = el('span', { class: 'pp-rms' }, status);
@@ -106,7 +112,7 @@
     }
     function redraw() {
       rect = measure();
-      svg.style.display = active && rect ? '' : 'none';
+      svg.style.display = active && rect && (showC.checked || placing) ? '' : 'none';
       if (!rect) return;
       Object.assign(svg.style, { left: rect.l + 'px', top: rect.t + 'px', width: rect.w + 'px', height: rect.h + 'px' });
       svg.setAttribute('width', rect.w); svg.setAttribute('height', rect.h);
@@ -115,7 +121,8 @@
       for (const lid in points) {
         const m = markFor(lid), [x, y] = toScr(points[lid][0], points[lid][1]), r = residual(lid);
         m.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
-        m.g.setAttribute('class', 'pp-mk' + (lid === sel ? ' pp-selected' : '') + (r !== undefined ? ' ' + errClass(r) : ''));
+        m.g.setAttribute('class', 'pp-mk' + (lid === sel ? ' pp-selected' : ''));
+        m.text.setAttribute('class', 'pp-lab' + (r !== undefined ? ' ' + errClass(r) : ''));
         const lab = short(m.name, o.labelChars) + (r !== undefined ? ' · ' + fmt(r) : '');
         m.text.textContent = lab;
         m.title.textContent = m.name + (r !== undefined ? ` — off by ${fmt(r)}` : '');
@@ -125,7 +132,7 @@
         if (p) {
           const [px, py] = toScr(p[0], p[1]), c = r !== undefined ? errClass(r) : '';
           el('svg:line', { class: 'pp-res ' + c, x1: x, y1: y, x2: px, y2: py }, gLines);
-          el('svg:circle', { class: 'pp-proj ' + c, cx: px, cy: py, r: 2.5 }, gProj);
+          const s_ = 4.5; el('svg:path', { class: 'pp-proj', d: `M${px - s_},${py - s_}L${px + s_},${py + s_}M${px - s_},${py + s_}L${px + s_},${py - s_}` }, gProj);   // model landmark: a cyan ×
         }
       }
       if (sel && marks[sel] && gMarks.lastChild !== marks[sel].g) {   // selected on top, without losing keyboard focus

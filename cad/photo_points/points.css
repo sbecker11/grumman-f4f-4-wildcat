@@ -25,19 +25,21 @@
 .pp-ring{fill:none;stroke:#ffe14d;stroke-width:2;paint-order:stroke;filter:drop-shadow(0 0 1.5px #0b3a6f) drop-shadow(0 0 1px #0b3a6f)}
 .pp-dot{fill:#ffe14d;stroke:#0b3a6f;stroke-width:.6}
 .pp-lab{font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;fill:#fff;stroke:#0b3a6f;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;pointer-events:none;user-select:none}
-.pp-mk.pp-selected .pp-ring{stroke:#00e5ff;stroke-width:2.5}
-.pp-mk.pp-selected .pp-dot{fill:#00e5ff}
-.pp-mk.pp-selected .pp-lab{fill:#00e5ff}
-.pp-mk:focus-visible .pp-ring{stroke:#00e5ff;stroke-width:3}
+.pp-mk.pp-selected .pp-ring{stroke:#fff;stroke-width:3}
+.pp-mk.pp-selected .pp-dot{fill:#fff}
+.pp-mk.pp-selected .pp-lab{fill:#fff}
+.pp-mk:focus-visible .pp-ring{stroke:#fff;stroke-width:3}
 .pp-mk:hover .pp-ring{stroke-width:3}
-.pp-mk.pp-good .pp-ring{stroke:#3ee07a}
-.pp-mk.pp-fair .pp-ring{stroke:#ffa31a}
-.pp-mk.pp-bad .pp-ring{stroke:#ff4a4f}
-.pp-mk.pp-selected.pp-good .pp-ring,.pp-mk.pp-selected.pp-fair .pp-ring,.pp-mk.pp-selected.pp-bad .pp-ring{stroke:#00e5ff}
 .pp-res{stroke:#fff;stroke-width:1.5;stroke-linecap:round;pointer-events:none}
-.pp-proj{fill:#fff;stroke:#0b3a6f;stroke-width:.8;pointer-events:none}
-.pp-res.pp-good{stroke:#3ee07a}.pp-proj.pp-good{fill:#3ee07a}
-.pp-res.pp-fair{stroke:#ffa31a}.pp-proj.pp-fair{fill:#ffa31a}
-.pp-res.pp-bad{stroke:#ff4a4f}.pp-proj.pp-bad{fill:#ff4a4f}
+.pp-proj{fill:none;stroke:#00e5ff;stroke-width:2.2;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 1.2px #0b3a6f)}
+.pp-res.pp-good{stroke:#3ee07a}
+.pp-res.pp-fair{stroke:#ffa31a}
+.pp-res.pp-bad{stroke:#ff4a4f}
 
 .pp-off{opacity:.55}
+
+.pp-lab.pp-good{fill:#3ee07a}.pp-lab.pp-fair{fill:#ffa31a}.pp-lab.pp-bad{fill:#ff4a4f}
+.pp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute,#667);margin-top:4px}
+.pp-key i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.pp-k-click{border:2px solid #ffe14d;border-radius:50%;box-sizing:border-box;background:radial-gradient(#ffe14d 25%,transparent 30%)}
+.pp-k-model{background:linear-gradient(45deg,transparent 42%,#00e5ff 42%,#00e5ff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#00e5ff 42%,#00e5ff 58%,transparent 58%)}
