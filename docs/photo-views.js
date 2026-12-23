@@ -22,7 +22,7 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
-  "az": 18,
+  "az": 15,
   "el": 1.5,
   "ft": 102.5,
   "nudge": {
@@ -30,13 +30,15 @@ window.PHOTO_VIEWS = {
    "dy": 0,
    "k": 1
   },
-  "pitch": 17,
+  "pitch": 11.5,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
   "pin": {
    "mode": "wheel"
-  }
+  },
+  "gearProfile": false,
+  "highlight": false
  },
  "https://imodeler.com/uploads/2012/12/right-rear.jpg": {
   "photo": "iModeler right-rear: model, rear right",
