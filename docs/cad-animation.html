@@ -25,9 +25,8 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 #lmov circle{pointer-events:all;cursor:pointer}
 #lmov text.sel{display:inline!important;fill:#fff}
 #lmov circle.sel{stroke:#fff;stroke-width:2.6}
-body.nolabels .pp-mk.pp-selected .pp-lab{display:inline}
 .legend .lgi{width:14px;height:14px;vertical-align:-3px;margin-right:5px;background:#0b3a6f;border-radius:3px}
-body.nolabels #lmov text,body.nolabels .pp-lab{display:none}
+body.nolabels #lmov text,body.nolabels .pp-lab{display:none!important}   /* Labels off hides every label; a clicked point is named in the status line */
 #lmov .slv line{stroke-width:1.6;stroke-dasharray:3 2}
 #lmov .slv.g line{stroke:#3ee07a}#lmov .slv.f line{stroke:#ffa31a}#lmov .slv.b line{stroke:#ff4a4f}
 #lmov .slv circle{fill:none!important;stroke:#00e5ff!important;stroke-width:2.4!important}
