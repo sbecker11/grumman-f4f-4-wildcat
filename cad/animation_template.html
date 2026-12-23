@@ -100,6 +100,8 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .ptrow[aria-pressed="true"] .ptk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ptrow[aria-pressed="true"] .ptk::after{content:'✓'}
 .ptro .ptk{visibility:hidden}
+.ptrow:disabled{cursor:not-allowed;opacity:.55}
+.ptrow:disabled:hover{background:transparent}
 .ptn{font-weight:600}
 .ptd{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pthd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding-top:0;padding-bottom:2px}
@@ -489,9 +491,10 @@ function solvePoints(points){
 // model points: every landmark drawn as a heavy yellow plus mark with its name, riding on the model (independent of any photo)
 let lmSel=null;   // the model point last clicked: its name always shows
 let lmOn=false;try{lmOn=localStorage.getItem('f4fModelPts')==='1'}catch(_){}
-let slOn=true;try{slOn=localStorage.getItem('f4fSolvedPts')!=='0'}catch(_){}
+let plOn=true,slOn=true;try{slOn=localStorage.getItem('f4fSolvedPts')!=='0'}catch(_){}
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function drawLM(){const sv=$('lmov');if(!sv)return;sv.hidden=!modelOn;if(!modelOn)return;
+function syncPtRows(){{const ok=curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0;for(const [id,v_] of [['plon',plOn],['slon',slOn]]){const b=$(id),p=String(ok&&v_);if(b.disabled===ok)b.disabled=!ok;if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p)}if(!ok)for(const [c,s] of [['plc',''],['slc',''],['rmse','—']])if($(c).textContent!==s)$(c).textContent=s;return ok}}   // placed and solved points: unticked and locked until a photo has loaded
+function drawLM(){const sv=$('lmov');if(!sv)return;syncPtRows();sv.hidden=!modelOn;if(!modelOn)return;
   const ox=canvas.offsetLeft,oy=canvas.offsetTop,s=6;let h='';
   const at=id=>{const P=new THREE.Vector3(...lmModel(id)).applyMatrix4(scene.matrixWorld),q=P.clone().project(cam);if(q.z>1||q.z<-1)return null;const [x,y]=scr(P);return [x+ox,y+oy]};
   if(lmOn)for(const l of LM){const p=at(l.id);if(!p)continue;const [X,Y]=p,sl=l.id===lmSel?' class="sel"':'';
@@ -503,14 +506,14 @@ function drawLM(){const sv=$('lmov');if(!sv)return;sv.hidden=!modelOn;if(!modelO
     for(const id in v.points){if(!LMI[id])continue;const p=at(id);if(!p)continue;const [X,Y]=p,cx=L+v.points[id][0]*k,cy=T+v.points[id][1]*k,err=Math.hypot(X-cx,Y-cy)/k,c=err<3?'g':err<8?'f':'b',sl=('s:'+id)===lmSel?' sel':'';nS++;se+=err*err;if(!slOn)continue;
       h+=`<g class="slv ${c}${sl}"><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}"/><circle data-sid="${id}" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="5.5"/><text x="${(X+9).toFixed(1)}" y="${(Y+14).toFixed(1)}">${esc(LMI[id].name)} · ${err.toFixed(1)} px</text></g>`}}
   if(sv.dataset.h!==h){sv.innerHTML=h;sv.dataset.h=h}
-  const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
+  const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));if(!(curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0))return;put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
 function initPoints(){
   {const sv=$('lmov');sv.addEventListener('pointerdown',e=>{const sc=e.target.closest('circle[data-sid]');if(sc){e.stopPropagation();e.preventDefault();const id=sc.dataset.sid;lmSel=lmSel==='s:'+id?null:'s:'+id;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Solved point: '+LMI[id].name;$('hovline').append(b,' · where the model puts it with this camera');sv.dataset.h='';return}
      const c=e.target.closest('circle[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();
      lmSel=lmSel===c.dataset.id?null:c.dataset.id;const l=LMI[c.dataset.id];$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Model point: '+l.name;$('hovline').append(b);sv.dataset.h=''})}   // click a model point: its name shows (also with labels hidden); click again to let it go
   view.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('.pp-mk');if(!m||!LMI[m.dataset.id])return;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Placed point: '+LMI[m.dataset.id].name;$('hovline').append(b,' · your click on the photo')},{capture:true});   // click a placed point: its name
-  $('slon').setAttribute('aria-pressed',slOn);$('slon').addEventListener('click',()=>{slOn=!slOn;$('slon').setAttribute('aria-pressed',slOn);try{localStorage.setItem('f4fSolvedPts',slOn?'1':'0')}catch(_){}});
-  {let on=true;try{on=localStorage.getItem('f4fPlacedPts')!=='0'}catch(_){}const b=$('plon'),set=v=>{on=v;b.setAttribute('aria-pressed',v);if(window.ppUI&&ppUI.setShowPoints)ppUI.setShowPoints(v);try{localStorage.setItem('f4fPlacedPts',v?'1':'0')}catch(_){}};requestAnimationFrame(()=>set(on));b.addEventListener('click',()=>set(!on))}
+  $('slon').addEventListener('click',()=>{slOn=!slOn;try{localStorage.setItem('f4fSolvedPts',slOn?'1':'0')}catch(_){}});
+  {try{plOn=localStorage.getItem('f4fPlacedPts')!=='0'}catch(_){}const b=$('plon'),set=v=>{plOn=v;if(window.ppUI&&ppUI.setShowPoints)ppUI.setShowPoints(v);try{localStorage.setItem('f4fPlacedPts',v?'1':'0')}catch(_){}};requestAnimationFrame(()=>set(plOn));b.addEventListener('click',()=>set(!plOn))}
   {let off=false;try{off=localStorage.getItem('f4fNoLabels')==='1'}catch(_){}const b=$('lblon'),set=v=>{off=v;document.body.classList.toggle('nolabels',v);b.setAttribute('aria-pressed',!v);try{localStorage.setItem('f4fNoLabels',v?'1':'0')}catch(_){}};
    set(off);b.addEventListener('click',()=>set(!off))}   // one switch for every point label: model points, your clicks and their errors
   $('lmon').setAttribute('aria-pressed',lmOn);$('lmon').addEventListener('click',()=>{lmOn=!lmOn;$('lmon').setAttribute('aria-pressed',lmOn);try{localStorage.setItem('f4fModelPts',lmOn?'1':'0')}catch(_){}});
