@@ -557,7 +557,8 @@ function initPoints(){
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
   $('pc_reset').addEventListener('click',()=>{if(curPhoto<0)return;const u=PHOTOS[curPhoto].u;   // undo unsaved changes: back to the view saved in photo-views.js, or to the starting estimate if none is saved
-    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();setPhotoView(curPhoto);status(FILE[u]?'View reset to the one saved in photo-views.js.':'View reset to the starting estimate.')});   // camera, gear position and pin mode
+    (UNDO[u]=UNDO[u]||[]).push(snapView(u));REDO[u]=[];undoAt=0;   // Reset view can be undone
+    if(FILE[u])VIEWS[u]=JSON.parse(JSON.stringify(FILE[u]));else delete VIEWS[u];persist();setPhotoView(curPhoto);status((FILE[u]?'View reset to the one saved in photo-views.js.':'View reset to the starting estimate.')+' ⌘Z undoes it.')});   // camera, gear position and pin mode
   $('pc_save').addEventListener('click',()=>{if(curPhoto>=0)saveView(curPhoto)});
   $('pc_undo').addEventListener('click',()=>undoView(false));
   {const b=$('pc_auto'),set=v=>{autoOn=v;b.setAttribute('aria-pressed',v);try{localStorage.setItem('f4fAutoSave',v?'1':'0')}catch(_){}};set(autoOn);
