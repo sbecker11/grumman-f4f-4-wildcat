@@ -1120,6 +1120,7 @@ function applyPhotoCam(i){const c=camOf(i);
   {const s=$('pc_ft');if(s&&+s.max!==maxFt(i))s.max=maxFt(i);const e=$('pc_el'),[lo,hi]=elRange(i,c.ft);if(e){e.min=Math.ceil(lo*2)/2;e.max=hi}}
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(2,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
+  cam.near=Math.max(1,d-1500);cam.far=d+1500;   // clip planes follow the camera distance (an in-air camera can be 1000 ft = 9.5 m away at 1:32)
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.zoom=photoZ;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
   setRoll(c.roll,c.pitch);
   for(const [k,u] of [['az','°'],['el','°'],['ft',' ft'],['roll','°'],['pitch','°']]){$('pc_'+k).value=c[k];$('pc_'+k+'v').textContent=(+c[k]).toFixed(k==='az'||k==='el'?0:1)+u}

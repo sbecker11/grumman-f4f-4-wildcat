@@ -3,10 +3,10 @@
 window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
-  "az": 40.28,
-  "el": 2.53,
-  "ft": 24.78,
-  "roll": 1.55,
+  "az": 39.77,
+  "el": 2.5,
+  "ft": 25.43,
+  "roll": 1.33,
   "pitch": 10.7,
   "nudge": {
    "dx": 0,
@@ -57,18 +57,18 @@ window.PHOTO_VIEWS = {
     549.3
    ],
    "L.hub": [
-    463,
-    524.6
+    475.5,
+    524.1
    ],
    "R.hub": [
-    206.9,
-    498.1
+    192.9,
+    496.3
    ]
   },
   "sim": {
-   "s": 0.96555,
-   "tx": -0.542848,
-   "ty": -0.597313
+   "s": 0.960985,
+   "tx": -0.537662,
+   "ty": -0.595186
   },
   "gearProfile": false,
   "highlight": false,
@@ -76,9 +76,9 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
-  "az": 16.09,
-  "el": -0.18,
-  "ft": 56.54,
+  "az": 16.02,
+  "el": -0.22,
+  "ft": 55.36,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -131,19 +131,19 @@ window.PHOTO_VIEWS = {
     365.5
    ],
    "L.hub": [
-    739,
-    484.4
+    761.1,
+    484.1
    ],
    "R.hub": [
-    365.8,
-    491.4
+    361.1,
+    482.4
    ]
   },
-  "roll": 0.4,
+  "roll": 0.52,
   "sim": {
-   "s": 0.968593,
-   "tx": -0.786224,
-   "ty": -0.455405
+   "s": 0.969369,
+   "tx": -0.788657,
+   "ty": -0.454937
   },
   "holdPitch": 10.7
  },
@@ -241,10 +241,10 @@ window.PHOTO_VIEWS = {
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg": {
   "photo": "Airfield Models 16866",
-  "az": 62.71,
-  "el": 7.57,
-  "ft": 107.59,
-  "roll": 3.75,
+  "az": 62.54,
+  "el": 7.82,
+  "ft": 89.76,
+  "roll": 4.26,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -252,7 +252,7 @@ window.PHOTO_VIEWS = {
   },
   "pitch": 10.7,
   "showModel": true,
-  "gear": 0,
+  "gear": 0.0085,
   "showPhoto": true,
   "pin": {
    "mode": "wheel"
@@ -291,8 +291,8 @@ window.PHOTO_VIEWS = {
     486.2
    ],
    "L.hub": [
-    461.7,
-    462.2
+    476.5,
+    460.9
    ],
    "R.hub": [
     307.9,
@@ -300,9 +300,9 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 0.808123,
-   "tx": -0.635368,
-   "ty": -0.470826
+   "s": 0.811209,
+   "tx": -0.639301,
+   "ty": -0.471162
   },
   "gearProfile": false,
   "highlight": false,
@@ -310,10 +310,10 @@ window.PHOTO_VIEWS = {
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg": {
   "photo": "Jake Peterson AVOSHSC3526: parked, front left, low",
-  "az": 30.79,
-  "el": 3.92,
-  "ft": 43.15,
-  "roll": -1.2,
+  "az": 30.7,
+  "el": 3.9,
+  "ft": 42.96,
+  "roll": -1.21,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -380,18 +380,18 @@ window.PHOTO_VIEWS = {
     245
    ],
    "L.hub": [
-    339.9,
-    351.2
+    353.9,
+    349.4
    ],
    "R.hub": [
-    143.4,
-    328.4
+    137.3,
+    325.2
    ]
   },
   "sim": {
-   "s": 0.873271,
-   "tx": -0.569854,
-   "ty": -0.537343
+   "s": 0.871892,
+   "tx": -0.570266,
+   "ty": -0.535753
   },
   "gearProfile": false,
   "highlight": false,
@@ -556,9 +556,9 @@ window.PHOTO_VIEWS = {
  },
  "https://imodeler.com/uploads/2012/12/right-full-view.jpg": {
   "photo": "iModeler right-full-view: model, right side",
-  "az": -93.21,
-  "el": 0.45,
-  "ft": 47.42,
+  "az": -93.29,
+  "el": 0.71,
+  "ft": 47.45,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -619,15 +619,19 @@ window.PHOTO_VIEWS = {
     217.2
    ],
    "R.tire": [
-    779.3,
-    422.3
+    783.1,
+    420
+   ],
+   "R.hub": [
+    781.5,
+    375
    ]
   },
-  "roll": 1.42,
+  "roll": 1.11,
   "sim": {
-   "s": 1.395916,
-   "tx": -1.879162,
-   "ty": -0.691398
+   "s": 1.395572,
+   "tx": -1.879897,
+   "ty": -0.691135
   },
   "holdPitch": 10.7
  },
