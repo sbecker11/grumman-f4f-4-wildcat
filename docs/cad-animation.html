@@ -117,6 +117,9 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rcol #pinbp{flex:1 1 100%}
 .rcol .photov,.rcol .photov select{width:100%;max-width:none}
 .rcol .pcam .slide{flex:1 1 100%}
+.docs-link{margin-top:-4px}
+.docs-link a{color:#4da3ff;font-weight:600;text-decoration:none}
+.docs-link a:hover{text-decoration:underline}
 .pp-hold{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px}
 .pp-hold input[type=text]{width:4.5em;text-align:right}
 .pp-hold button{padding:3px 8px;font-size:13px}
@@ -187,6 +190,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
   <h1 class="big">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></h1>
   <h2 class="kicker">F4F gear, 1:32 build parts in motion</h2>
   <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
+  <p class="sub docs-link"><a href="https://github.com/sbecker11/grumman-f4f-4-wildcat#3d-model-and-photo-matching" target="_blank" rel="noopener">How this page works: 3D model and photo matching (project README) ↗</a></p>
   <div class="grid">
     <div>
       <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><svg id="lmov" aria-hidden="true"></svg><div id="vresize" title="Drag to resize the view · double-click to fit it to the photo" aria-hidden="true"></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
