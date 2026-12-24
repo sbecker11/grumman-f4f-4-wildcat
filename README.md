@@ -1,5 +1,20 @@
 # Grumman F4F-4 Wildcat: working retractable main gear
 
+**[▶ Try the interactive model](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)**
+
+![The gear retracts in a blueprint-style 3D view, then a photo of a built model snaps into place as the matched points converge](media/hero.gif)
+
+A 1:32 plastic kit turned into a working retractable landing gear: the linkage comes from Leroy Grumman's 1930 patent, the parts are modeled in CadQuery, every step of the retraction is checked for collisions, and the model is matched to real photos by **estimating camera pose from approximated model structure**: the 3D landmarks come from the CAD model and the traced kit drawings, not from a survey of the real airplane, and a few clicks on a photo are enough to recover where its camera was.
+
+| | |
+|---|---|
+| **Retraction, checked** | 116 poses · 0 collisions · closest gap 0.24 mm |
+| **Camera pose from approximated model structure** | 23 landmarks · pose solve in under 10 ms · live RMSE in pixels |
+| **From reference data** | 4.5° wing dihedral · 6° gear rake · 0.300 in tail wheel |
+| **Status** | 8 printed parts in Tough Resin SLA, ordered December 2026 |
+
+---
+
 A hobby project to make the main landing gear of the **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223) actually retract. The linkage is built from Grumman's patent drawing alone: its topology and proportions, scaled so its wheel is a 25 in tire at 1:32 (0.781 in; the kit wheel measures 0.7840 in), in a 26 in wheel well (0.8125 in, a 0.5 in radial gap at full scale). The kit's own gear parts are not used for the design. The plan is to use hobby aluminum tubing for the struts and 3D-printed joints for the pivots.
 
 ![Trumpeter 1:32 Grumman F4F-4 Wildcat, item 02223, box art](kit-reference/s-l1600.png)
