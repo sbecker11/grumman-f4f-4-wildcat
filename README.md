@@ -31,9 +31,12 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
-| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. A 3D animation of the parts with an overlap check is at `docs/cad-animation.html`. |
+| `docs/cad-animation.html` | The 3D model page: printed parts in motion, kit outlines, and camera-pose matching against reference photos (see **3D model and photo matching** below). Built from `cad/animation_template.html`. |
+| `docs/photo-views.js` | The saved view for each reference photo: matched points, solved camera, photo placement, pitch hold and on ground / in air. Written by the page's **Save view** / **Auto-save**. |
+| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. |
+| `cad/photo_points/` | Photo matching: `landmarks.json` (21 named model points; gear points have a position for every gear step), `solve.js` (the camera-pose solver, tested by `node test.js`), `points.js` / `points.css` (the Match points panel). |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
-| `media/` | Video clip of the animation (1080×1080, 14 s loop) for social posts. |
+| `media/` | `hero.gif` for this README, and video clips of the animation (1080×1080, 14 s loop) for social posts. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
 ## The mechanism and its history
@@ -60,7 +63,7 @@ Image searches for the real aircraft. These are links only; the photos belong to
 
 Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and its main gear retracts into the wings rather than into the fuselage.
 
-## Animation
+## Patent linkage animation
 
 **Live site:** https://sbecker11.github.io/grumman-f4f-4-wildcat/ (GitHub Pages, served from `docs/` on `main`)
 
@@ -91,6 +94,24 @@ To rebuild the page after editing the template:
 cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation.py
 ```
 
+## 3D model and photo matching
+
+**Live:** https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html
+
+The printed parts run through all 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). The right-hand panel holds everything to do with photos:
+
+- **Photo:** pick one of 10 reference photos (picking one shows it); **Fit photo** shapes and zooms the view to the photo; drag the bar under the view to resize it.
+- **Match points:** choose a landmark and click where it is in the photo (drag to adjust, Delete removes, Esc stops). With 4 or more points (6 or more, spread out, is better) the page solves for the camera that took the photo: its angle, height angle, distance and roll, plus the airplane's pitch and the photo's place and size. This is **estimating camera pose from approximated model structure**: the 3D points come from the CAD model and the traced kit drawings, not from a survey of the real airplane.
+- **Hold pitch / on ground ↔ in air:** camera height and nose pitch trade off in such a fit, so parked photos hold pitch at the model's sitting attitude (10.7°, which agrees with side-view photos at 10.2° ± 1°) and keep the camera above the ground and within 300 ft. In-air photos leave pitch free, allow height angles of −89° to +89° and distances up to 1000 ft (long lenses).
+- **Points table:** show or hide model points (⊕, attached to the model), placed points (×, your clicks) and solved points (○, where the model puts each point with the solved camera, with a dashed error line), plus point labels; the live **RMSE** is in photo pixels. Click any point for its name.
+- **Undo (⌘Z, ⇧⌘Z redoes), Reset view, Save view, Auto-save:** each photo keeps its own undo history; Save view (and Auto-save) writes `docs/photo-views.js`, which the page loads on every reload. Unsaved work lives only in the browser, so save before reloading.
+
+To rebuild the page after editing the template or the photo-matching files:
+
+```sh
+cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && python3 build_animation.py
+```
+
 ## Status
 
 - [x] Identify the mechanism: two 4-bars in series (drive + guide), per the patent
@@ -98,4 +119,9 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 - [x] Animate front and side views, with the up-stop and the oleo under load
 - [x] Patent-only design: build lengths scaled from a 25 in wheel (0.781 in) with a 26 in wheel well
 - [x] Printed parts + hardware list, STEP + STL export, full-sweep collision check (`cad/`)
+- [x] Fit the gear to the kit's oval fuselage: 6° rake and 7.2 mm aft shift, wheel wells cut to the skin, retraction stopping at 97% so the tires sit flush
+- [x] 3D page: blueprint-style animation with kit outlines (side and top views, canopy, propeller, control surfaces, 4.5° wing dihedral, tail wheel)
+- [x] Camera pose estimated from matched points for all 10 reference photos (parked photos at the model's 10.7° ground attitude)
+- [x] 8 parts ordered in Tough Resin SLA (Craftcloud, December 2026); trial-fit plan in the quote request
+- [ ] Test-fit the printed parts; tune the 0.15 mm gaps
 - [ ] Drive (sheave / crank on shaft A) and the up-stop
