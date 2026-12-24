@@ -637,11 +637,11 @@ window.PHOTO_VIEWS = {
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg": {
   "photo": "Jake Peterson AVRARUD2132: in flight, gear down, front right",
-  "az": -34.71,
-  "el": 1.86,
-  "ft": 300,
-  "roll": -2.77,
-  "pitch": -0.28,
+  "az": -34.74,
+  "el": 14.66,
+  "ft": 1000,
+  "roll": -10.18,
+  "pitch": 10.7,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -720,9 +720,9 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 2.123534,
-   "tx": -1.561164,
-   "ty": -1.352115
+   "s": 0.747332,
+   "tx": -0.548559,
+   "ty": -0.474085
   },
   "gearProfile": false,
   "highlight": false
