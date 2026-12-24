@@ -3,11 +3,11 @@
 window.PHOTO_VIEWS = {
  "https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg": {
   "photo": "tvd.im wildcat_5: museum F4F, front left, close",
-  "az": 40.92,
-  "el": -30,
-  "ft": 23.69,
-  "roll": -19.1,
-  "pitch": -13.81,
+  "az": 40.28,
+  "el": 2.53,
+  "ft": 24.78,
+  "roll": 1.55,
+  "pitch": 10.7,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -70,24 +70,25 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 0.926472,
-   "tx": -0.520893,
-   "ty": -0.553061
+   "s": 0.96555,
+   "tx": -0.542848,
+   "ty": -0.597313
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  },
  "https://imodeler.com/uploads/2012/12/front-best.jpg": {
   "photo": "iModeler front-best: model, head-on, low",
   "az": 16.09,
-  "el": -0.01,
+  "el": -0.18,
   "ft": 56.54,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 10.86,
+  "pitch": 10.7,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -142,20 +143,21 @@ window.PHOTO_VIEWS = {
     365.5
    ]
   },
-  "roll": 0.45,
+  "roll": 0.4,
   "sim": {
-   "s": 0.968686,
-   "tx": -0.7863,
-   "ty": -0.455449
-  }
+   "s": 0.968593,
+   "tx": -0.786224,
+   "ty": -0.455405
+  },
+  "holdPitch": 10.7
  },
  "https://imodeler.com/uploads/2012/12/right-rear.jpg": {
   "photo": "iModeler right-rear: model, rear right",
-  "az": -141.93,
-  "el": -22.47,
-  "ft": 60.97,
-  "roll": 14.1,
-  "pitch": 30,
+  "az": -147.08,
+  "el": 1.23,
+  "ft": 61.76,
+  "roll": -0.43,
+  "pitch": 10.7,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -214,12 +216,13 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 1.852788,
-   "tx": -1.927717,
-   "ty": -1.047183
+   "s": 1.875531,
+   "tx": -1.951366,
+   "ty": -1.071753
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/16866.jpg": {
   "photo": "Airfield Models 16866: model, front left",
@@ -242,16 +245,16 @@ window.PHOTO_VIEWS = {
  },
  "https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg": {
   "photo": "Airfield Models 16866",
-  "az": 61.68,
-  "el": -30,
-  "ft": 106.35,
-  "roll": -29.26,
+  "az": 62.71,
+  "el": 7.57,
+  "ft": 107.59,
+  "roll": 3.75,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": -7.27,
+  "pitch": 10.7,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -301,25 +304,26 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 0.799216,
-   "tx": -0.628364,
-   "ty": -0.446451
+   "s": 0.808123,
+   "tx": -0.635368,
+   "ty": -0.470826
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg": {
   "photo": "Jake Peterson AVOSHSC3526: parked, front left, low",
-  "az": 30.4,
-  "el": 0,
-  "ft": 43.04,
-  "roll": -3.35,
+  "az": 30.79,
+  "el": 3.92,
+  "ft": 43.15,
+  "roll": -1.2,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 7.35,
+  "pitch": 10.7,
   "showModel": true,
   "gear": 0,
   "showPhoto": true,
@@ -389,25 +393,26 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 0.87039,
-   "tx": -0.568326,
-   "ty": -0.535876
+   "s": 0.873271,
+   "tx": -0.569854,
+   "ty": -0.537343
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  },
  "https://flyingplastic.net/photos/f4f-4_1.jpg": {
   "photo": "Flying Plastic f4f-4_1: model, left side",
-  "az": 82.2,
-  "el": -30,
-  "ft": 45.53,
-  "roll": -35.23,
+  "az": 91.34,
+  "el": 22.62,
+  "ft": 47.44,
+  "roll": 17.89,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 7.7,
+  "pitch": 10.7,
   "gear": 0,
   "showPhoto": true,
   "showModel": true,
@@ -442,8 +447,8 @@ window.PHOTO_VIEWS = {
     186.9
    ],
    "rudder_te": [
-    697.1,
-    321.2
+    698.8,
+    316.1
    ],
    "tw_axle": [
     598.4,
@@ -471,18 +476,19 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 1.51595,
-   "tx": -0.662713,
-   "ty": -0.943168
-  }
+   "s": 1.570129,
+   "tx": -0.686463,
+   "ty": -0.985398
+  },
+  "holdPitch": 10.7
  },
  "https://flyingplastic.net/photos/f4f-4_5.jpg": {
   "photo": "Flying Plastic f4f-4_5: model, left side",
-  "az": 85.13,
-  "el": -0.02,
-  "ft": 100.6,
-  "roll": -2.31,
-  "pitch": 11.31,
+  "az": 83.9,
+  "el": -6.37,
+  "ft": 100.39,
+  "roll": -8.75,
+  "pitch": 10.7,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -548,24 +554,25 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 1.524641,
-   "tx": -0.732143,
-   "ty": -0.948701
+   "s": 1.521489,
+   "tx": -0.730629,
+   "ty": -0.945788
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  },
  "https://imodeler.com/uploads/2012/12/right-full-view.jpg": {
   "photo": "iModeler right-full-view: model, right side",
-  "az": -93.08,
-  "el": 0,
-  "ft": 47.61,
+  "az": -93.21,
+  "el": 0.45,
+  "ft": 47.42,
   "nudge": {
    "dx": 0,
    "dy": 0,
    "k": 1
   },
-  "pitch": 11.14,
+  "pitch": 10.7,
   "gear": 0,
   "pin": {
    "mode": "wheel"
@@ -592,16 +599,16 @@ window.PHOTO_VIEWS = {
     133.2
    ],
    "canopy_aft": [
-    528.6,
-    122.4
+    533.9,
+    121.2
    ],
    "fin_top": [
     69.2,
     134
    ],
    "rudder_te": [
-    66,
-    329.5
+    47.3,
+    317.9
    ],
    "tw_axle": [
     185.7,
@@ -624,12 +631,13 @@ window.PHOTO_VIEWS = {
     422.3
    ]
   },
-  "roll": -1.93,
+  "roll": 1.42,
   "sim": {
-   "s": 1.398716,
-   "tx": -1.883561,
-   "ty": -0.696357
-  }
+   "s": 1.395916,
+   "tx": -1.879162,
+   "ty": -0.691398
+  },
+  "holdPitch": 10.7
  },
  "https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg": {
   "photo": "Jake Peterson AVRARUD2132: in flight, gear down, front right",
@@ -725,11 +733,11 @@ window.PHOTO_VIEWS = {
  },
  "https://flyingplastic.net/photos/f4f-4_4.jpg": {
   "photo": "Flying Plastic f4f-4_4: model, front left",
-  "az": 25.09,
-  "el": 19.71,
-  "ft": 57.01,
-  "roll": 8.15,
-  "pitch": 30,
+  "az": 21.94,
+  "el": -1.18,
+  "ft": 56.33,
+  "roll": -0.74,
+  "pitch": 10.7,
   "nudge": {
    "dx": 0,
    "dy": 0,
@@ -808,11 +816,12 @@ window.PHOTO_VIEWS = {
    ]
   },
   "sim": {
-   "s": 1.154013,
-   "tx": -0.804816,
-   "ty": -0.76974
+   "s": 1.140305,
+   "tx": -0.795259,
+   "ty": -0.769632
   },
   "gearProfile": false,
-  "highlight": false
+  "highlight": false,
+  "holdPitch": 10.7
  }
 };

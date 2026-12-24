@@ -1117,6 +1117,7 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showModel=modelOn});if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
+  {const s=$('pc_ft');if(s&&+s.max!==maxFt(i))s.max=maxFt(i)}
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(2,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.zoom=photoZ;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
@@ -1140,6 +1141,7 @@ function lmModel(id){const l=LMI[id];return l.worldK?l.worldK[Math.max(0,Math.mi
 function solvePoints(points){
   if(curPhoto<0||!bg.naturalWidth)return {ok:false,warning:'Show the photo first.'};
   const ids=Object.keys(points).filter(id=>LMI[id]),imgW=bg.naturalWidth,imgH=bg.naturalHeight;
+  PhotoSolve.bounds.ft[1]=maxFt(curPhoto);   // farthest camera the solver may use: 1000 ft in flight, 300 ft on the ground
   const init=camOf(curPhoto),hold=(VIEWS[PHOTOS[curPhoto].u]||{}).holdPitch,lock={};if(hold!=null){init.pitch=hold;lock.pitch=true}   // Hold pitch: solve the camera only
   const r=PhotoSolve.solve({pairs:ids.map(id=>({uv:points[id],P:lmModel(id)})),imgW,imgH,init,lock,opts:{ZC:D.fus.ZC,CY}});
   if(!r.ok)return {ok:false,rmsPx:r.rmsPx,warning:r.warning||'No fit.'};
@@ -1170,6 +1172,7 @@ function drawLM(){const sv=$('lmov');if(!sv)return;syncPtRows();sv.hidden=!model
   const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));if(!(curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0))return;put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
 // Hold pitch: keep the model's nose-up angle fixed (default: its attitude sitting on its wheels) and fit only the camera, since
 // camera height and nose pitch trade off against each other in a matched-points fit
+function maxFt(i){return PHOTOS[i]&&PHOTOS[i].fly?1000:300}   // in-flight photos are often taken with long lenses
 function groundPitch(){const L=LANDMARKS.landmarks.reduce((m,l)=>(m[l.id]=l,m),{}),tw=L.tw_bottom.world,a=L['R.tire'].worldK[0],b=L['L.tire'].worldK[0];
   return +(Math.atan2(tw[1]-(a[1]+b[1])/2,(a[2]+b[2])/2-tw[2])*180/Math.PI).toFixed(1)}
 function holdShow(){const n=$('holdpv');if(!n)return;const v=curPhoto>=0?VIEWS[PHOTOS[curPhoto].u]:null;n.value=v&&v.holdPitch!=null?v.holdPitch:''}
