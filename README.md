@@ -38,7 +38,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 
 ## The mechanism and its history
 
-**Where it came from.** Leroy Grumman patented this gear in 1930 (US 1,859,624, granted 1932) and first used it on the Grumman FF-1 two-seat biplane, delivered in 1931 and one of the first military aircraft with retracting gear. It carried over to the F2F and F3F biplanes, and the XF4F-2 kept the F3F's fuselage-mounted, hand-cranked gear when it became the F4F Wildcat monoplane. The F6F Hellcat finally dropped it for wide-set hydraulic gear that folds back into the wings.
+**Where it came from.** Leroy Grumman patented this gear in 1930 (US 1,859,624, granted 1932) and first used it on the Grumman FF-1 two-seat biplane, delivered in 1931 and one of the first military aircraft with retracting gear. It carried over to the F2F and F3F biplanes, and the XF4F-2 kept the F3F's fuselage-mounted, hand-cranked gear when it became the F4F Wildcat monoplane. The F6F Hellcat finally dropped it: its hydraulic main gear is set wide apart and retracts backward into the wings, not into the fuselage.
 
 **What makes the linkage unusual:**
 
@@ -58,7 +58,7 @@ Image searches for the real aircraft. These are links only; the photos belong to
 - [F4F Wildcat wheel well](https://www.google.com/search?udm=2&q=F4F+Wildcat+wheel+well)
 - [F4F Wildcat gear retracted](https://www.google.com/search?udm=2&q=F4F+Wildcat+gear+retracted)
 
-Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and its gear folds back into the wings.
+Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and its main gear retracts into the wings rather than into the fuselage.
 
 ## Animation
 
