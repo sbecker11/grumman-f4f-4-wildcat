@@ -87,7 +87,7 @@
     var az = ((p.az + 180) % 360 + 360) % 360 - 180;
     return {
       az: az,
-      el: Math.min(BOUNDS.el[1], Math.max(BOUNDS.el[0], p.el)),
+      el: Math.min(BOUNDS.el[1], Math.max(PhotoSolve.elMin ? Math.max(BOUNDS.el[0], PhotoSolve.elMin(p.ft)) : BOUNDS.el[0], p.el)),   // elMin(ft): optional distance-dependent floor (camera above the ground)
       ft: Math.min(BOUNDS.ft[1], Math.max(BOUNDS.ft[0], p.ft)),
       roll: Math.min(BOUNDS.roll[1], Math.max(BOUNDS.roll[0], p.roll)),
       pitch: Math.min(BOUNDS.pitch[1], Math.max(BOUNDS.pitch[0], p.pitch))

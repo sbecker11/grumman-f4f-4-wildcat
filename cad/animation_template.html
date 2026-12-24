@@ -173,7 +173,7 @@ __PP_CSS__
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
         <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
-        <label class="slide"><span>Height <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="45" step="0.5"></label>
+        <label class="slide"><span>Height angle <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="60" step="0.5"></label>
         <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="300" step="0.5"></label>
         <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
         <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="30" step="0.5"></label>
@@ -488,7 +488,7 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  $('modelon').addEventListener('click',()=>{modelOn=!modelOn;$('modelon').setAttribute('aria-pressed',modelOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showModel=modelOn});if(!modelOn){setHover(null);setSel(null)}});}
 function applyPhotoCam(i){const c=camOf(i);
   const d=c.ft*12*25.4/32, az=c.az*Math.PI/180, el=c.el*Math.PI/180, T=new THREE.Vector3(0,CY,0);
-  {const s=$('pc_ft');if(s&&+s.max!==maxFt(i))s.max=maxFt(i)}
+  {const s=$('pc_ft');if(s&&+s.max!==maxFt(i))s.max=maxFt(i);const e=$('pc_el'),[lo,hi]=elRange(i,c.ft);if(e){e.min=Math.ceil(lo*2)/2;e.max=hi}}
   cam=pcam;ctl.object=cam;cam.fov=Math.min(95,Math.max(2,2*Math.atan(58/d)*180/Math.PI));   // the camera's distance sets the perspective; the lens frames the gear
   cam.position.set(T.x+d*Math.sin(az)*Math.cos(el),T.y+d*Math.sin(el),T.z+d*Math.cos(az)*Math.cos(el));cam.up.set(0,1,0);
   const el_=$('view');cam.aspect=el_.clientWidth/el_.clientHeight;cam.zoom=photoZ;cam.updateProjectionMatrix();ctl.target.copy(T);ctl.update();
@@ -508,11 +508,14 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   const a=$('photolink');a.href=p.u;a.hidden=false;$('pc_name').textContent=p.n+' — '+p.u}
 // ---- matched points: click where named model landmarks appear in the photo; the solver fits the photo camera and the photo's place and size
 const LM=LANDMARKS.landmarks,LMI=Object.fromEntries(LM.map(l=>[l.id,l]));
+// landmark renames: the axle points became the visible hub-face points; strut tops were dropped (can't be located in photos)
+{const REN={'L.axle':'L.hub','R.axle':'R.hub'},DROP=['L.strut_top','R.strut_top'];
+ for(const S of [VIEWS,FILE])for(const u in S){const pts=S[u]&&S[u].points;if(!pts)continue;for(const [a,b] of Object.entries(REN))if(pts[a]){if(!pts[b])pts[b]=pts[a];delete pts[a]}for(const d of DROP)delete pts[d]}}
 function lmModel(id){const l=LMI[id];return l.worldK?l.worldK[Math.max(0,Math.min(l.worldK.length-1,Math.round(st.k)))]:l.world}   // st.k is fractional while the gear plays or is dragged   // model coordinates (before the roll/pitch turn) at this gear step
 function solvePoints(points){
   if(curPhoto<0||!bg.naturalWidth)return {ok:false,warning:'Show the photo first.'};
   const ids=Object.keys(points).filter(id=>LMI[id]),imgW=bg.naturalWidth,imgH=bg.naturalHeight;
-  PhotoSolve.bounds.ft[1]=maxFt(curPhoto);   // farthest camera the solver may use: 1000 ft in flight, 300 ft on the ground
+  PhotoSolve.bounds.ft[1]=maxFt(curPhoto);const air_=inAir(curPhoto);PhotoSolve.bounds.el[0]=air_?-89:-30;PhotoSolve.bounds.el[1]=air_?89:60;PhotoSolve.elMin=air_?null:elMinGround;   // height angle limits   // farthest camera the solver may use: 1000 ft in flight, 300 ft on the ground
   const init=camOf(curPhoto),hold=(VIEWS[PHOTOS[curPhoto].u]||{}).holdPitch,lock={};if(hold!=null){init.pitch=hold;lock.pitch=true}   // Hold pitch: solve the camera only
   const r=PhotoSolve.solve({pairs:ids.map(id=>({uv:points[id],P:lmModel(id)})),imgW,imgH,init,lock,opts:{ZC:D.fus.ZC,CY}});
   if(!r.ok)return {ok:false,rmsPx:r.rmsPx,warning:r.warning||'No fit.'};
@@ -543,10 +546,17 @@ function drawLM(){const sv=$('lmov');if(!sv)return;syncPtRows();sv.hidden=!model
   const put=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};put('lmc',String(LM.length));if(!(curPhoto>=0&&bgOn&&!bg.hidden&&bg.naturalWidth>0))return;put('plc',String(nP));put('slc',String(v&&v.sim?nP:0));put('rmse',nS?Math.sqrt(se/nS).toFixed(1)+'px':'—')}
 // Hold pitch: keep the model's nose-up angle fixed (default: its attitude sitting on its wheels) and fit only the camera, since
 // camera height and nose pitch trade off against each other in a matched-points fit
-function maxFt(i){return PHOTOS[i]&&PHOTOS[i].fly?1000:300}   // in-flight photos are often taken with long lenses
+function inAir(i){const p=PHOTOS[i];if(!p)return false;const v=VIEWS[p.u];return v&&v.air!=null?!!v.air:!!p.fly}   // per view; default from the photo list
+function maxFt(i){return inAir(i)?1000:300}
+// height angle limits: in the air anything from straight below to straight above; on the ground the camera stays at least 1 ft
+// (full scale) above the ground, which the model's centre sits ~3.7 ft over, so the floor depends on the distance
+const GROUND_Y=-77, FT_MM=12*25.4/32;
+function elMinGround(ft){return Math.asin(Math.max(-1,Math.min(1,(GROUND_Y+FT_MM-CY)/(ft*FT_MM))))*180/Math.PI}
+function elRange(i,ft){return inAir(i)?[-89,89]:[elMinGround(ft),60]}   // in-flight photos are often taken with long lenses
 function groundPitch(){const L=LANDMARKS.landmarks.reduce((m,l)=>(m[l.id]=l,m),{}),tw=L.tw_bottom.world,a=L['R.tire'].worldK[0],b=L['L.tire'].worldK[0];
   return +(Math.atan2(tw[1]-(a[1]+b[1])/2,(a[2]+b[2])/2-tw[2])*180/Math.PI).toFixed(1)}
-function holdShow(){const n=$('holdpv');if(!n)return;const v=curPhoto>=0?VIEWS[PHOTOS[curPhoto].u]:null;n.value=v&&v.holdPitch!=null?v.holdPitch:''}
+function holdShow(){const n=$('holdpv');if(!n)return;const v=curPhoto>=0?VIEWS[PHOTOS[curPhoto].u]:null;n.value=v&&v.holdPitch!=null?v.holdPitch:'';
+  const b=$('holdgnd');if(b){const a=curPhoto>=0&&inAir(curPhoto);b.textContent=a?'in air':'on ground';b.setAttribute('aria-pressed',String(!a))}}
 function holdSet(){if(curPhoto<0)return;const n=$('holdpv'),s=n.value.trim();let val=null;
   if(s!==''){val=parseFloat(s);if(!isFinite(val)){status('Hold pitch: type a number of degrees, or leave it blank to let the solver fit pitch.');holdShow();return}val=Math.max(-20,Math.min(30,val));n.value=val}
   editView(curPhoto,v=>{if(val==null)delete v.holdPitch;else{v.holdPitch=val;v.pitch=val}});if(val!=null)applyPhotoCam(curPhoto);
@@ -571,9 +581,10 @@ function initPoints(){
    pinShow()},
     onSolve:solvePoints});
   {const panel=document.querySelector('#ppbox .pp-panel'),d=document.createElement('div');d.className='pp-hold';
-   d.innerHTML='<label for="holdpv" title="Optional. Type a nose-up angle to keep it fixed and fit only the camera; leave blank and the solver fits pitch too. Camera height and nose pitch trade off in a matched-points fit, so for a parked airplane holding its ground attitude gives a truer pose.">Hold pitch</label> <input type="text" id="holdpv" inputmode="decimal" placeholder="free" aria-label="Held pitch in degrees; blank lets the solver fit it"> ° <button type="button" id="holdgnd" title="Fill in the model\'s attitude sitting on its main wheels and tail wheel">on ground</button> <button type="button" id="holdclr" title="Clear: let the solver fit pitch">×</button>';
+   d.innerHTML='<label for="holdpv" title="Optional. Type a nose-up angle to keep it fixed and fit only the camera; leave blank and the solver fits pitch too. Camera height and nose pitch trade off in a matched-points fit, so for a parked airplane holding its ground attitude gives a truer pose.">Hold pitch</label> <input type="text" id="holdpv" inputmode="decimal" placeholder="free" aria-label="Held pitch in degrees; blank lets the solver fit it"> ° <button type="button" id="holdgnd" title="Where the airplane is in this photo. On ground: pitch held at the model\'s sitting attitude, camera up to 300 ft away. In air: pitch free, camera up to 1000 ft away (long lenses). Click to switch.">on ground</button> <button type="button" id="holdclr" title="Clear: let the solver fit pitch">×</button>';
    panel.appendChild(d);$('holdpv').addEventListener('change',holdSet);$('holdpv').addEventListener('keydown',e=>{if(e.key==='Enter')$('holdpv').blur()});
-   $('holdgnd').addEventListener('click',()=>{$('holdpv').value=groundPitch();holdSet()});$('holdclr').addEventListener('click',()=>{$('holdpv').value='';holdSet()});holdShow()}
+   $('holdgnd').addEventListener('click',()=>{if(curPhoto<0)return;const air=!inAir(curPhoto);editView(curPhoto,v=>{v.air=air;if(!air&&v.ft>300)v.ft=300});
+     $('holdpv').value=air?'':groundPitch();holdSet();applyPhotoCam(curPhoto);holdShow();status(air?'In air: pitch free, camera up to 1000 ft.':'On ground: pitch held at '+groundPitch()+'°, camera up to 300 ft.')});$('holdclr').addEventListener('click',()=>{$('holdpv').value='';holdSet()});holdShow()}
   ppUI.setPhotoActive(false)}
 function initPhotoCam(){
   for(const k of ['az','el','ft','roll','pitch'])$('pc_'+k).addEventListener('input',e=>{if(curPhoto<0)return;const val=+e.target.value,side=camOf(curPhoto).az>=0;editView(curPhoto,v=>{v[k]=val});applyPhotoCam(curPhoto)});
