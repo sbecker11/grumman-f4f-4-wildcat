@@ -142,3 +142,19 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .posrow{flex-wrap:nowrap;align-items:flex-end}.posrow .seg{flex:none}.posrow .slide{flex:1 1 0;min-width:0}
 /* Ctrl held: the mouse only moves the camera, so nothing over the canvas takes it */
 #view.camonly{cursor:move!important}#view.camonly *:not(canvas){pointer-events:none!important}
+/* part labels */
+#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#view .rodlbl.rod{border-color:#7dff5a}#view .rodlbl.hov{background:#ffd9a8;border-color:#ff9a1f;color:#1a0f00}#view .rodlbl[aria-pressed="true"]{background:#ff9a1f;border-color:#fff;color:#1a0f00}#view .rodlbl[aria-pressed="true"].hov{background:#ffb95e;box-shadow:0 0 0 2px #fff}#view .rodlbl:focus-visible{outline:2px solid #00e5ff;outline-offset:1px}
+/* messages while a geometry loads, and the frame before there is one */
+#vstatus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;max-width:80%;padding:9px 16px;border-radius:10px;background:rgba(6,32,63,.94);border:1px solid #8fd0ff;color:#fff;font-weight:600;text-align:center;pointer-events:none}#vstatus[hidden]{display:none}#vstatus.bad{border-color:#ff8a73;background:rgba(80,16,20,.95)}
+.nomodel [inert]{opacity:.45}
+/* where parts touch the wheel well, on the gear position slider: a yellow band over the stretch and a diamond at its worst point */
+.diamond.hit{background:#ffd21f;border:1px solid #7a5c00;z-index:1}.diamond.hit:hover,.diamond.hit:focus-visible,.diamond.hit.near{background:#ffe566}
+.hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#ffd21f;opacity:.75;pointer-events:none}
+/* the selected part on its own */
+.partview{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.partview h2{font-size:15px;margin:0 0 8px}
+.pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}}
+.pvstage{position:relative;height:260px;border-radius:12px;overflow:hidden;background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.13) 1px,transparent 1px);background-size:20px 20px}
+#pvcv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.pvtag{position:absolute;left:10px;top:10px;padding:2px 9px;border:1px solid #fff;border-radius:5px;background:#ff9a1f;color:#1a0f00;font-weight:600;font-size:13px;pointer-events:none}.pvtag[hidden]{display:none}
+#pvinfo{margin:0;font-size:14px;align-self:center}#pvinfo dt{font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}#pvinfo dd{margin:1px 0 10px}

@@ -4,5 +4,82 @@
  "name": "Keel slider (experiment)",
  "title": "Keel slider",
  "subtitle": "experiment: keel slider",
- "intro": "<b>Experiment, not the main design.</b> Both legs' lower pivots ride on one keel slider: a short drawer that slides straight down out of a fixed, front-and-back pair of slotted guides on the keel web. A short drive arm on the right sheave shaft works a rigid rod down to the slider's top centre pin, so the slider rises 11.3 mm (14.21 in full scale) as the gear retracts. With the gear up, the slider, the guides and the keel web are all inside the fuselage, with nothing below the belly; with the gear down, the slider hangs below the belly where the photo shows the lower pivots. The triangular covers and the spine web are gone: the lower tubes are plain links, and the sheave shafts A run in the round bulkhead."
+ "intro": "<b>Experiment, not the main design.</b> Both legs' lower pivots ride on one keel slider: a short drawer that slides straight down out of a fixed, front-and-back pair of slotted guides on the keel web. A short drive arm on the right sheave shaft works a rigid rod down to the slider's top centre pin, so the slider rises 11.3 mm (14.21 in full scale) as the gear retracts. With the gear up, the slider, the guides and the keel web are all inside the fuselage, with nothing below the belly; with the gear down, the slider hangs below the belly where the photo shows the lower pivots. The triangular covers and the spine web are gone: the lower tubes are plain links, and the sheave shafts A run in the round bulkhead.",
+ "parts": {
+  "A": {
+   "material": "Shaft through the drive crank arm"
+  },
+  "AH": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "H": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "OL": {
+   "material": "Tube with printed resin ends (experiment)"
+  },
+  "D4J1": {
+   "material": "Printed resin, not ordered (experiment)",
+   "note": "One side of the upper frame, which is a single printed part"
+  },
+  "D4": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J1": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J2": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J3": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "D3": {
+   "material": "Wire or rod; not chosen yet"
+  },
+  "KN": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "LT": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "HB": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "WH": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "SH": {
+   "material": "Not chosen yet (drawn as brass)"
+  },
+  "axle": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "plate_aft": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "keel_e7": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "D4J2": {
+   "material": "Printed resin, not ordered (experiment)",
+   "note": "One side of the upper frame, which is a single printed part"
+  },
+  "J1J2": {
+   "material": "Printed resin, not ordered (experiment)",
+   "note": "One side of the upper frame, which is a single printed part"
+  },
+  "SA": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "SR": {
+   "material": "Printed resin, not ordered (experiment)"
+  },
+  "SC": {
+   "material": "Wire or rod; not chosen yet"
+  },
+  "SG": {
+   "material": "Wire or rod; not chosen yet"
+  }
+ }
 }

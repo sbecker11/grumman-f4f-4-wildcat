@@ -4,5 +4,86 @@
  "name": "Square-ended knee (experiment)",
  "title": "Square-ended knee, locked straight when parked",
  "subtitle": "experiment: square-ended knee",
- "intro": "<b>Experiment, not the main design.</b> When the airplane is parked, each drive rod and the top of its oleo butt square against each other in one straight line, so the weight puts no twist on the shafts. The hinge sits outside both rods, on the outboard side: the knee folds inward as the gear comes up, and cannot bend outward. The motion starts on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured."
+ "intro": "<b>Experiment, not the main design.</b> When the airplane is parked, each drive rod and the top of its oleo butt square against each other in one straight line, so the weight puts no twist on the shafts. The hinge sits outside both rods, on the outboard side: the knee folds inward as the gear comes up, and cannot bend outward. The motion starts on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
+ "parts": {
+  "A": {
+   "material": "1/16 in brass shaft, cross-pinned with 1/32 in steel music wire"
+  },
+  "AH": {
+   "material": "Not ordered yet; brass suggested, because resin would bend too much"
+  },
+  "H": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "OL": {
+   "material": "3/32 in and 1/16 in tube, printed resin ends, stainless steel spring inside",
+   "note": "Needs a new square top; the foot is the ordered part"
+  },
+  "D4J1": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  },
+  "D4": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J1": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J2": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J3": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "D3": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "KN": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "LT": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "HB": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "WH": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "SH": {
+   "material": "Brass rod, 1/16 in"
+  },
+  "SP": {
+   "material": "Styrene sheet, three layers of 0.030 in"
+  },
+  "WS": {
+   "material": "Styrene sheet, 0.030 in"
+  },
+  "axle": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "plate_aft": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "keel_e7": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "c36": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "D4J2": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  },
+  "J1J2": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  },
+  "DR": {
+   "material": "Not chosen yet (drawn as brass)"
+  },
+  "CO": {
+   "material": "Cord, 0.3 mm thick; type not chosen yet"
+  }
+ }
 }

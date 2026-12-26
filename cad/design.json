@@ -4,5 +4,93 @@
  "name": "Current design (ordered parts)",
  "title": "F4F gear, 1:32 build parts in motion",
  "subtitle": "with fully articulated landing gear",
- "intro": "The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured."
+ "intro": "The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
+ "parts": {
+  "A": {
+   "material": "1/16 in brass shaft, cross-pinned with 1/32 in steel music wire"
+  },
+  "AH": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "H": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "OL": {
+   "material": "3/32 in and 1/16 in tube, printed resin ends, stainless steel spring inside"
+  },
+  "D4J1": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  },
+  "D4": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J1": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J2": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "J3": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "D3": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "KN": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "LT": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "HB": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "WH": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "SH": {
+   "material": "Brass rod, 1/16 in"
+  },
+  "SP": {
+   "material": "Styrene sheet, three layers of 0.030 in"
+  },
+  "WS": {
+   "material": "Styrene sheet, 0.030 in"
+  },
+  "GR": {
+   "material": "Brass, module 0.2, 20 teeth"
+  },
+  "LP": {
+   "material": "Steel music wire, 0.039 in",
+   "size": "20 mm (0.787 in) long, plus a 4 mm bent handle"
+  },
+  "LU": {
+   "material": "Styrene sheet, three layers of 0.030 in"
+  },
+  "LD": {
+   "material": "Styrene sheet, three layers of 0.030 in",
+   "size": "Two pads, 5 × 5 × 2.29 mm (0.197 × 0.197 × 0.090 in) each"
+  },
+  "axle": {
+   "material": "Steel music wire, 0.039 in"
+  },
+  "plate_aft": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "keel_e7": {
+   "material": "Printed resin (Tough Resin, SLA)"
+  },
+  "c36": {
+   "material": "Part from the Trumpeter kit"
+  },
+  "D4J2": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  },
+  "J1J2": {
+   "material": "Printed resin (Tough Resin, SLA)",
+   "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
+  }
+ }
 }

@@ -1,15 +1,10 @@
-// The 3D viewer, the same for every gear design. It draws whichever geometry file the page has loaded (GEAR, from docs/gear-data/).
+// Draws one gear geometry (GEAR, from docs/gear-data/) in the page's frame, the same way for every design. See shell.js for the frame.
 // Edit here, in cad/viewer/, then run cad/build_animation.py to write docs/gear-viewer.js and docs/gear-viewer.css.
-// Dark theme when the system asks for it, and also when Chrome's "auto dark mode" would repaint the page: that flattens the
-// selected buttons, so the page switches to its own dark colours and opts out ("only" in color-scheme).
-(()=>{const h=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)'),t=document.createElement('div');
- t.style.cssText='display:none;background-color:canvas;color-scheme:light';h.appendChild(t);const forced=getComputedStyle(t).backgroundColor!=='rgb(255, 255, 255)';t.remove();
- const set=()=>h.classList.toggle('dark',q.matches||forced);set();q.addEventListener('change',set)})();
-document.title=GEAR.title+' · F4F gear';
-document.body.insertAdjacentHTML('afterbegin',__MARKUP__.replace(/{{(\w+)}}/g,(_,k)=>GEAR.fromFile?String(GEAR[k]||'').replace(/<[^>]*>/g,'').replace(/[<>&]/g,''):GEAR[k]));
-__SOLVE_JS__
-__PP_JS__
-const KIT_DATA=__KIT__;
+function drawGear(GEAR,life){
+// everything this drawing starts outside its own elements ends with it, when another geometry takes its place (life.ends)
+const abort=new AbortController(),until=o=>Object.assign({},typeof o==='object'?o:{capture:!!o},{signal:abort.signal});life.ends.push(()=>abort.abort());
+const addEventListener=(t,f,o)=>window.addEventListener(t,f,until(o)),onDocument=(t,f,o)=>document.addEventListener(t,f,until(o));
+const requestAnimationFrame=f=>window.requestAnimationFrame(t=>{if(!life.dead)f(t)});
 const D=GEAR.data, LANDMARKS=GEAR.landmarks;   // the loaded geometry file (docs/gear-data/*.js); everything else here is the same for every design
 const $=i=>document.getElementById(i);
 const nice=s=>partName(s);
@@ -388,8 +383,8 @@ function holdSet(){if(curPhoto<0)return;const n=$('holdpv'),s=n.value.trim();let
   status(val==null?'Pitch is free: the solver fits it.':`Pitch held at ${val}°: the solver fits only the camera.`);
   if(Object.keys(ppUI.getPoints()).length>=4)ppUI.solve()}
 function initPoints(){
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pc_copyname,#pc_reset,#pc_save,#pc_undo,#fitph,.pp-btn');if(!b||b.disabled)return;b.classList.remove('btnflash');void b.offsetWidth;b.classList.add('btnflash')});
-  document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('btnflash'))e.target.classList.remove('btnflash')});   // these buttons flash when clicked
+  onDocument('click',e=>{const b=e.target.closest&&e.target.closest('#pc_copyname,#pc_reset,#pc_save,#pc_undo,#fitph,.pp-btn');if(!b||b.disabled)return;b.classList.remove('btnflash');void b.offsetWidth;b.classList.add('btnflash')});
+  onDocument('animationend',e=>{if(e.target.classList&&e.target.classList.contains('btnflash'))e.target.classList.remove('btnflash')});   // these buttons flash when clicked
   {const sv=$('lmov');sv.addEventListener('pointerdown',e=>{const sc=e.target.closest('circle[data-sid]');if(sc){e.stopPropagation();e.preventDefault();const id=sc.dataset.sid;lmSel=lmSel==='s:'+id?null:'s:'+id;$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Solved point: '+LMI[id].name;$('hovline').append(b,' · where the model puts it with this camera');sv.dataset.h='';return}
      const c=e.target.closest('circle[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();
      lmSel=lmSel===c.dataset.id?null:c.dataset.id;const l=LMI[c.dataset.id];$('hovline').innerHTML='';const b=document.createElement('b');b.textContent='Model point: '+l.name;$('hovline').append(b);sv.dataset.h=''})}   // click a model point: its name shows (also with labels hidden); click again to let it go
@@ -465,8 +460,6 @@ let rodNames=true;const nmOn=new Set(),nmBtn={};let nmSide='R';   // the selecte
 let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
 
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
-{const s=document.createElement('style');s.textContent=`#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-#view .rodlbl.rod{border-color:#7dff5a}#view .rodlbl.hov{background:#ffd9a8;border-color:#ff9a1f;color:#1a0f00}#view .rodlbl[aria-pressed="true"]{background:#ff9a1f;border-color:#fff;color:#1a0f00}#view .rodlbl[aria-pressed="true"].hov{background:#ffb95e;box-shadow:0 0 0 2px #fff}#view .rodlbl:focus-visible{outline:2px solid #00e5ff;outline-offset:1px}`;document.head.appendChild(s)}
 const nmMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
 const selMat=nmMat(0xff8a00,.8),selHovMat=nmMat(0xffb347,.95),nmHovMat=nmMat(0xffc985,.65),boxG=new THREE.BoxGeometry(1,1,1),cylG=new THREE.CylinderGeometry(1,1,1,28);
 const nmKey=(n,s)=>n.includes('.')?n:s+'.'+n,nmMesh=(n,s='R')=>byName[nmKey(n,s)];
@@ -475,7 +468,9 @@ const bbOf=n=>{const g=nmMesh(n).geometry;if(!g.boundingBox)g.computeBoundingBox
 const midOf=(n,s)=>bbOf(n).getCenter(new THREE.Vector3()).applyMatrix4(nmMesh(n,s).matrix);
 const both=mk=>({R:mk('R'),L:mk('L')});
 // highlights: the part's own shape; a bar between two pivots on the frame's front and back plates; a pin along the fore-and-aft direction
-const shapeSel=ns=>both(s=>{const src=ns.map(n=>nmMesh(n,s)),ms=src.map(m=>selMesh(m.geometry));return{ms,put:()=>ms.forEach((m,i)=>m.matrix.copy(src[i].matrix))}});
+const shapeSel=ns=>both(s=>{const src=ns.map(n=>nmMesh(n,s)),ms=src.map(m=>selMesh(m.geometry));return{ms,put:()=>ms.forEach((m,i)=>{m.matrix.copy(src[i].matrix);if(!src[i].visible)m.visible=false})}});
+const fixSel=ns=>both(s=>{const src=ns.map(n=>byName['F.'+n+(s==='R'?'_1':'_-1')]||(s==='R'?byName['F.'+n]:null)).filter(Boolean),ms=src.map(m=>selMesh(m.geometry));   // parts fixed in the fuselage: a left and right pair, or one in the middle
+ return{ms,src,put:()=>ms.forEach((m,i)=>{m.matrix.copy(src[i].matrix);if(!src[i].visible)m.visible=false})}});
 const barSel=(a,b)=>both(s=>{const ms=RODS.upper.map(()=>selMesh(boxG));return{ms,put:P=>{const p=P[a],q=P[b],dx=q[0]-p[0],dz=q[1]-p[1],B=bodyMatrix([(p[0]+q[0])/2,(p[1]+q[1])/2],Math.atan2(dz,dx),s);
   ms.forEach((m,i)=>m.matrix.copy(B).multiply(T3(0,rodY[RODS.upper[i]],0)).multiply(S3(Math.hypot(dx,dz)+1.6,1.0,1.9)))}}});
 const pinSel=(ns,at,r=1.35)=>both(s=>{const ms=ns.map(()=>selMesh(cylG));return{ms,put:P=>{const f=at(P,s);ns.forEach((n,i)=>{const b=bbOf(n);ms[i].matrix.copy(f).multiply(T3(0,(b.min.y+b.max.y)/2,0)).multiply(S3(r,b.max.y-b.min.y+0.4,r))})}}});
@@ -500,15 +495,26 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
  ['WH','Wheel',['wheel'],0,()=>{const v=midOf('wheel');v.y-=8;return v},shapeSel(['wheel'])]];
 if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.darm'),shapeSel(['S.darm'])],['SC','Slider arm-to-rod pivot',['slider'],0,()=>midOf('S.pin_Cp'),pinSel(['S.pin_Cp'],onPin('S.pin_Cp'))],
  ['SR','Slider rod',['slider'],1,()=>midOf('S.rod'),shapeSel(['S.rod'])],['SG','Slider centre pivot',['slider'],0,()=>midOf('S.pin_G'),pinSel(['S.pin_G'],onPin('S.pin_G'))]);
-const nmShown=id=>NM.find(n=>n[0]===id)[2].some(k=>rodOn[k]);
+// the parts behind the backplane, whichever this design has
+const NM_REAR=[['SH','Sheave shaft',['shaft_A']],['SP','Shaft plate',['plate_shaft']],['WS','Shaft washer',['shaft_washer']],['GR','Shaft gear',['gear']],['DR','Cord drum',['drum']],['CO','Drum cord',['shaft_cord']],
+ ['LP','Lock pin',['shaft_lock_down','shaft_lock_up']],['LU','Lock-pin plate, gear up',['plate_lock_up']],['LD','Lock-pin plate, gear down',['plate_lock_down']]];
+const nmSpot=m=>{if(m.userData.spot)return m.userData.spot;const g=m.geometry,a=g.attributes.position,b=new THREE.Box3(),l=new THREE.Box3(),v=new THREE.Vector3();let mid=false;   // where its line points: its middle, or if that is a gap between two pieces, the left piece's
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);b.expandByPoint(v);if(v.x>0)l.expandByPoint(v)}
+  const ix=g.index;for(let i=0;i<ix.count&&!mid;i+=3){const x=[0,1,2].map(j=>a.getX(ix.getX(i+j)));mid=Math.min(...x)<=0&&Math.max(...x)>=0}
+  return m.userData.spot=(!mid&&b.min.x<0&&b.max.x>0?l:b).getCenter(new THREE.Vector3())};
+for(const [id,t,ns] of NM_REAR){const sel=fixSel(ns),src=sel.R.src;if(!src.length)continue;const seen=()=>src.find(m=>m.visible);
+  NM.push([id,t,['wheel'],0,()=>{const m=seen()||src[0];return nmSpot(m).clone().applyMatrix4(m.matrix)},sel,seen])}
+const nmVis=n=>n[2].some(k=>rodOn[k])&&(!n[6]||!!n[6]()),nmShown=id=>nmVis(NM.find(n=>n[0]===id));
 // which rod or pivot a model part belongs to; on a rod, near a pivot (its eye) means the pivot
 const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foot:['H','J1'],oleo_piston:['H','J1'],y4_aft:['D4','J1','J2'],y4_fore:['D4','J1','J2'],y3_aft:['D3','J3'],y3_fore:['D3','J3'],bracket:['J2','J3']},
- NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'A',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
+ NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',plate_lock_down:'LD',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
-  if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else if(side==='S')side='R';q=n.replace(/_(-?1|L|R)$/,'')}
-  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]]};if(NM_PIN[q]&&(m[1]!=='F'||q==='shaft_A')&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
-function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShown(b.id)?{id:b.id,side:b.side}:null;
+  if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else side='R';q=n.replace(/_(-?1|L|R)$/,'')}
+  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]]};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
+function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObject(o,false)[0];
+  if(b.id==='SH'&&h){const y=h.point.clone().applyMatrix4(bodyMatrix([0,0],0,'R').invert()).y;if(Math.abs(y-rodY.crank)<1.3)return{id:'A',side:b.side}}   // the shaft's end inside the crank is pivot A
+  if(b.id)return nmShown(b.id)?{id:b.id,side:b.side}:null;
   const P=D.poses[Math.round(st.k)],inv=bodyMatrix([0,0],0,b.side).invert(),xz=v=>{const q=v.clone().applyMatrix4(inv);return[q.x,q.z]};
   const at={A:()=>P.crank,D4:()=>P.yoke4,J1:()=>P.ofoot,J2:()=>P.bracket,D3:()=>P.yoke3,H:()=>xz(midOf('pin_H',b.side)),J3:()=>xz(midOf('pin_Q_aft',b.side))},E=b.ends.map(e=>[e,at[e]()]);
   if(h){const p=xz(h.point);let best=null,bd=1/0;for(const [e,c] of E){const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(d<1.25&&nmShown(e))return{id:e,side:b.side}}
@@ -517,7 +523,7 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShow
   return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
-addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
+addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
 function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id,h.side);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
@@ -527,14 +533,15 @@ for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='bu
 function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
   if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
   nmHov=nmLbl?{id:nmLbl,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
-  for(const [id,,kinds,rod,pos,sel] of NM){const show=kinds.some(k=>rodOn[k]);
+  const vw=$('view'),W=vw.clientWidth,H=vw.clientHeight,px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
+  for(const n of NM){const [id,,,rod,pos,sel]=n,show=nmVis(n);
     for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&(s==='R'||nmHov.side==='L'),on=nmOn.has(id)&&(s==='R'||nmSide==='L'),v=show&&(on||hv);   // a right-leg part ('L') lights up with its left twin; a left-leg part lights up alone
      for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
     nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
-    if(rodNames&&modelOn&&show)L.push({id,rod,v:pos(P,c)})}
+    if(rodNames&&modelOn&&show){const v=pos(P,c),p=px(v);if(p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8)L.push({id,rod,v,p})}}   // parts out of the window need no label
   const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
-  if(L.length){const el=$('view'),W=el.clientWidth,H=el.clientHeight,px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]},GAP=Math.min(20,(H-40)/L.length);
-    for(const l of L){l.p=px(l.v);const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
+  if(L.length){const GAP=Math.min(20,(H-40)/L.length);
+    for(const l of L){const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
     L.sort((a,b)=>a.p[1]-b.p[1]);
     const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
     const wr=wv.clone();wr.x=-wr.x;const flip=px(wv)[0]<px(wr)[0]-20,X=[px(wv.clone().addScaledVector(r,flip?-1:1))[0],...L.map(l=>l.p[0])];   // seen from behind, the model's left leg is on the left of the screen, and so are its labels
@@ -600,6 +607,7 @@ function update(){
   for(const m of locks)m.visible=k>=m.userData.vis[0]&&k<=m.userData.vis[1];
   $('pos').value=k;
   for(const [id,kk] of Object.entries(KEYS()))if(id!=='posA')$(id).classList.toggle('at',k===kk);
+  for(const d of update.hits||[])d.classList.toggle('at',k===d._k);
   {const d=$('posA');d.classList.toggle('at',k===D.NL);                       // lit while the gear sits at A
    if(update.pk!==undefined&&(update.pk-D.NL)*(k-D.NL)<0){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}   // flash when the gear passes A
    if(update.pk!==undefined&&k!==update.pk)update.dir=Math.sign(k-update.pk);  // +1 toward gear-up (takeoff), -1 toward the ground (landing)
@@ -707,7 +715,13 @@ view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lm
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // red diamonds: on ground, in flight
-{const wrap=document.querySelector('.posw'),ds=['posG','posA','posF'].map($);   // a diamond lights up when the cursor comes within 16 px of it
+// yellow: where the gear cuts into the wheel-well edge. Each stretch of the swing with contact gets a band and, at its worst position, a diamond to jump there
+const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + (100% - 18px) * ${k/D.N})`,size=k=>WH.hits[k][0].reduce((a,[i,j])=>a+j-i+1,0),pct=k=>k<=D.NL?'on the ground':'retracting '+Math.round((k-D.NL)/(D.N-D.NL)*100)+'%';let a=-1;
+ for(let k=0;k<=D.N+1;k++){const on=k<=D.N&&size(k)>0;if(on&&a<0)a=k;if(!on&&a>=0){const b=k-1;let m=a;const who=new Set();for(let i=a;i<=b;i++){if(size(i)>size(m))m=i;WH.hits[i][1].forEach(n=>who.add(n))}
+  const s=document.createElement('span');s.className='hitband';s.style.left=at(a);s.style.width=`calc((100% - 18px) * ${(b-a)/D.N})`;
+  const d=document.createElement('button');d.type='button';d.className='diamond hit';d.style.left=at(m);d.title=d.ariaLabel='Jump to: the gear cuts into the wheel-well edge ('+(a===b?pct(a):pct(a)+' to '+pct(b).replace('retracting ',''))+'): '+[...who].join(', ');d._k=m;
+  d.addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=m;update()});w.append(s,d);hitDs.push(d);a=-1}}}
+{const wrap=document.querySelector('.posw'),ds=[...['posG','posA','posF'].map($),...hitDs];   // a diamond lights up when the cursor comes within 16 px of it
  const near=e=>{for(const d of ds){const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;d.classList.toggle('near',Math.hypot(e.clientX-cx,(e.clientY-cy)*0.5)<16)}};
  wrap.addEventListener('pointermove',near);wrap.addEventListener('pointerleave',()=>ds.forEach(d=>d.classList.remove('near')))}
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
@@ -722,7 +736,7 @@ PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.text
 $('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
 initBgEvents();initPhotoCam();initPoints();
 addEventListener('resize',resize);
-new ResizeObserver(resize).observe($('view'));
+{const ro=new ResizeObserver(resize);ro.observe($('view'));life.ends.push(()=>ro.disconnect())}
 let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
@@ -730,15 +744,61 @@ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   const glow=[...new Set([nmLbl?null:hov,sel].filter(o=>o&&!nmBase(o)))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
   alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM();updUndoUI()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 for(const e of document.querySelectorAll('[data-needs]'))e.hidden=!Object.values(D.fixed).some(p=>p.kind===e.dataset.needs);
-$('pos').max=D.N;
+update.hits=hitDs;$('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
 
+// ---- the selected part on its own, below the legend: in 3D, with its label, material and size. Empty when nothing is selected
+{const cv=$('pvcv'),tag=$('pvtag'),info=$('pvinfo'),INFO=GEAR.parts||{};let R2=null,sc=null,c2=null,o2=null,grp=null,shownKey='',dirty=false,live=null,rad=1;
+ const SW=S.clone(),in3=v=>v.toFixed(3),n2=v=>String(+v.toFixed(2)),mm=v=>n2(v)+' mm ('+in3(v/25.4)+' in)',mms=a=>a.map(n2).join(' × ')+' mm ('+a.map(v=>in3(v/25.4)).join(' × ')+' in)';
+ const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
+ const box=m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getSize(new THREE.Vector3())},gap=(P,a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
+ const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:RODS.oleo.map(n=>'R.'+n),D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
+  J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G']};
+ function pieces(id){const n=NM.find(x=>x[0]===id);return n[6]?n[5].R.src.filter(m=>m.visible||id!=='LP').slice(0,1):PIECES[id].map(k=>byName[k]).filter(Boolean)}
+ function sizes(id,ms){const P=D.poses,b=box(ms[0]),out=[];                       // [name, text] rows, measured from the model itself
+  if(INFO[id]&&INFO[id].size)out.push(['Size',INFO[id].size]);
+  else if(id==='A')out.push(['Shaft','Ø '+mm(b.x+.01)]);
+  else if(id==='OL'){const g=P.map(p=>gap(p,'oleo','ofoot')),t=box(byName['R.oleo_tube']),q=box(byName['R.oleo_piston']);out.push([squareTop?'Square top to J1, extended':'H to J1, extended',mm(Math.max(...g))],['With the airplane’s weight on it',mm(g[0])],['Cylinder','Ø '+mms([t.z,t.x])],['Piston and core','Ø '+mms([q.z,q.x])])}
+  else if(id==='AH')out.push([squareTop?'A to its square end':'Pivot to pivot (A to H)',mm(rodLen)],['Overall',mms([b.x,b.z,b.y])]);
+  else if(Array.isArray(LONG[id])){out.push(['Pivot to pivot',mm(gap(P[0],...LONG[id]))],['Whole frame, overall',mms([b.x,b.z,b.y])])}
+  else if(id==='LT'||id==='KN'){const Q=ctrOf('pin_Q_aft'),a=P[0][id==='LT'?'yoke3':'bracket'];out.push(['Pivot to pivot',mm(Math.hypot(Q[0]-a[0],Q[1]-a[1]))],['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))])}
+  else if(id==='CO')out.push(['Length between the drums',mm(Math.hypot(b.x,b.z))]);
+  else if(ROUND.has(id)){const pin=/pin|shaft_(A|D3)/.test(ms[0].userData.key)?.01:0;out.push(['Diameter',mm(b.x+pin)],[id==='WH'||id==='HB'||id==='GR'||id==='WS'||id==='DR'?'Width':'Length',mm(b.y)])}   // wires are drawn 0.01 mm thin so they never count as touching their holes
+  else out.push(['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))]);return out}
+ const squareTop=Math.abs(rodLen-(()=>{const p=D.poses[0],m=byName['R.pin_H'].geometry;if(!m.boundingBox)m.computeBoundingBox();const c=m.boundingBox.getCenter(new THREE.Vector3());return Math.hypot(c.x,c.z)})())>.05;   // the hinge H is off the drive rod's end: a square-ended knee
+ function ctrOf(n){const m=byName['R.'+n].geometry;if(!m.boundingBox)m.computeBoundingBox();const c=m.boundingBox.getCenter(new THREE.Vector3()),a=D.poses[0].bracket,cs=Math.cos(a[2]),s=Math.sin(a[2]);return[cs*c.x-s*c.z+a[0],s*c.x+cs*c.z+a[1]]}
+ function start(){R2=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R2.setClearColor(0,0);R2.setPixelRatio(Math.min(devicePixelRatio,2));sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x56657a,.8));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,6,8);sc.add(l);
+  c2=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);o2=new THREE.OrbitControls(c2,cv);o2.enableDamping=true;o2.minZoom=.4;o2.maxZoom=12;o2.addEventListener('change',()=>dirty=true);fit2();
+  life.ends.push(()=>{o2.dispose();R2.dispose();R2.forceContextLoss()})}
+ function fit2(){if(!R2)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R2.setSize(w,h,false);const a=w/h,k=rad*1.12/Math.min(1,a);c2.left=-k*a;c2.right=k*a;c2.top=k;c2.bottom=-k;c2.updateProjectionMatrix();dirty=true}
+ {const ro=new ResizeObserver(fit2);ro.observe(cv);life.ends.push(()=>ro.disconnect())}
+ const tone=(m,on)=>{const c=(m.userData.base&&m.userData.base.color||new THREE.Color(0x9cc8ff)).clone();return m.userData.key&&/\.wheel$/.test(m.userData.key)?new THREE.MeshLambertMaterial({color:0x2b5f9c,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:on?0xff8a00:c,side:THREE.DoubleSide,transparent:on===false,opacity:on===false?.45:1})};
+ function place(){if(!live)return;const inv=live.src[0].matrix.clone().invert();live.src.forEach((m,i)=>live.out[i].matrix.copy(SW).multiply(inv).multiply(m.matrix))}   // laid out along the first piece's own axes, so it keeps still while the gear moves
+ function show(id,ms,label,rows){if(!R2)start();if(grp)drop();grp=new THREE.Group();live={src:ms,out:[]};const bar=Array.isArray(LONG[id])?LONG[id]:null;
+  for(const m of ms){const x=new THREE.Mesh(m.geometry,tone(m,bar?false:undefined));x.matrixAutoUpdate=false;const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,28),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));x.add(e);grp.add(x);live.out.push(x)}
+  place();
+  if(bar)NM.find(n=>n[0]===id)[5].R.ms.forEach(m=>{NM.find(n=>n[0]===id)[5].R.put(D.poses[Math.round(st.k)],'R');const x=new THREE.Mesh(m.geometry,new THREE.MeshLambertMaterial({color:0xff8a00}));x.matrixAutoUpdate=false;x.matrix.copy(SW).multiply(ms[0].matrix.clone().invert()).multiply(m.matrix);x.userData.own=true;grp.add(x)});
+  sc.add(grp);grp.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(grp),c=bb.getCenter(new THREE.Vector3());rad=Math.max(.8,bb.getSize(new THREE.Vector3()).length()/2);
+  o2.target.copy(c);c2.position.copy(c).add(new THREE.Vector3(.55,.5,1).multiplyScalar(100));c2.zoom=1;fit2();o2.update();dirty=true;
+  tag.textContent=label;tag.hidden=false;info.textContent='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;info.append(a,b)}}
+ function drop(){sc.remove(grp);grp.traverse(o=>{if(o.material)o.material.dispose();if(o.isLineSegments)o.geometry.dispose()});grp=null;live=null}
+ function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
+ const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
+ let lastK=-1;
+ function tick(){requestAnimationFrame(tick);const id=[...nmOn][0]||null,o=!id&&sel&&sel.geometry?sel:null,key=id||(o?'~'+(o.userData.key||o.name):'');
+  if(key!==shownKey){shownKey=key;
+   if(!key)empty();
+   else{const ms=id?pieces(id):[o],k=id||(o.userData.key||'').replace(/^[RLFS]\./,''),i=INFO[k]||{},kd=KIND_OF(ms[0]),lab=id?NM.find(n=>n[0]===id)[1]:partName(o.userData.key,o)||'Part';
+    if(!ms.length)empty();else show(id,ms,lab[0].toUpperCase()+lab.slice(1),[['Material',i.material||MAT[kd]||'Not recorded'],...(id?sizes(id,ms):i.size?[['Size',i.size]]:[['Overall',mms(box(o).toArray().sort((x,y)=>y-x))]]),...(i.note?[['Note',i.note]]:[])])}}
+  const kk=Math.round(st.k);if(live&&live.src.length>1&&kk!==lastK){place();grp.updateMatrixWorld(true);dirty=true}lastK=kk;
+  if(R2){o2.update();if(dirty){dirty=false;R2.render(sc,c2)}}}
+ requestAnimationFrame(tick)}
 // ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
 // localStorage 'f4fViewer' holds one readable JSON object:
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit}, buttons: {<button id>: true|false}}
-const VIEWER_KEY='f4fViewer',STATE0=viewerState();
+const STATE0=viewerState();
 function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
@@ -754,24 +814,11 @@ function applyState(s){
   nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;update()}
-let stateLast=null,stateOff=false;
-function saveState(gear){if(stateOff)return;const s=viewerState(stateLast);if(gear)s.gear=gear;stateLast=s;try{localStorage.setItem(VIEWER_KEY,JSON.stringify(s))}catch(_){}}
-try{stateLast=JSON.parse(localStorage.getItem(VIEWER_KEY));if(stateLast&&stateLast.version===1)applyState(stateLast);else stateLast=null}catch(e){console.warn('saved viewer state ignored',e);stateLast=null}
-{let y=null;try{y=sessionStorage.getItem('f4fScroll');sessionStorage.removeItem('f4fScroll')}catch(_){}if(y!==null)scrollTo(0,+y)}
-setInterval(saveState,1000);addEventListener('pagehide',()=>saveState());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});
+let stateLast=readState();
+function saveState(){writeState(stateLast=viewerState(stateLast))}
+if(stateLast)try{applyState(stateLast)}catch(e){console.warn('saved viewer state ignored',e);stateLast=null;applyState(STATE0)}
+{const n=setInterval(saveState,1000);life.ends.unshift(()=>{clearInterval(n);saveState()})}
+addEventListener('pagehide',()=>saveState());onDocument('visibilitychange',()=>{if(document.hidden)saveState()});
 $('vreset').addEventListener('click',()=>{if(curPhoto>=0){$('photosel').value='';$('photosel').dispatchEvent(new Event('change'))}stateLast=null;applyState(STATE0);saveState()});
-// ---- gear geometry dropdown: the files in docs/gear-data, or one picked from disk (same format; kept in this browser until another is picked)
-{const sel=$('gearsel'),inp=$('gearload'),opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};
- for(const g of GEAR_FILES)opt(g.id,g.name);
- if(GEAR.fromFile)opt('file',(GEAR.name||'Geometry')+' (from '+GEAR.fromFile+')');opt('load','Load a geometry file…');sel.value=GEAR.id;
- $('gearfile').textContent=GEAR.fromFile?GEAR.fromFile+', loaded from your computer':'docs/gear-data/'+GEAR.id+'.js';
- const go=id=>{saveState(id);stateOff=true;try{sessionStorage.setItem('f4fScroll',scrollY)}catch(_){}const u=new URL(location.href);u.searchParams.set('gear',id);if(u.href===location.href)location.reload();else location.href=u.href};
- sel.addEventListener('change',()=>{if(sel.value==='load'){sel.value=GEAR.id;inp.value='';inp.click()}else go(sel.value)});
- inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;
-  try{const t=await f.text(),a=t.indexOf('{',Math.max(0,t.indexOf('GEAR='))),g=JSON.parse(t.slice(a).trim().replace(/;$/,''));   // read as data, never run as a script
-   for(const k of ['bodies','fixed','poses','wheel','fus','labels','ground_k'])if(!g.data||!g.data[k])throw Error('it has no "'+k+'"');if(!g.landmarks)throw Error('it has no "landmarks"');
-   g.fromFile=f.name;g.id='file';
-   try{localStorage.setItem('f4fGeometry',JSON.stringify(g))}catch(_){throw Error('it is too big for this browser to keep')}
-   go('file')}
-  catch(e){$('gearfile').textContent='Could not load '+f.name+': '+(e instanceof SyntaxError?'it is not a gear geometry file':e.message)}})}
-window.VIEWER_READY=true;
+life.ends.push(()=>{if(window.ppUI&&ppUI.destroy)ppUI.destroy();window.ppUI=null;ctl.dispose();renderer.dispose();renderer.forceContextLoss()});
+/*TEST*/}
