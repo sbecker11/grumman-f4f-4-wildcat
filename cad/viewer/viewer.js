@@ -454,12 +454,13 @@ function rodCentres(P){                                      // [kind, side, thr
 function drawRods(P){
   for(const [r,ns] of Object.entries(RODS))for(const n of ns)for(const s of ['R','L'])byName[s+'.'+n].visible=rodOn[r];
   for(const m of sliderRod)m.visible=rodOn.slider;
-  const a=rodMarks.geometry.attributes.position;let i=0;if(rodCtr)for(const [r,,p] of rodCentres(P))if(rodOn[r])a.setXYZ(i++,p.x,p.y,p.z);
+  const a=rodMarks.geometry.attributes.position;let i=0;if(rodCtr)for(const [r,side,p] of rodCentres(P))if(rodOn[r]&&side!=='R')   // not on the labelled leg, where the names point at the rods
+    a.setXYZ(i++,p.x,p.y,p.z);
   rodMarks.geometry.setDrawRange(0,i);rodMarks.visible=i>0;a.needsUpdate=true}
 for(const b of document.querySelectorAll('[data-rod]'))b.addEventListener('click',()=>{const r=b.dataset.rod;rodOn[r]=!rodOn[r];b.setAttribute('aria-pressed',rodOn[r]);update()});
 document.querySelector('[data-rod=slider]').hidden=!sliderBar;
 // ---- name labels: every rod and pivot, in a column beside the right wheel. Labels and model parts work as pairs:
-// point at either one and both light up; click either one and both are selected (orange), click again to unselect.
+// point at either one and both light up; click either one and both are selected (orange), click again to unselect. Only one is selected at a time.
 let rodNames=true;const nmOn=new Set(),nmBtn={};let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=true;
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
 {const s=document.createElement('style');s.textContent=`#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
@@ -510,8 +511,9 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShow
     for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const [a,c]=[E[i][1],E[j][1]],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);if(d<bd){bd=d;best=NM_ROD[E[i][0]+'_'+E[j][0]]}}
     return{id:best,side:b.side}}
   return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
-function nmToggle(id){nmOn.has(id)?nmOn.delete(id):nmOn.add(id);nmBtn[id].setAttribute('aria-pressed',nmOn.has(id))}
-function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id)}
+function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
+function nmToggle(id){const on=!nmOn.has(id);nmClear();if(on){nmOn.add(id);if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
+function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
   b.addEventListener('pointerdown',e=>{if(e.button===0)nmToggle(id)});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
@@ -623,7 +625,15 @@ const grabbable=bodies;   // every moving part can be grabbed
 const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
 function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
-function pick(e){if(!modelOn)return null;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+// ---- Ctrl held: the mouse moves only the camera. Dragging orbits even over a part (with Shift: translates), scrolling zooms, and nothing is
+// highlighted, selected, unselected or moved
+let camOnly=false;
+function setCamOnly(on){if(on===camOnly)return;camOnly=on;view.classList.toggle('camonly',on);if(on){hoverTire(null);setHover(null);nmLbl=null;downAt=null}}
+addEventListener('keydown',e=>{if(e.key==='Control')setCamOnly(true)});addEventListener('keyup',e=>{if(e.key==='Control')setCamOnly(false)});addEventListener('blur',()=>setCamOnly(false));
+for(const t of ['pointermove','pointerdown'])addEventListener(t,e=>{if(!drag&&!(t==='pointermove'&&e.buttons))setCamOnly(e.ctrlKey);
+  if(t==='pointerdown'&&camOnly&&view.contains(e.target)){Object.defineProperty(e,'ctrlKey',{value:false});if(e.button===2)Object.defineProperty(e,'button',{value:0})}},{capture:true});   // the orbit controls take Ctrl + drag as translate, and some Mac browsers send Ctrl + click as the right button
+view.addEventListener('contextmenu',e=>{if(e.ctrlKey||camOnly)e.preventDefault()});   // Ctrl + click on a Mac
+function pick(e){if(!modelOn||camOnly)return null;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   const h=ray.intersectObjects(grabbable.filter(o=>o.visible),false)[0];return h?h.object:null}
 let drag=null, hovered=null;
 function hoverTire(side){if(drag)return;if(side===hovered)return;hovered=side;for(const w of wheels)w.userData.outline.visible=(w.userData.side===side)}
@@ -654,7 +664,7 @@ function firstHit(x,y){const r=canvas.getBoundingClientRect();ndc.set((x-r.left)
   const hits=ray.intersectObjects(all,false).filter(h=>!SHELL.includes(h.object.userData.key));
   const solid=hits.find(h=>!h.object.material.transparent)||hits[0];   // click through the see-through plates and webs to what is behind
   return solid?solid.object:null}
-function pickAny(e){if(!modelOn)return null;                                                    // a part under the cursor; thin pins and shafts snap from 2.5 px over another part, 6 px over empty space
+function pickAny(e){if(!modelOn||camOnly)return null;                                                    // a part under the cursor; thin pins and shafts snap from 2.5 px over another part, 6 px over empty space
   const c=firstHit(e.clientX,e.clientY);if(c&&THIN(c))return c;
   for(const rr of (c?[2.5]:[3,6]))for(let i=0;i<8;i++){const a=i*Math.PI/4,o=firstHit(e.clientX+rr*Math.cos(a),e.clientY+rr*Math.sin(a));if(o&&THIN(o))return o}
   if(c)return c;
@@ -683,7 +693,7 @@ view.addEventListener('pointermove',e=>{
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
-view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:true});
+view.addEventListener('pointerdown',e=>{downAt=camOnly?null:[e.clientX,e.clientY]},{capture:true});
 view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){const o=pickAny(e);setSel(o);nmClick(o,e)}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
