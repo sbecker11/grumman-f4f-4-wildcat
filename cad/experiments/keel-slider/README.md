@@ -1,7 +1,7 @@
 # Experiment: keel slider
 
 An experiment, not the main design (that one is in `cad/`, page `docs/cad-animation.html`).
-Page: `docs/cad-animation-keel-slider.html`.
+Page: `docs/cad-animation.html?gear=keel-slider` (geometry file `docs/gear-data/keel-slider.js`).
 
 ## The idea
 
@@ -42,3 +42,7 @@ See the page's chart for the sweep result.
 No triangular covers (dropped Dec 20) and no spine web: the sheave shafts A run in the round bulkhead. Sweep: no overlaps in 116 poses; closest approach 0.15 mm, the designed layer gap.
 
 Tried and rejected: putting each leg's slider shaft D3 directly below its upper-frame pivot D4. Upper frame and lower tube then form a near-parallelogram with a ~5 mm base, which can't turn the wheel far enough to stow it (fits `fit10`–`fit12`: pen 700–4000 vs 3 for the current design; with the strut directions freed by 5° the best fit barely retracts). Open: whether the drive arm should go on a separate jackshaft rather than the sheave shaft.
+
+## In the common airplane
+
+This gear was designed upright, in an older round fuselage. `to_airplane.py` puts the same links into the airplane the other designs use (oval fuselage, 6° lean, 7.2 mm further aft) for the shared page. It was not refitted to that fuselage, so it touches the wheel-well edge over more of the swing than the others, and its overlap sweep was run upright. The belly fairing C36 is left out because the slider comes down through it.

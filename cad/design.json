@@ -1,0 +1,8 @@
+{
+ "id": "current",
+ "order": 1,
+ "name": "Current design (ordered parts)",
+ "title": "F4F gear, 1:32 build parts in motion",
+ "subtitle": "with fully articulated landing gear",
+ "intro": "The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured."
+}

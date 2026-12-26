@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F4F gear, 1:32 build parts in motion</title>
+<meta name="claude:search" content="3D animation of the 1:32 printed landing-gear parts for the Grumman F4F-4 Wildcat model, following US patent 1,859,624, with a clearance and overlap check at every step of the retraction.">
+<link rel="stylesheet" href="gear-viewer.css">
+</head>
+<body>
+<noscript>This page needs JavaScript to draw the 3D model.</noscript>
+<script src="gear-data/index.js"></script>   <!-- the list of gear geometry files -->
+<script src="well-hits.js"></script>   <!-- where rods cut the wheel-well edge (optional) -->
+<script src="photo-views.js"></script>   <!-- saved photo views (optional: the page works without it) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// load the gear geometry named in the address (?gear=...), or the first one listed, then the viewer that draws it
+{const want=new URLSearchParams(location.search).get('gear'),g=GEAR_FILES.find(x=>x.id===want)||GEAR_FILES[0];
+ const add=(src,next)=>{const s=document.createElement('script');s.src=src;s.onload=next||null;s.onerror=()=>{document.body.append('Could not load '+src)};document.body.append(s)};
+ add('gear-data/'+g.id+'.js',()=>add('gear-viewer.js'))}
+</script>
+</body>
+</html>

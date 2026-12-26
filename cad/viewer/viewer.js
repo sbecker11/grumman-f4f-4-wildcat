@@ -1,216 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<script>
+// The 3D viewer, the same for every gear design. It draws whichever geometry file the page has loaded (GEAR, from docs/gear-data/).
+// Edit here, in cad/viewer/, then run cad/build_animation.py to write docs/gear-viewer.js and docs/gear-viewer.css.
 // Dark theme when the system asks for it, and also when Chrome's "auto dark mode" would repaint the page: that flattens the
 // selected buttons, so the page switches to its own dark colours and opts out ("only" in color-scheme).
 (()=>{const h=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)'),t=document.createElement('div');
  t.style.cssText='display:none;background-color:canvas;color-scheme:light';h.appendChild(t);const forced=getComputedStyle(t).backgroundColor!=='rgb(255, 255, 255)';t.remove();
  const set=()=>h.classList.toggle('dark',q.matches||forced);set();q.addEventListener('change',set)})();
-</script>
-<title>F4F gear, 1:32 build parts in motion</title>
-<meta name="claude:search" content="3D animation of the 1:32 printed landing-gear parts for the Grumman F4F-4 Wildcat model, following US patent 1,859,624, with a clearance and overlap check at every step of the retraction.">
-<style>
-:root{--bg:#f6f5f1;--ink:#1c1d22;--mute:#666a73;--card:#fff;--line:#dedbd2;--ok:#1d7a46;--bad:#c62828;--acc:#1f63c6;--on:var(--ink);--onink:var(--card);--online:var(--ink);color-scheme:only light}
-html.dark{--bg:#10151f;--ink:#e8ecf3;--mute:#98a2b5;--card:#171e2c;--line:#2a3448;--ok:#4cc985;--bad:#ff6b6b;--acc:#79b0ff;color-scheme:only dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1240px;margin:0 auto;padding:18px 16px 36px}
-h1{font-size:clamp(21px,2.6vw,28px);margin:0 0 4px;line-height:1.2}
-h1.big{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.01em}
-h1.big span{display:block;font-size:.55em;font-weight:600;color:var(--mute);margin-top:6px}
-h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
-.sub{color:var(--mute);margin:0;max-width:820px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:14px}
-@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-#view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
-#lmov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
-#lmov[hidden]{display:none}
-#lmov circle{pointer-events:all;cursor:pointer}
-#lmov text.sel{display:inline!important;fill:#fff}
-#lmov circle.sel{stroke:#fff;stroke-width:2.6}
-.legend .lgi{width:14px;height:14px;vertical-align:-3px;margin-right:5px;background:#0b3a6f;border-radius:3px}
-body.nolabels #lmov text,body.nolabels .pp-lab{display:none!important}   /* Labels off hides every label; a clicked point is named in the status line */
-#lmov .slv line{stroke-width:1.6;stroke-dasharray:3 2}
-#lmov .slv.g line{stroke:#3ee07a}#lmov .slv.f line{stroke:#ffa31a}#lmov .slv.b line{stroke:#ff4a4f}
-#lmov .slv circle{fill:none!important;stroke:#00e5ff!important;stroke-width:2.4!important}
-#lmov .slv.sel circle{stroke:#fff!important}
-#lmov .slv text{display:none;fill:#9ff4ff}
-#lmov .slv.sel text{display:inline!important}
-#lmov circle{fill:rgba(11,58,111,.35);stroke:#ffe14d;stroke-width:2;filter:drop-shadow(0 0 1.5px #0b3a6f)}
-#lmov path{stroke:#ffe14d;stroke-width:3.2;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 1.5px #0b3a6f)}
-#lmov text{font:600 10px/1 system-ui,-apple-system,sans-serif;fill:#ffe14d;stroke:#0b3a6f;stroke-width:2.5px;paint-order:stroke}
-#vresize{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;z-index:3;touch-action:none}
-#vresize::after{content:'';position:absolute;left:50%;top:4px;width:56px;height:4px;margin-left:-28px;border-radius:2px;background:rgba(191,227,255,.55)}
-#vresize:hover::after{background:#ffe14d}
-#view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
-#bgimg{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
-.vtitle{position:absolute;left:16px;top:12px;pointer-events:none;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,30px);line-height:1.1;letter-spacing:.01em;background:rgba(11,58,111,.82);border:1px solid rgba(191,227,255,.6);border-radius:4px;padding:8px 12px}
-#vtx{position:absolute;left:8px;top:4px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid rgba(191,227,255,.8);background:#0b3a6f;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}
-#vtx:hover,#vtx:focus-visible{background:#1d5aa0;outline:2px solid #ffe14d;outline-offset:1px}
-.vtitle span{display:block;font-size:.6em;font-weight:500;color:#bfe3ff;margin-top:4px}
-.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#cfe6ff;pointer-events:none}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
-.cgrp{margin-top:8px;padding:6px 0 0;border-top:1px solid var(--line)}
-.glab{flex:0 0 74px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
-button{font:inherit;font-weight:600;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--online)}
-button:not(:disabled):not(.ptrow):active{background:var(--on);color:var(--onink);border-color:var(--online)}
-button[aria-pressed="true"]:not(:disabled):not(.ptrow):active{background:var(--card);color:var(--ink);border-color:var(--line)}
-.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
-#fitmodel:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.slide{flex:1 1 280px;display:flex;flex-direction:column;gap:2px;font-weight:600}
-input[type=range]{width:100%;accent-color:var(--acc)}
-.posw{position:relative;display:block;padding-top:14px}
-#pos{height:30px;margin:0;display:block}
-#view{background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.09) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-.diamond{position:absolute;top:1px;width:12px;height:12px;background:#d9480f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:0;padding:0}
-.diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
-.diamond.near{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
-.diamond.at{background:#ff6a2b;box-shadow:0 0 0 3px #ffb000,0 0 10px 3px rgba(255,176,0,.8)}
-.diamond.red{background:#e5262b}.diamond.red:hover,.diamond.red:focus-visible,.diamond.red.near,.diamond.red.at{background:#ff4a4f}
-.diamond.flash{animation:dflash .5s ease-out}
-@keyframes dflash{0%{box-shadow:0 0 0 0 rgba(255,176,0,1);transform:translateX(-50%) rotate(45deg) scale(1.6)}100%{box-shadow:0 0 0 10px rgba(255,176,0,0);transform:translateX(-50%) rotate(45deg) scale(1)}}
-.stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
-.stat:last-child{border-bottom:0}
-.stat b{font-variant-numeric:tabular-nums}
-.big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.ok{color:var(--ok)}.bad{color:var(--bad)}
-.k{color:var(--mute);font-size:13px}
-h2{font-size:16px;margin:0 0 6px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{color:var(--mute);font-weight:600}
-td:last-child,th:last-child{text-align:right}
-tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-#chart{width:100%;height:auto;display:block}
-.photov select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid #c4cbd6;background:#fff;color:#1d1f24;max-width:330px}
-.photov .vh{position:absolute;left:-9999px}
-#photolink{font-size:13px;align-self:center}
-.pcam .slide{flex:1 1 200px}
-.pcam[hidden]{display:none}
-.rcol h2{margin:0 0 4px}
-.rcol .ctl{margin-top:8px}
-.rcol .cgrp{border-top:0;padding-top:0}
-.rcol .glab{flex:1 1 100%;margin-bottom:-2px}
-.rcol .rphoto .glab{display:none}
-.rcol .cgrp:not(.rphoto){margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
-.ptsec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.ptsec .glab{margin-bottom:4px}
-.ptrow,.ptrow[aria-pressed]{display:grid;grid-template-columns:16px 4.6em minmax(0,1fr) 3.6em 22px;align-items:center;gap:6px;width:100%;text-align:left;font-weight:500;font-size:14px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink)}
- @keyframes btnflash{0%,45%{background:var(--on);color:var(--onink);border-color:var(--online)}0%{box-shadow:0 0 0 0 rgba(255,163,26,.9);transform:scale(.95)}60%{transform:scale(1)}100%{box-shadow:0 0 0 9px rgba(255,163,26,0)}}
-.btnflash{animation:btnflash .55s ease-out}
-.ptrow:hover{background:rgba(127,140,160,.12)}
-.ptrow[aria-pressed="true"]{background:transparent;color:var(--ink)}
-.ptrow[aria-pressed="false"]{color:var(--mute)}
-.ptrow[aria-pressed="false"] .pti{opacity:.35}
-.ptk{width:16px;height:16px;flex:0 0 16px;border:1.5px solid var(--mute);border-radius:4px;display:grid;place-items:center;font-size:12px;line-height:1}
-.ptrow[aria-pressed="true"] .ptk{background:var(--on);border-color:var(--online);color:var(--onink)}
-.ptrow[aria-pressed="true"] .ptk::after{content:'✓'}
-.ptro .ptk{visibility:hidden}
-.ptrow:disabled{cursor:not-allowed;opacity:.55}
-.ptrow:disabled:hover{background:transparent}
-.ptn{font-weight:600}
-.ptd{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pthd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding-top:0;padding-bottom:2px}
-.pthd:hover{background:transparent}
-.pthd .ptk{visibility:hidden}
-.pthd .pti{font-size:10px;text-align:center}
-.pthd .ptn{font-weight:700}
-.ptc{font-variant-numeric:tabular-nums;color:var(--mute);min-width:3ch;text-align:right}
-.pti{width:18px;height:18px;justify-self:center}
-.pthd .pti{width:auto;height:auto}
-.rcol .pcam{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
-.rcol #pinbp{flex:1 1 100%}
-.rcol .photov,.rcol .photov select{width:100%;max-width:none}
-.rcol .pcam .slide{flex:1 1 100%}
-.docs-link{margin-top:-4px}
-.docs-link a{color:#4da3ff;font-weight:600;text-decoration:none}
-.docs-link a:hover{text-decoration:underline}
-.pp-hold{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px}
-.pp-hold input[type=text]{width:4.5em;text-align:right}
-.pp-hold button{padding:3px 8px;font-size:13px}
-.rcol .pcname{margin-top:8px}
-.rcol .pcname:has(#pc_name:empty){display:none}
-#ppbox .pp-panel{margin-top:10px}
-.pcname{flex:1 1 100%;font-size:13px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
-.pcname #pc_name{user-select:text;-webkit-user-select:text}
-.pcname button{font-size:12px;padding:2px 8px;margin-left:6px}
-.pcstat{font-size:12.5px;color:var(--mute);align-self:center}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
-.legend span{padding:1px 5px;border-radius:5px;transition:background .12s}
-.legend span.on{background:#ffe8a3;color:#1d1f24;box-shadow:0 0 0 1px #e0a800}
-.hovline{font-size:13px;margin-top:8px;min-height:1.3em;color:var(--mute)}
-.hovline b{color:inherit;background:#ffe8a3;color:#1d1f24;padding:1px 6px;border-radius:5px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
-.note{color:var(--mute);font-size:13px;margin:8px 0 0}
-__PP_CSS__
-</style>
-</head>
-<body>
-<main>
-  <h1 class="big">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></h1>
-  <h2 class="kicker">F4F gear, 1:32 build parts in motion</h2>
-  <p class="sub">The printed links, oleo, axle bracket and pins from <code>cad/</code>: first on the ground with the oleo fully loaded (wheels vertical), then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.</p>
-  <p class="sub docs-link"><a href="https://github.com/sbecker11/grumman-f4f-4-wildcat#3d-model-and-photo-matching" target="_blank" rel="noopener">How this page works: 3D model and photo matching (project README) ↗</a></p>
-  <div class="grid">
-    <div>
-      <div class="card" id="view"><img id="bgimg" alt="" hidden><canvas id="cv" aria-label="3D view of both landing-gear legs"></canvas><button type="button" id="vtx" title="Hide the title" aria-label="Hide the title">×</button><div class="vtitle" aria-hidden="true">CAD model of Grumman F4F-4<span>with fully articulated landing gear</span></div><svg id="lmov" aria-hidden="true"></svg><div id="vresize" title="Drag to resize the view · double-click to fit it to the photo" aria-hidden="true"></div><div class="hint">Drag a wheel to move the gear · drag anywhere else to orbit · shift + drag to translate the view · scroll or pinch to zoom</div></div>
-      <div class="ctl">
-        <span class="seg" role="group" aria-label="Animation"><button type="button" id="play" aria-pressed="true">Play</button><button type="button" id="pause" aria-pressed="false">Pause</button></span>
-        <label class="slide" for="spd" style="flex:0 1 260px;margin-left:8px"><span>Speed <span id="spdv" class="k"></span></span><input id="spd" type="range" min="10" max="100" step="5" value="100"></label>
-        <label class="slide" for="pos" style="flex:1 1 100%"><span>Gear position <span id="posv" class="k"></span></span><span class="posw"><input id="pos" type="range" min="0" max="230" value="0"><button type="button" id="posG" class="diamond red" title="Jump to: on ground (oleo fully loaded)" aria-label="Jump to on ground"></button><button type="button" id="posA" class="diamond" title="Jump to A: touchdown / liftoff" aria-label="Jump to touchdown / liftoff"></button><button type="button" id="posF" class="diamond red" title="Jump to: in flight (gear fully retracted)" aria-label="Jump to in flight"></button></span></label>
-      </div>
-      <div class="ctl cgrp" role="group" aria-label="Camera"><span class="glab">Camera</span><button type="button" data-v="front" aria-pressed="true">Front</button><button type="button" data-v="side" aria-pressed="false">Side</button><button type="button" data-v="iso" aria-pressed="false">Isometric</button><button type="button" data-v="top" aria-pressed="false">Top</button><button type="button" id="fitmodel" aria-pressed="false" title="Zoom and centre the camera so the whole model fits in the view, and keep it fitted while you turn it. Zooming or panning by hand switches it off.">Fit model</button></div>
-      <div class="hovline" id="hovline" aria-live="polite">Click any part to see its name.</div>
-      <div class="legend"><span><i class="sw" style="background:#2f78d0"></i>printed resin</span><span><i class="sw" style="background:#ff4fd8"></i>driver rod (crank), shown in magenta</span><span><i class="sw" style="background:#dcecff;border:1px solid #aab"></i>wheel rims</span><span><i class="sw" style="background:#9cc8ff"></i>aluminum tube, wire pins</span><span><i class="sw" style="background:#e3b341"></i>brass sheave shafts and gears</span><span><i class="sw" style="background:#ffffff;border:1px solid #aab"></i>styrene plates and gear washers</span><span><i class="sw" style="background:#ff4b3a"></i>lock pins (gear down and gear up only)</span><span><i class="sw" style="background:#0f3360"></i>tire, 25 in × 0.2 in on the model</span><span><i class="sw" style="background:#e6f2ff;border:1px solid #00e5ff"></i>oleo: 3/32 in cylinder, spring inside</span><span><i class="sw" style="background:#ffffff;border:1px solid #00e5ff"></i>sliding 1/16 in tube</span><span><i class="sw" style="background:#6aa8ff"></i>oval fuselage</span><span><i class="sw" style="background:#8fd0ff"></i>wheel well, 1/8 in deep</span><span><i class="sw" style="background:#ffffff;border:1px solid #aab"></i>ground grid</span><span><i class="sw" style="background:#ff9f43"></i>outline traced from the photo (NH 97483)</span><span><i class="sw" style="background:#7fb2ff"></i>backplane and keel web</span><span><i class="sw" style="background:#ffa31a"></i>closest pair</span><span><i class="sw" style="background:#ffe14d"></i>kit outline</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6" fill="rgba(11,58,111,.35)" stroke="#ffe14d" stroke-width="1.6"/><path d="M-4,0H4M0,-4V4" stroke="#ffe14d" stroke-width="2.2" stroke-linecap="round"/></svg>model point (part of the model; click one for its name)</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5,-4.5L4.5,4.5M-4.5,4.5L4.5,-4.5" stroke="#e6b800" stroke-width="2.4" stroke-linecap="round"/></svg>placed point (your click on the photo; photo only)</span><span><svg class="lgi" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="none" stroke="#00b8cc" stroke-width="2"/></svg>solved point (a matched model point seen with the current camera; part of the model, dashed line to your click)</span><span><i class="sw" style="background:#00e5ff"></i>centre line</span></div>
-    </div>
-    <div style="display:grid;gap:14px;align-content:start">
-      <div class="card rcol">
-        <h2>Photo</h2>
-      <div class="ctl cgrp rphoto" role="group" aria-label="Photo"><span class="glab">Photo</span><label class="photov"><span class="vh">Match a photo</span><select id="photosel" aria-label="Match the camera to a photo"><option value="">Match a photo…</option></select></label><button type="button" id="photobg" aria-pressed="false" title="Show the selected photo behind the model (Alt-drag to nudge it, Alt-scroll to resize)">Show photo</button><button type="button" id="fitph" title="Shape the view to the photo and zoom so the whole photo fits (the model zooms with it, so the match is kept)">Fit photo</button><a id="photolink" target="_blank" rel="noopener" hidden>open photo</a></div>
-      <div class="pcname"><span id="pc_name"></span> <button type="button" id="pc_copyname" title="Copy the photo's name and address">Copy</button></div>
-      <div id="ppbox"></div>
-      <div class="ptsec" role="group" aria-label="Points"><span class="glab">Points</span>
-        <div class="ptrow pthd" aria-hidden="true"><span class="ptk"></span><span class="ptn">Point</span><span class="ptd">Description</span><span class="ptc">Count</span><span class="pti">Sym</span></div>
-        <button type="button" class="ptrow" id="lmon" aria-pressed="false" title="Show the model's landmark points (the points you can match in a photo) as yellow plus marks"><span class="ptk"></span><span class="ptn">Model</span><span class="ptd">on the model</span><span class="ptc" id="lmc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6" fill="rgba(11,58,111,.35)" stroke="#ffe14d" stroke-width="1.6"/><path d="M-4,0H4M0,-4V4" stroke="#ffe14d" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-        <button type="button" class="ptrow" id="plon" aria-pressed="true" title="Show your clicked points on the photo (photo only)"><span class="ptk"></span><span class="ptn">Placed</span><span class="ptd">clicks on photo</span><span class="ptc" id="plc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5,-4.5L4.5,4.5M-4.5,4.5L4.5,-4.5" stroke="#ffe14d" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-        <button type="button" class="ptrow" id="slon" aria-pressed="true" title="Show where each matched model point lands with the current camera (cyan ○, moves with the model) and its error line to your click"><span class="ptk"></span><span class="ptn">Solved</span><span class="ptd">via solved camera</span><span class="ptc" id="slc"></span><svg class="pti" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="none" stroke="#00e5ff" stroke-width="2.2"/></svg></button>
-        <div class="ptrow ptro" title="Root-mean-square distance between your clicks and the solved points, in photo pixels, with the current camera"><span class="ptk"></span><span class="ptn">RMSE</span><span class="ptd">placed vs solved</span><span class="ptc" id="rmse">—</span><span class="pti"></span></div>
-        <button type="button" class="ptrow" id="lblon" aria-pressed="true" title="Show or hide the names on model points, placed points and solved points"><span class="ptk"></span><span class="ptn">Labels</span><span class="ptd">point names</span><span class="ptc"></span><svg class="pti" viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe14d" stroke="#0b3a6f" stroke-width="2" paint-order="stroke">Aa</text></svg></button>
-      </div>
-      <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="false">Fuselage</button><button type="button" id="plates" aria-pressed="false" title="Show or hide the backplane and the keel web">Backplane</button></div>
-      <div class="ctl cgrp" role="group" aria-label="Rods"><span class="glab">Rods</span><button type="button" data-rod="crank" aria-pressed="true" title="Show or hide the drive rods (A to H)">Drive rod</button><button type="button" data-rod="oleo" aria-pressed="true" title="Show or hide the oleos (H to J1)">Oleo</button><button type="button" data-rod="upper" aria-pressed="true" title="Show or hide the upper frames (three rods each: D4 to J1, D4 to J2, J1 to J2)">Upper frame</button><button type="button" data-rod="lower" aria-pressed="true" title="Show or hide the lower tubes (D3 to J3)">Lower tube</button><button type="button" id="rodctr" aria-pressed="true" title="Mark the centre of each rod shown, halfway between its two pivots, with a green square">Centers ■</button><button type="button" id="rodnm" aria-pressed="true" title="Name every part of the upper frame and the drive crank arm (right leg)">Rod names</button></div>
-      <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
-      <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
-        <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
-        <label class="slide"><span>Angle from the nose <span id="pc_azv" class="k"></span></span><input id="pc_az" type="range" min="-180" max="180" step="1"></label>
-        <label class="slide"><span>Height angle <span id="pc_elv" class="k"></span></span><input id="pc_el" type="range" min="-30" max="60" step="0.5"></label>
-        <label class="slide"><span>Distance (perspective) <span id="pc_ftv" class="k"></span></span><input id="pc_ft" type="range" min="6" max="300" step="0.5"></label>
-        <label class="slide"><span>Roll about the centre line <span id="pc_rollv" class="k"></span></span><input id="pc_roll" type="range" min="-45" max="45" step="0.5"></label>
-        <label class="slide"><span>Centre line pitch (nose up) <span id="pc_pitchv" class="k"></span></span><input id="pc_pitch" type="range" min="-20" max="30" step="0.5"></label>
-        <button type="button" id="pc_reset" title="Undo unsaved changes: go back to this photo's saved view (or the starting estimate if none is saved)">Reset view</button><button type="button" id="pc_undo" title="Undo the last change to this photo's view (⌘Z; ⇧⌘Z redoes)" disabled>Undo</button><button type="button" id="pc_save" title="Save this photo's view to docs/photo-views.js, which the page loads on every reload">Save view</button><button type="button" id="pc_auto" aria-pressed="false" title="Save this photo's view to docs/photo-views.js automatically a moment after each change">Auto-save</button><span id="pc_status" class="pcstat" aria-live="polite"></span>
-      </div>
-      </div>
-    </div>
-  </div>
-  <p class="note">Dimensions in mm, from the patent drawing scaled to a 25 in wheel at 1:32. Both legs are drawn; the numbers include left-to-right checks. Pins and the wheel axle are modelled 0.01 mm under the drilled hole size so they never count as overlap. Parts that bear on each other by design (link bosses on the keel web, the yoke 3 links on the bracket boss, the oleo tube on its end fittings) are not counted as the closest pair.</p>
-  <p class="note" id="wellnote"></p>
-</main>
-<script src="photo-views.js"></script>   <!-- saved photo views (optional: the page works without it) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>__SOLVE_JS__</script>
-<script>__PP_JS__</script>
-<script>
-const D=__DATA__, LANDMARKS=__LANDMARKS__;
+document.title=GEAR.title+' · F4F gear';
+document.body.insertAdjacentHTML('afterbegin',__MARKUP__.replace(/{{(\w+)}}/g,(_,k)=>GEAR[k]));
+__SOLVE_JS__
+__PP_JS__
+const KIT_DATA=__KIT__;
+const D=GEAR.data, LANDMARKS=GEAR.landmarks;   // the loaded geometry file (docs/gear-data/*.js); everything else here is the same for every design
 const $=i=>document.getElementById(i);
 const nice=s=>partName(s);
-const nice0=s=>{const [side,n]=s.split('.');const L={R:'right ',L:'left ',F:''}[side];return L+(D.labels[n]||n.replace(/_/g,' '))};
+const nice0=s=>{const [side,n]=s.split('.');const L={R:'right ',L:'left ',F:'',S:''}[side];return L+(D.labels[n]||n.replace(/_/g,' '))};
 const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 // cad world (x right, y aft, z up) -> three (x, z, y)
 const S=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
@@ -262,6 +65,8 @@ for(const side of ['R','L']){
    o.visible=false;o.renderOrder=2;o.raycast=()=>{};t.add(o);t.userData.outline=o}
   const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC,key:side+'.rim',kind:'white'};scene.add(h);bodies.push(h);
 }
+// parts shared by both legs that move with the gear, such as a keel slider and its drive: one set, not mirrored
+for(const [b,parts] of Object.entries(D.shared||{}))for(const p of parts){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;m.userData={side:'F',body:b,base:mat(p.kind)};scene.add(m);bodies.push(m);byName['S.'+p.name]=m}
 // tail wheel: 0.300 in diameter, the main wheel's tire and rim scaled down, at the axle traced from the kit's tail-wheel contour (it does not retract)
 {const tw=LANDMARKS.landmarks.find(l=>l.id==='tw_axle');
  if(tw){const R0=Math.max(...D.wheel.profile.map(p=>p[0])),y0=Math.max(...D.wheel.profile.map(p=>p[1]))/2,k=0.300*25.4/2/R0;
@@ -319,7 +124,7 @@ for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m
   rim.name='plate_rim_top';scene.add(rim)}}
 // the kit's side and top views (Trumpeter sheet, page 20), traced as thick green outlines: hub tip on the centre line,
 // scaled to the 28 ft 9 in overall length; the side view stands in the plane of symmetry, the top view lies at the centre line's height
-const KIT=__KIT__, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(), gearGrp=new THREE.Group(); kitGrp.name='kit_outline'; sideGrp.name='kit_side'; gearGrp.name='kit_gear';
+const KIT=KIT_DATA, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(), gearGrp=new THREE.Group(); kitGrp.name='kit_outline'; sideGrp.name='kit_side'; gearGrp.name='kit_gear';
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh),zt=(bb.min.z+bb.max.z)/2+79.1+(D.gear_aft||0),yc=D.fus.ZC;
   const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
   const tube=(pts,r=0.5)=>{const cp=new THREE.CurvePath();for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));return new THREE.Mesh(new THREE.TubeGeometry(cp,Math.max(8,(pts.length-1)*2),r,6,false),mat)};
@@ -335,7 +140,7 @@ const KIT=__KIT__, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(), gearGrp=
 {const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
   for(const pl of (D.fus.well_edges||[])){const pts=pl.map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
     for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));
-    const m=new THREE.Mesh(new THREE.TubeGeometry(cp,(pts.length-1)*2,0.4,6,false),mat);scene.add(m);wells.push(m)}}
+    const m=new THREE.Mesh(new THREE.TubeGeometry(cp,(pts.length-1)*2,0.4,6,false),mat);m.userData.wellEdge=true;scene.add(m);wells.push(m)}}
 // Blueprint line work: draw every sharp edge (over 28 deg) of each part, fuselage and well as lines on top of its fill
 {const kindOf=m=>Object.keys(mats).find(k=>mats[k]===m.material);
   const lineMats={};const lm=c=>lineMats[c]||(lineMats[c]=new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.95}));
@@ -626,50 +431,127 @@ function setView(v){
 // Fit model: keep the viewing direction, and zoom and centre the (orthographic) camera on everything that is shown. The gear
 // counts at several positions, so it stays in view while it moves. Not for photo views, whose camera is matched to the photo.
 let fitOn=false,fitPrev=null;
-// ---- rods: a show/hide toggle for each kind, and a square at each rod's centre (halfway between its pivots)
+// ---- rods: a show/hide toggle for each kind, and a square at each rod's centre (halfway along it)
 const RODS={crank:['crank'],oleo:['oleo_cap','oleo_tube','oleo_foot','oleo_piston'],upper:['y4_aft','y4_fore'],lower:['y3_aft','y3_fore']};
-const rodOn={crank:true,oleo:true,upper:true,lower:true};let rodCtr=true;
+const sliderRod=bodies.filter(m=>m.userData.body==='rod'||m.userData.body==='darm'),sliderBar=byName['S.rod'];   // the arm and rod that work the keel slider
+const rodOn={crank:true,oleo:true,upper:true,lower:true,slider:true};let rodCtr=true;
 const rodMarks=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#06203f';x.fillRect(0,0,32,32);x.fillStyle='#7dff5a';x.fillRect(5,5,22,22);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(20*3),3));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24*3),3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:11,sizeAttenuation:false,depthTest:false,depthWrite:false,transparent:true}));
   m.frustumCulled=false;m.renderOrder=10;m.raycast=()=>{};scene.add(m);return m})();
 const rodBox=n=>{const g=byName['R.'+n].geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox};
+const rodLen=Math.hypot(D.poses[0].crank[0]-D.poses[0].oleo[0],D.poses[0].crank[1]-D.poses[0].oleo[1])||0;   // drive rod: pivot A to its far end (parked, where it meets the oleo)
 const rodY={crank:(b=>(b.min.y+b.max.y)/2)(rodBox('crank'))};
 for(const n of RODS.upper){const b=rodBox(n),s=Math.sign(b.min.y+b.max.y);rodY[n]=s*(Math.min(Math.abs(b.min.y),Math.abs(b.max.y))+0.4)}   // the 0.8 mm plate's mid-plane, not counting its bearing boss
 function rodCentres(P){                                      // [kind, side, three.js position] of every rod's centre at pose P
   const o=[],v=(M,x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(M);
   for(const side of ['R','L']){const M=bodyMatrix([0,0],0,side),mid=(kind,a,b,y)=>o.push([kind,side,v(M,(P[a][0]+P[b][0])/2,y,(P[a][1]+P[b][1])/2)]);   // each body's frame starts at a pivot: crank A, oleo H, ofoot J1, yoke4 D4, bracket J2
-    mid('crank','crank','oleo',rodY.crank);mid('oleo','oleo','ofoot',0);
+    o.push(['crank',side,new THREE.Vector3(rodLen/2,rodY.crank,0).applyMatrix4(byName[side+'.crank'].matrix)]);mid('oleo','oleo','ofoot',0);
     for(const n of RODS.upper){mid('upper','yoke4','ofoot',rodY[n]);mid('upper','yoke4','bracket',rodY[n]);mid('upper','ofoot','bracket',rodY[n])}
     for(const n of RODS.lower)o.push(['lower',side,rodBox(n).getCenter(new THREE.Vector3()).applyMatrix4(byName[side+'.'+n].matrix)])}
+  if(sliderBar){const g=sliderBar.geometry;if(!g.boundingBox)g.computeBoundingBox();o.push(['slider','S',g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(sliderBar.matrix)])}
   return o}
 function drawRods(P){
   for(const [r,ns] of Object.entries(RODS))for(const n of ns)for(const s of ['R','L'])byName[s+'.'+n].visible=rodOn[r];
+  for(const m of sliderRod)m.visible=rodOn.slider;
   const a=rodMarks.geometry.attributes.position;let i=0;if(rodCtr)for(const [r,,p] of rodCentres(P))if(rodOn[r])a.setXYZ(i++,p.x,p.y,p.z);
   rodMarks.geometry.setDrawRange(0,i);rodMarks.visible=i>0;a.needsUpdate=true}
 for(const b of document.querySelectorAll('[data-rod]'))b.addEventListener('click',()=>{const r=b.dataset.rod;rodOn[r]=!rodOn[r];b.setAttribute('aria-pressed',rodOn[r]);update()});
-// ---- name labels: every part of the upper frame and the drive crank arm (right leg), in a column beside the wheel
-let rodNames=true;
+document.querySelector('[data-rod=slider]').hidden=!sliderBar;
+// ---- name labels: every rod and pivot, in a column beside the right wheel. Labels and model parts work as pairs:
+// point at either one and both light up; click either one and both are selected (orange), click again to unselect.
+let rodNames=true;const nmOn=new Set(),nmBtn={};let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=true;
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
-if(getComputedStyle($('view')).position==='static')$('view').style.position='relative';
-const pinAt=n=>{const m=byName['R.'+n],g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrix)};
-function nameList(P){const M=bodyMatrix([0,0],0,'R'),o=(b,y)=>new THREE.Vector3(P[b][0],y||0,P[b][1]).applyMatrix4(M),c=rodCentres(P).filter(r=>r[1]==='R'),L=[];
-  if(rodOn.crank)L.push(['A: shaft pivot',o('crank',rodY.crank),0],['Drive crank arm (A–H)',c.find(r=>r[0]==='crank')[2],1],['H: hinge to oleo',pinAt('pin_H'),0]);
-  if(rodOn.upper){const u=c.filter(r=>r[0]==='upper');L.push(['Upper frame: top tube (D4–J1)',u[0][2],1],['Upper frame: bottom tube (D4–J2)',u[1][2],1],['Upper frame: end link (J1–J2)',u[2][2],1],['D4: keel pivot',o('yoke4',rodY.y4_aft),0],['J1: oleo joint',pinAt('pin_P'),0],['J2: wheel knuckle joint',pinAt('pin_J2'),0])}
-  return L}
-function drawNames(){requestAnimationFrame(drawNames);let h='';
-  if(rodNames&&modelOn){const el=$('view'),W=el.clientWidth,H=el.clientHeight,P=D.poses[Math.round(st.k)],px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
-    const L=nameList(P).map(([t,v,rod])=>({t,rod,p:px(v),w:t.length*6.7+14})).sort((a,b)=>a.p[1]-b.p[1]),GAP=20;
-    if(L.length){const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
-      const wmax=Math.max(...L.map(l=>l.w)),x=Math.max(8,Math.min(W-wmax-8,Math.max(px(wv.add(r))[0],...L.map(l=>l.p[0]))+26));
-      L.forEach((l,i)=>l.y=i?Math.max(l.p[1],L[i-1].y+GAP):l.p[1]);                          // spread down, then centre the column on the parts
-      let s=L.reduce((a,l)=>a+l.y-l.p[1],0)/L.length;s=Math.min(s,L[0].y-14);s=Math.max(s,L[L.length-1].y-(H-34));for(const l of L)l.y-=s;
-      for(const l of L){const c=l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1);
-        h+=`<path d="M${a[0]} ${a[1]}L${x.toFixed(1)} ${y}" stroke="#06203f" stroke-width="3" opacity=".6"/><path d="M${a[0]} ${a[1]}L${x.toFixed(1)} ${y}" stroke="${c}" stroke-width="1.2"/>`+(l.rod?'':`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#fff" stroke="#06203f" stroke-width="1.5"/>`)}
-      for(const l of L)h+=`<rect x="${x.toFixed(1)}" y="${(l.y-9).toFixed(1)}" width="${l.w.toFixed(0)}" height="18" rx="4" fill="#06203f" fill-opacity=".92" stroke="${l.rod?'#7dff5a':'#ffffff'}" stroke-width="1"/><text x="${(x+7).toFixed(1)}" y="${(l.y+4).toFixed(1)}" font-size="12" font-weight="600" font-family="system-ui,sans-serif" fill="#fff">${l.t}</text>`}}
+{const s=document.createElement('style');s.textContent=`#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#view .rodlbl.rod{border-color:#7dff5a}#view .rodlbl.hov{background:#ffd9a8;border-color:#ff9a1f;color:#1a0f00}#view .rodlbl[aria-pressed="true"]{background:#ff9a1f;border-color:#fff;color:#1a0f00}#view .rodlbl[aria-pressed="true"].hov{background:#ffb95e;box-shadow:0 0 0 2px #fff}#view .rodlbl:focus-visible{outline:2px solid #00e5ff;outline-offset:1px}`;document.head.appendChild(s)}
+const nmMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
+const selMat=nmMat(0xff8a00,.8),selHovMat=nmMat(0xffb347,.95),nmHovMat=nmMat(0xffc985,.65),boxG=new THREE.BoxGeometry(1,1,1),cylG=new THREE.CylinderGeometry(1,1,1,28);
+const nmKey=(n,s)=>n.includes('.')?n:s+'.'+n,nmMesh=(n,s='R')=>byName[nmKey(n,s)];
+const selMesh=g=>{const m=new THREE.Mesh(g,selMat);m.matrixAutoUpdate=false;m.visible=false;m.renderOrder=7;m.raycast=()=>{};scene.add(m);return m};
+const bbOf=n=>{const g=nmMesh(n).geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox},T3=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),S3=(x,y,z)=>new THREE.Matrix4().makeScale(x,y,z);
+const midOf=(n,s)=>bbOf(n).getCenter(new THREE.Vector3()).applyMatrix4(nmMesh(n,s).matrix);
+const both=mk=>({R:mk('R'),L:mk('L')});
+// highlights: the part's own shape; a bar between two pivots on the frame's front and back plates; a pin along the fore-and-aft direction
+const shapeSel=ns=>both(s=>{const src=ns.map(n=>nmMesh(n,s)),ms=src.map(m=>selMesh(m.geometry));return{ms,put:()=>ms.forEach((m,i)=>m.matrix.copy(src[i].matrix))}});
+const barSel=(a,b)=>both(s=>{const ms=RODS.upper.map(()=>selMesh(boxG));return{ms,put:P=>{const p=P[a],q=P[b],dx=q[0]-p[0],dz=q[1]-p[1],B=bodyMatrix([(p[0]+q[0])/2,(p[1]+q[1])/2],Math.atan2(dz,dx),s);
+  ms.forEach((m,i)=>m.matrix.copy(B).multiply(T3(0,rodY[RODS.upper[i]],0)).multiply(S3(Math.hypot(dx,dz)+1.6,1.0,1.9)))}}});
+const pinSel=(ns,at,r=1.35)=>both(s=>{const ms=ns.map(()=>selMesh(cylG));return{ms,put:P=>{const f=at(P,s);ns.forEach((n,i)=>{const b=bbOf(n);ms[i].matrix.copy(f).multiply(T3(0,(b.min.y+b.max.y)/2,0)).multiply(S3(r,b.max.y-b.min.y+0.4,r))})}}});
+const body0=b=>(P,s='R')=>bodyMatrix([P[b][0],P[b][1]],0,s),onPin=n=>(P,s='R')=>{const c=bbOf(n).getCenter(new THREE.Vector3());return nmMesh(n,s).matrix.clone().multiply(T3(c.x,0,c.z))};
+const upC=i=>(P,c)=>c.filter(r=>r[0]==='upper')[i][2],D3P=byName['R.pin_D3_aft']?['pin_D3_aft','pin_D3_fore']:RODS.lower;
+// id, label, shown while any of these is shown, is it a rod, where its line points, highlight
+const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0).applyMatrix4(body0('crank')(P)),pinSel(['crank'],body0('crank'),1.7)],
+ ['AH','Drive crank arm (A–H)',['crank'],1,(P,c)=>c.find(r=>r[0]==='crank')[2],shapeSel(['crank'])],
+ ['H','H: hinge to oleo',['crank','oleo'],0,()=>midOf('pin_H'),pinSel(['pin_H'],onPin('pin_H'))],
+ ['OL','Oleo (H–J1)',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(RODS.oleo)],
+ ['D4J1','Frame top tube (D4–J1)',['upper'],1,upC(0),barSel('yoke4','ofoot')],
+ ['D4J2','Frame bottom tube (D4–J2)',['upper'],1,upC(1),barSel('yoke4','bracket')],
+ ['J1J2','Frame end link (J1–J2)',['upper'],1,upC(2),barSel('ofoot','bracket')],
+ ['D4','D4: upper keel pivot',['upper'],0,P=>new THREE.Vector3(0,rodY.y4_aft,0).applyMatrix4(body0('yoke4')(P)),pinSel(['pin_D4_aft','pin_D4_fore'],body0('yoke4'))],
+ ['J1','J1: oleo joint',['oleo','upper'],0,()=>midOf('pin_P'),pinSel(['pin_P'],body0('ofoot'))],
+ ['J2','J2: wheel knuckle joint',['upper','knuckle'],0,()=>midOf('pin_J2'),pinSel(['pin_J2'],body0('bracket'))],
+ ['KN','Wheel knuckle (J2–J3)',['knuckle'],1,()=>midOf('pin_J2').add(midOf('pin_Q_aft').add(midOf('pin_Q_fore')).multiplyScalar(.5)).multiplyScalar(.5),shapeSel(['bracket'])],
+ ['J3','J3: lower tube joint',['lower','knuckle'],0,()=>midOf('pin_Q_aft'),pinSel(['pin_Q_aft','pin_Q_fore'],onPin('pin_Q_aft'))],
+ ['LT','Lower tube (D3–J3)',['lower'],1,(P,c)=>c.find(r=>r[0]==='lower')[2],shapeSel(RODS.lower)],
+ ['D3','D3: lower keel pivot',['lower'],0,P=>new THREE.Vector3(0,(bbOf('y3_aft').min.y+bbOf('y3_aft').max.y)/2,0).applyMatrix4(body0('yoke3')(P)),pinSel(D3P,body0('yoke3'))]];
+if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.darm'),shapeSel(['S.darm'])],['SC','Slider arm-to-rod pivot',['slider'],0,()=>midOf('S.pin_Cp'),pinSel(['S.pin_Cp'],onPin('S.pin_Cp'))],
+ ['SR','Slider rod',['slider'],1,()=>midOf('S.rod'),shapeSel(['S.rod'])],['SG','Slider centre pivot',['slider'],0,()=>midOf('S.pin_G'),pinSel(['S.pin_G'],onPin('S.pin_G'))]);
+const nmShown=id=>NM.find(n=>n[0]===id)[2].some(k=>rodOn[k]);
+// which rod or pivot a model part belongs to; on a rod, near a pivot (its eye) means the pivot
+const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foot:['H','J1'],oleo_piston:['H','J1'],y4_aft:['D4','J1','J2'],y4_fore:['D4','J1','J2'],y3_aft:['D3','J3'],y3_fore:['D3','J3'],bracket:['J2','J3']},
+ NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'A',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
+function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
+  if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else if(side==='S')side='R';q=n.replace(/_(-?1|L|R)$/,'')}
+  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]]};if(NM_PIN[q]&&(m[1]!=='F'||q==='shaft_A')&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
+function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShown(b.id)?{id:b.id,side:b.side}:null;
+  const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObject(o,false)[0];
+  const P=D.poses[Math.round(st.k)],inv=bodyMatrix([0,0],0,b.side).invert(),xz=v=>{const q=v.clone().applyMatrix4(inv);return[q.x,q.z]};
+  const at={A:()=>P.crank,D4:()=>P.yoke4,J1:()=>P.ofoot,J2:()=>P.bracket,D3:()=>P.yoke3,H:()=>xz(midOf('pin_H',b.side)),J3:()=>xz(midOf('pin_Q_aft',b.side))},E=b.ends.map(e=>[e,at[e]()]);
+  if(h){const p=xz(h.point);let best=null,bd=1/0;for(const [e,c] of E){const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(d<1.25&&nmShown(e))return{id:e,side:b.side}}
+    for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const [a,c]=[E[i][1],E[j][1]],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);if(d<bd){bd=d;best=NM_ROD[E[i][0]+'_'+E[j][0]]}}
+    return{id:best,side:b.side}}
+  return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
+function nmToggle(id){nmOn.has(id)?nmOn.delete(id):nmOn.add(id);nmBtn[id].setAttribute('aria-pressed',nmOn.has(id))}
+function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id)}
+$('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
+for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
+  b.addEventListener('pointerdown',e=>{if(e.button===0)nmToggle(id)});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
+  b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmLbl=id});b.addEventListener('pointerleave',()=>{if(nmLbl===id)nmLbl=null});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))nmLbl=id});b.addEventListener('blur',()=>{if(nmLbl===id)nmLbl=null});
+  $('view').appendChild(b);nmBtn[id]=b}
+function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
+  if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
+  nmHov=nmLbl?{id:nmLbl,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
+  for(const [id,,kinds,rod,pos,sel] of NM){const show=kinds.some(k=>rodOn[k]),on=nmOn.has(id);
+    for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&nmHov.side===s,v=show&&(on||hv);for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
+    nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
+    if(rodNames&&modelOn&&show)L.push({id,rod,v:pos(P,c)})}
+  const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
+  if(L.length){const el=$('view'),W=el.clientWidth,H=el.clientHeight,px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]},GAP=Math.min(20,(H-40)/L.length);
+    for(const l of L){l.p=px(l.v);const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
+    L.sort((a,b)=>a.p[1]-b.p[1]);
+    const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
+    const x0=Math.max(8,Math.max(px(wv.add(r))[0],...L.map(l=>l.p[0]))+26);for(const l of L)l.x=Math.round(Math.max(8,Math.min(x0,W-l.w-8)));   // beside the wheel; when zoomed in, against the window's right edge
+    L.forEach((l,i)=>l.y=i?Math.max(l.p[1],L[i-1].y+GAP):l.p[1]);                          // spread down, then centre the column on the parts
+    let s=L.reduce((a,l)=>a+l.y-l.p[1],0)/L.length;s=Math.max(s,L[L.length-1].y-(H-34));for(const l of L)l.y-=s;
+    L.forEach((l,i)=>l.y=Math.max(l.y,14+i*GAP));for(let i=L.length-1,lim=H-14;i>=0;i--,lim-=GAP)L[i].y=Math.min(L[i].y,lim);   // keep every label inside the window
+    for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x,b=nmBtn[l.id],tf=`translate(${x}px,${(l.y-9).toFixed(1)}px)`;
+      if(b._t!==tf)b.style.transform=b._t=tf;
+      h+=`<path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="#06203f" stroke-width="${on||hv?4:3}" opacity=".6"/><path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${col}" stroke-width="${on||hv?2.2:1.2}"/>`+(l.rod?'':`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#fff" stroke="#06203f" stroke-width="1.5"/>`)}}
   if(nmSvg.dataset.h!==h){nmSvg.innerHTML=h;nmSvg.dataset.h=h}}
 $('rodnm').addEventListener('click',()=>{rodNames=!rodNames;$('rodnm').setAttribute('aria-pressed',rodNames)});
 requestAnimationFrame(drawNames);
+// ---- wheel-well edge: red where a rod or joint cuts into it now, dark red where one does somewhere in the swing (docs/well-hits.js, made by cad/well_hits.py)
+const WH=(window.WELL_HITS||{})[GEAR.id];let hitOn=true;const hitNow=[],hitAll=[],hitCache={};
+const hitTube=(run,r,col,side)=>{const n=WH.edge.length,pts=[];for(let i=run[0]-1;i<=run[1]+1;i++){const e=WH.edge[(i+n)%n];pts.push(new THREE.Vector3(side*e[0],e[2],e[1]))}
+  const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(8,pts.length*2),r,8,false),new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true}));m.renderOrder=r>0.5?9:8;m.raycast=()=>{};scene.add(m);return m};
+if(WH){const on=new Set();for(const [runs] of WH.hits)for(const [a,b] of runs)for(let i=a;i<=b;i++)on.add(i);
+  const s=[...on].sort((a,b)=>a-b);let a=s[0];s.forEach((v,i)=>{if(s[i+1]!==v+1){for(const sd of [1,-1])hitAll.push(hitTube([a,v],0.45,0x9c1420,sd));a=s[i+1]}});
+  if(!(D.fus.well_edges||[]).length){const g=new THREE.BufferGeometry().setFromPoints([...WH.edge,WH.edge[0]].map(e=>new THREE.Vector3(e[0],e[2],e[1])));   // this page has no outline of its own
+    for(const sd of [1,-1]){const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x8a6d00}));l.scale.x=sd;l.raycast=()=>{};scene.add(l);hitAll.push(l)}}}
+function drawHits(k){if(!WH)return;for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
+  if(hitOn){if(!hitCache[k])hitCache[k]=runs.flatMap(r=>[1,-1].map(sd=>hitTube(r,0.65,0xff1f2d,sd)));for(const m of hitCache[k]){m.visible=true;hitNow.push(m)}}
+  for(const m of hitAll)m.visible=hitOn;
+  const el=$('wellhit');el.textContent=!hitOn?'':names.length?'Touching the wheel-well edge now: '+names.join(', '):'Nothing is touching the wheel-well edge at this position';el.style.color=hitOn&&names.length?'#e5202e':''}
+$('wellct').addEventListener('click',()=>{hitOn=!hitOn;$('wellct').setAttribute('aria-pressed',hitOn);update()});
 $('rodctr').addEventListener('click',()=>{rodCtr=!rodCtr;$('rodctr').setAttribute('aria-pressed',rodCtr);update()});
 const camState=()=>({p:cam.position.clone(),t:ctl.target.clone(),z:cam.zoom});
 function setFit(on){fitOn=on;$('fitmodel').setAttribute('aria-pressed',on)}
@@ -701,7 +583,7 @@ function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
   for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
-  drawRods(P);
+  drawRods(P);drawHits(k);
   for(const m of spins){const [x,z,sg]=m.userData.spin,a=-sg*P.crank_deg*Math.PI/180;m.matrix.copy(S).multiply(TILT).multiply(new THREE.Matrix4().makeTranslation(x,0,z)).multiply(new THREE.Matrix4().makeRotationY(a))}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
@@ -726,7 +608,8 @@ function update(){
   if(onG){const G=D.ground_k,n=G.length,gk=x=>{const i=Math.min(Math.floor(x),n-2),f=x-i;return G[i]+(G[i+1]-G[i])*f};   // interpolated; extrapolated past n-1 up to NL
     if(kf<=D.NL){ground.position.y=gline.position.y=gk(kf);ground.material.opacity=0.3;gline.material.opacity=1}
     else{const u=(kf-D.NL)/AIR;ground.position.y=gline.position.y=gk(D.NL)-5*u*u;ground.material.opacity=0.3*(1-0.7*u);gline.material.opacity=1-0.7*u}}
-  for(const g of wells)g.visible=st.well;$('well').setAttribute('aria-pressed',st.well);
+  for(const g of wells)g.visible=st.well||(hitOn&&!!g.userData.wellEdge);   // the outline also shows with Well contact
+$('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
   $('plates').setAttribute('aria-pressed',st.plates);
@@ -784,10 +667,10 @@ function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
-view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle'))return;   // placing or dragging a match point: the photo overlay has it
+view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle,.rodlbl'))return;   // placing or dragging a match point: the photo overlay has it
   const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
-  drag={side:o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
+  drag={side:o.userData.side==='F'?'R':o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
 view.addEventListener('pointermove',e=>{
   if(!drag){const o=pick(e);view.style.cursor=o?'grab':'';setHover(pickAny(e));hoverTire(o&&o===byName[o.userData.side+'.wheel']?o.userData.side:null);return}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
@@ -801,7 +684,7 @@ view.addEventListener('pointermove',e=>{
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
 view.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]},{capture:true});
-view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)setSel(pickAny(e));downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
+view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){const o=pickAny(e);setSel(o);nmClick(o,e)}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // red diamonds: on ground, in flight
@@ -824,11 +707,24 @@ let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
-  const glow=[...new Set([hov,sel].filter(Boolean))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
+  const glow=[...new Set([nmLbl?null:hov,sel].filter(o=>o&&!nmBase(o)))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
   alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM();updUndoUI()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+for(const e of document.querySelectorAll('[data-needs]'))e.hidden=!Object.values(D.fixed).some(p=>p.kind===e.dataset.needs);
 $('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+
+// ---- gear geometry dropdown: lists the files in docs/gear-data. Picking one loads it and keeps the camera, gear position, buttons and selected parts
+{const sel=$('gearsel');for(const g of GEAR_FILES){const o=document.createElement('option');o.value=g.id;o.textContent=g.name;o.selected=g.id===GEAR.id;sel.append(o)}
+ $('gearfile').textContent='docs/gear-data/'+GEAR.id+'.js';
+ const btns=()=>[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#well,#plates,#kiton,#gearon,#photo,#lmon')],key=b=>b.id||'rod-'+b.dataset.rod;
+ sel.addEventListener('change',()=>{const s={k:st.k/D.N,play:st.play,speed:st.speed,photo:curPhoto,names:[...nmOn],btn:Object.fromEntries(btns().map(b=>[key(b),b.getAttribute('aria-pressed')])),y:scrollY};
+  if(cam===ocam)s.cam={p:cam.position.toArray(),t:ctl.target.toArray(),z:cam.zoom,up:cam.up.toArray(),v:(document.querySelector('[data-v][aria-pressed=true]')||{dataset:{}}).dataset.v};
+  try{sessionStorage.setItem('f4fSwitch',JSON.stringify(s))}catch(_){}
+  const u=new URL(location.href);u.searchParams.set('gear',sel.value);location.href=u.href});
+ let s=null;try{s=JSON.parse(sessionStorage.getItem('f4fSwitch'));sessionStorage.removeItem('f4fSwitch')}catch(_){}
+ if(s){for(const b of btns())if(key(b) in s.btn&&b.getAttribute('aria-pressed')!==s.btn[key(b)])b.click();
+  for(const id of s.names)if(nmBtn[id])nmToggle(id);
+  if(s.photo>=0){$('photosel').value=String(s.photo);$('photosel').dispatchEvent(new Event('change'))}
+  else if(s.cam){if(s.cam.v)setView(s.cam.v);cam.up.fromArray(s.cam.up);cam.position.fromArray(s.cam.p);ctl.target.fromArray(s.cam.t);cam.zoom=s.cam.z;cam.updateProjectionMatrix();ctl.update()}
+  st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel();st.k=s.k*D.N;st.play=s.play;update();scrollTo(0,s.y)}}

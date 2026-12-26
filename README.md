@@ -31,7 +31,9 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `patent/` | The patent PDF, its drawing sheet at 300 dpi, and crops of Fig. 1 and Fig. 2. |
 | `kit-reference/` | Scans of the relevant instruction steps (6, 10, 13, 21) and photos of the gear parts, the box, and the calipers. |
 | `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
-| `docs/cad-animation.html` | The 3D model page: printed parts in motion, kit outlines, and camera-pose matching against reference photos (see **3D model and photo matching** below). Built from `cad/animation_template.html`. |
+| `docs/cad-animation.html` | The 3D model page: parts in motion, kit outlines, and camera-pose matching against reference photos (see **3D model and photo matching** below). Its **Gear geometry** dropdown switches between gear designs. |
+| `docs/gear-data/` | One geometry file per gear design (parts, motion, description). |
+| `docs/gear-viewer.js`, `.css` | The 3D viewer, shared by every design. Edit it in `cad/viewer/`, then run `cad/build_animation.py`. |
 | `docs/photo-views.js` | The saved view for each reference photo: matched points, solved camera, photo placement, pitch hold and on ground / in air. Written by the page's **Save view** / **Auto-save**. |
 | `cad/` | Printed parts as ordered (STEP + STL, mm) for the 1:32 gear, the hardware list with drill sizes and wire lengths, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. (`cad/assembly/` still shows the earlier patent-based gear.) |
 | `cad/photo_points/` | Photo matching: `landmarks.json` (21 named model points; gear points have a position for every gear step), `solve.js` (the camera-pose solver, tested by `node test.js`), `points.js` / `points.css` (the Match points panel). |

@@ -81,6 +81,10 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && pip install cadquery shapely
 
 `sweep_chunk.py` runs the overlap/clearance sweep in chunks so it can run in parallel; `sweep_merge.py` collects them into `anim_data2.json`. The older `export.py` no longer runs: it still asks for part names from before the upper frame became a triangle.
 
+**One viewer, one geometry file per design:** `build_animation.py` writes the shared viewer (`docs/gear-viewer.js` and `.css`, from `viewer/`), the page `docs/cad-animation.html`, and one file per gear design in `docs/gear-data/`. The page's dropdown lists every file in that folder, and `cad-animation.html?gear=<id>` opens one directly. To add a design, give its folder in `experiments/` a `design.json`, `landmarks.json` and `anim_data2.json`, then run the build. All designs sit in the same airplane; for the keel slider, `experiments/keel-slider/to_airplane.py` does that.
+
+**Wheel-well contact marks:** `build_animation.py` finishes by running `well_hits.py`, which works out where rods or joints cut the wheel-well edge and writes `docs/well-hits.js`. It needs `numpy`, `trimesh` and `rtree`. After changing the gear geometry any other way, run `python3 cad/well_hits.py` yourself.
+
 ## How it goes together
 
 Every pivot is a **0.039" (1 mm) music-wire** pin running fore and aft, except the two sheave shafts A, which are **1/16" (1.59 mm)** brass rod (so pin A can be drilled through them). The links sit in thin fore/aft **layers**, so they can't hit each other however far the gear folds. Distances are measured from the leg's centre plane:

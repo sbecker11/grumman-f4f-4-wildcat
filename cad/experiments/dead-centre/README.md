@@ -1,7 +1,7 @@
 # Experiment: square-ended knee, locked straight when parked
 
 An experiment (Dec 25, 2026), not the main design (that one is in `cad/`, page `docs/cad-animation.html`).
-Page: `docs/cad-animation-dead-centre.html`.
+Page: `docs/cad-animation.html?gear=square-knee` (geometry file `docs/gear-data/square-knee.js`).
 
 ## The idea
 
