@@ -100,7 +100,7 @@ def leg(lib,g,side=1):
     return o
 # Each sheave shaft has its own small styrene plate on the back of the bulkhead. The shafts are 30 mm apart, so they are linked by
 # two crossed cords between equal drums (they turn in opposite directions, as the mirrored legs need).
-STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SP_W=8.0
+STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SP_W=6.0
 DRUM_R,DRUM_T,CORD_D,CORD_DY=3.0,3.0,0.3,0.6     # drum radius and width; cord; each cord's offset from the drum's middle
 def _hole_z(y):
     t=math.radians(TILT_DEG); c,s_=math.cos(t),math.sin(t); dz=w(A)[1]-ZC

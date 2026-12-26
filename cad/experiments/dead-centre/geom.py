@@ -31,12 +31,12 @@ XSHIFT = 0.0
 R_FUS = 24.0903125       # round fuselage radius (mm): 60.7 in full scale across, from the photo
 ZC = -24.0903125         # fuselage centre height (mm)
 BELLY = ZC-R_FUS
-LOAD = 0.07866173135091328                   # oleo stroke used by the aircraft's weight
+LOAD = 0.08108374956121715                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (16.01153735336254, -17.8)   # crank pivot (sheave), hidden
+_A  = (17.399941290816834, -17.8)   # crank pivot (sheave), hidden
 _D4 = (1.6063090926987158, -42.71541061732267)   # upper frame pivot, on the keel inside the fuselage
 _D3 = (1.7515060871367574, -49.79878530179127)   # lower tube pivot, on the keel fitting below the belly
-_C6, _C5, _Y4, _Y3, _AX = 14.1, 19.068992942812777, 20.016693597474145, 27.26887789873021, 6.067124524847006   # drive rod (A to its square end), oleo (J1 to its square end, extended), D4-J1, D3-J3, knuckle J2-J3
+_C6, _C5, _Y4, _Y3, _AX = 14.5, 18.499391161819915, 20.016693597474145, 27.26887789873021, 6.067124524847006   # drive rod (A to its square end), oleo (J1 to its square end, extended), D4-J1, D3-J3, knuckle J2-J3
 _E = 1.9                 # hinge H stands this far outside both rods' centre lines, on the outboard side
 _PU = (9.88771685619731, -24.492175228681397)   # J1 with the gear up (the main design's)
 FE, FF = 1.3354345770977862, -4.284658017780908   # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
