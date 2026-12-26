@@ -86,6 +86,13 @@ td:last-child,th:last-child{text-align:right}
       <button class="btn" id="fig1" aria-pressed="false">Fig. 1 pose</button>
       <button class="btn" id="ov" aria-pressed="true">Patent drawing</button>
     </div>
+    <div class="row" role="group" aria-label="Rods">
+      <button type="button" class="btn" data-rod="6" aria-pressed="true" title="Show or hide the drive rod, the patent's upper strut 6">Drive rod 6</button>
+      <button type="button" class="btn" data-rod="5" aria-pressed="true" title="Show or hide the oleo strut 5">Oleo 5</button>
+      <button type="button" class="btn" data-rod="4" aria-pressed="true" title="Show or hide yoke 4, the upper frame of the F4F">Yoke 4</button>
+      <button type="button" class="btn" data-rod="3" aria-pressed="true" title="Show or hide yoke 3, the lower tube of the F4F">Yoke 3</button>
+      <button type="button" class="btn" id="rodctr" aria-pressed="true" title="Mark the centre of each rod shown, halfway between its two pivots, with a green square">Centers ■</button>
+    </div>
   </div>
   <div class="figs"><figure><figcaption>Fig. 1, front view</figcaption>
   <svg id="fig" viewBox="-540 320 1120 800" role="img" aria-label="Animated front view of both main gear legs retracting into the fuselage, over the patent drawing">
@@ -193,32 +200,36 @@ function at(s){
 }
 const S={s:0,fig1:false,play:false,ov:true};
 const f=v=>v.toFixed(1);
+const R={6:true,5:true,4:true,3:true,ctr:true};   // rods shown, and a square at each one's centre (halfway between its pivots)
+const Sq=(x,y,k)=>R[k]&&R.ctr?`<rect x="${f(x-9)}" y="${f(y-9)}" width="18" height="18" fill="#5fe03a" stroke="#06203f" stroke-width="4" data-ctr="${k}"/>`:'';
 function leg(s,m,labels){
   const g=at(s),X=p=>f(m*p[0]),Y=p=>f(p[1]);
   const L=(p,q,c,w)=>`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" data-s="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const J=(p,r=9)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r}" data-f="bg" data-s="ink" stroke-width="3"/>`;
   const d=g.ang*180/Math.PI-90,wdeg=m>0?d:-d;
+  const C=(p,q,k)=>Sq(m*(p[0]+q[0])/2,(p[1]+q[1])/2,k);
   let o=`<g class="wheel" data-leg="${m}" transform="translate(${X(g.W)} ${Y(g.W)}) rotate(${f(wdeg)})"><rect x="${-WT}" y="${-WR}" width="${2*WT}" height="${2*WR}" rx="${WT}" data-f="fill" fill-opacity=".85" data-s="ink" stroke-width="4"/></g>`;
-  o+=L(D3,g.Q,'acc2',12)+L(g.P,g.Q,'acc2',16);
+  o+=(R[3]?L(D3,g.Q,'acc2',12):'')+L(g.P,g.Q,'acc2',16);
   o+=L(g.Q,g.W,'acc2',10)+`<circle cx="${X(g.W)}" cy="${Y(g.W)}" r="14" data-f="bg" data-s="ink" stroke-width="3"/>`; // axle stub out to the wheel hub
-  o+=L(D4,g.P,'acc',12);
+  if(R[4])o+=L(D4,g.P,'acc',12);
   // oleo strut 5: cylinder hangs from hinge 16, polished piston slides up into it
   const len=hyp(g.H,g.P),ux=(g.P[0]-g.H[0])/len,uy=(g.P[1]-g.H[1])/len;
   const cyl=[g.H[0]+ux*C5*.58,g.H[1]+uy*C5*.58],pis=[g.P[0]-ux*C5*.5,g.P[1]-uy*C5*.5];
-  o+=L(pis,g.P,'mute',10)+L(g.H,cyl,'ink',20);
-  o+=L(A,g.H,'crank',14);
+  if(R[5])o+=L(pis,g.P,'mute',10)+L(g.H,cyl,'ink',20);
+  if(R[6])o+=L(A,g.H,'crank',14);
   const sp=g.th-th0;
   o+=`<circle cx="${X(A)}" cy="${Y(A)}" r="30" fill="none" data-s="crank" stroke-width="6"/><line x1="${X(A)}" y1="${Y(A)}" x2="${f(m*(A[0]+30*Math.cos(g.th+Math.PI)))}" y2="${f(A[1]+30*Math.sin(g.th+Math.PI))}" data-s="crank" stroke-width="5"/>`;
   o+=J(A,11)+J(D4,11)+J(D3,11)+J(g.H)+J(g.P)+J(g.Q);
+  o+=C(A,g.H,6)+C(g.H,g.P,5)+C(D4,g.P,4)+C(D3,g.Q,3);
   if(labels){
     const T=(p,dx,dy,s,end)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${end?'end':'start'}" font-size="30" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">${s}</text>`;
     const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
     o+=T(A,44,-40,'7 sheave');
-    o+=T(mid(A,g.H),22,0,'6');
+    if(R[6])o+=T(mid(A,g.H),22,0,'6');
     o+=T(g.H,22,12,'16 hinge');
-    o+=T(mid(g.H,g.P),24,10,'5 oleo strut');
-    o+=T(mid(D4,g.P),-10,-18,'4',true);
-    o+=T(mid(D3,g.Q),-10,40,'3',true);
+    if(R[5])o+=T(mid(g.H,g.P),24,10,'5 oleo strut');
+    if(R[4])o+=T(mid(D4,g.P),-10,-18,'4',true);
+    if(R[3])o+=T(mid(D3,g.Q),-10,40,'3',true);
   }
   {
     const G=(p,dx,dy,t)=>`<text x="${f(m*(p[0]+dx))}" y="${f(p[1]+dy)}" text-anchor="${m>0?'end':'start'}" font-size="27" font-weight="600" data-f="acc" paint-order="stroke" data-s="bg" stroke-width="7">${t}</text>`;
@@ -240,22 +251,24 @@ function side(g,gy){
   o+=`<circle cx="${CX}" cy="${y(T[N].W[1])}" r="${f(WR*26/25)}" fill="none" data-s="mute" stroke-width="3" stroke-dasharray="14 8"/>`;
   const ry=WR*Math.abs(Math.cos(g.tilt*Math.PI/180));
   o+=`<g class="wheel" data-leg="side"><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR}" ry="${f(ry)}" data-f="fill" fill-opacity=".85" data-s="ink" stroke-width="4"/><ellipse cx="${CX}" cy="${y(g.W[1])}" rx="${WR*.74}" ry="${f(ry*.74)}" fill="none" data-s="ink" stroke-width="2.5"/><circle cx="${CX}" cy="${y(g.W[1])}" r="26" data-f="bg" data-s="ink" stroke-width="3"/></g>`;
-  o+=Ln(B8,D3[1],CX,g.Q[1],'acc2',10)+Ln(B9,D3[1],CX,g.Q[1],'acc2',10);
-  o+=Ln(B8,D4[1],CX,g.P[1],'acc',10)+Ln(B9,D4[1],CX,g.P[1],'acc',10);
+  if(R[3])o+=Ln(B8,D3[1],CX,g.Q[1],'acc2',10)+Ln(B9,D3[1],CX,g.Q[1],'acc2',10);
+  if(R[4])o+=Ln(B8,D4[1],CX,g.P[1],'acc',10)+Ln(B9,D4[1],CX,g.P[1],'acc',10);
   o+=Ln(CX,g.P[1],CX,g.Q[1],'acc2',14);
   const len=g.P[1]-g.H[1],c1=g.H[1]+C5*.58*Math.sign(len)*Math.min(1,Math.abs(len)/C5),p1=g.P[1]-(len)*.5;
-  o+=Ln(CX,p1,CX,g.P[1],'mute',14)+Ln(CX,g.H[1],CX,c1,'ink',40);
+  if(R[5])o+=Ln(CX,p1,CX,g.P[1],'mute',14)+Ln(CX,g.H[1],CX,c1,'ink',40);
   const jy=A[1]+(g.H[1]-A[1])*.62;
-  o+=`<path d="M${B8+12} ${y(A[1])} L${CX} ${y(jy)} L${B9-12} ${y(A[1])}" fill="none" data-s="crank" stroke-width="12" stroke-linejoin="round"/>`+Ln(CX,jy,CX,g.H[1],'crank',16);
+  if(R[6])o+=`<path d="M${B8+12} ${y(A[1])} L${CX} ${y(jy)} L${B9-12} ${y(A[1])}" fill="none" data-s="crank" stroke-width="12" stroke-linejoin="round"/>`+Ln(CX,jy,CX,g.H[1],'crank',16);
   o+=Ln(B8+12,A[1],B9-12,A[1],'crank',6);
   o+=`<circle cx="${B8+8}" cy="${y(A[1])}" r="16" fill="none" data-s="crank" stroke-width="5"/>`+Ln(B8+8,A[1]-16,B8+8,250+DY,'mute',2.5);
   const J=(x,yy)=>`<circle cx="${f(x)}" cy="${y(yy)}" r="9" data-f="bg" data-s="ink" stroke-width="3"/>`;
   o+=J(B8,D4[1])+J(B9,D4[1])+J(B8,D3[1])+J(B9,D3[1])+J(CX,g.H[1])+J(CX,g.P[1])+J(CX,g.Q[1]);
+  {const q=(x,a,b,k)=>Sq(x,(a+b)/2-DY,k);
+   o+=q(CX,A[1],g.H[1],6)+q(CX,g.H[1],g.P[1],5);for(const x of [(B8+CX)/2,(B9+CX)/2])o+=q(x,D4[1],g.P[1],4)+q(x,D3[1],g.Q[1],3)}
   o+=Tx(B8-14,330+DY-60,'8','end')+Tx(B9+14,330+DY-60,'9');
   o+=Tx(B8-14,A[1]-DY-24,'7 sheave','end',);
-  o+=Tx(CX+28,jy-DY,'6');
-  o+=Tx(CX+30,(g.H[1]+g.P[1])/2-DY,'5');
-  o+=Tx(B9+14,D4[1]-DY+8,'4','start','acc')+Tx(B9+14,D3[1]-DY+8,'3','start','acc2');
+  if(R[6])o+=Tx(CX+28,jy-DY,'6');
+  if(R[5])o+=Tx(CX+30,(g.H[1]+g.P[1])/2-DY,'5');
+  if(R[4])o+=Tx(B9+14,D4[1]-DY+8,'4','start','acc');if(R[3])o+=Tx(B9+14,D3[1]-DY+8,'3','start','acc2');
   o+=Tx(CX+222,T[N].W[1]-DY-120,'15 recess','start','mute');
   o+=Tx(CX+200,g.W[1]-DY+150,'1 wheel');
   if(gy!=null)o+=`<g class="gnd"><line x1="255" y1="${f(gy-DY)}" x2="1105" y2="${f(gy-DY)}" data-s="ink" stroke-opacity=".7" stroke-width="5"/><text x="300" y="${f(gy-DY-14)}" font-size="26" font-weight="600" data-f="ink" paint-order="stroke" data-s="bg" stroke-width="7">ground</text></g>`;
@@ -350,6 +363,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({s:S.s,fig1:S.fig1,ov:S.ov})
 $('p').addEventListener('input',e=>{S.s=+e.target.value;S.fig1=false;S.play=false;draw();snap()});
 $('play').addEventListener('click',()=>{S.play=!S.play;S.fig1=false;if(S.play){if(S.s>=1000)dir=-1;if(S.s<=0)dir=1;last=0;hold=0;if(!raf)raf=requestAnimationFrame(tick)}draw()});
 $('fig1').addEventListener('click',()=>{S.fig1=!S.fig1;S.play=false;draw();snap()});
+for(const b of document.querySelectorAll('[data-rod],#rodctr'))b.addEventListener('click',()=>{const k=b.dataset.rod||'ctr';R[k]=!R[k];b.setAttribute('aria-pressed',R[k]);draw()});
 $('ov').addEventListener('click',()=>{S.ov=!S.ov;draw();snap()});
 function start(d){if(d&&typeof d.s==='number'){S.s=d.s;S.fig1=!!d.fig1;S.ov=d.ov!==false}draw();
   // start in Play mode, unless the viewer has asked for reduced motion
