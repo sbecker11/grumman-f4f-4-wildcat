@@ -16,7 +16,10 @@
    "material": "Steel music wire, 0.039 in"
   },
   "OL": {
-   "material": "Tube with printed resin ends (experiment)"
+   "material": "1/16 in tube, printed resin cap (experiment)"
+  },
+  "OP": {
+   "material": "0.020 in rod, printed resin foot (experiment)"
   },
   "D4J1": {
    "material": "Printed resin, not ordered (experiment)",

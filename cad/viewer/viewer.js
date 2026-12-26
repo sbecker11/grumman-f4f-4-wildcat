@@ -147,7 +147,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,view:'front'};
+let st={photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 const BOD={crank_aft:'crank',crank_fore:'crank',oleo_cap:'oleo',oleo_foot:'oleo',oleo_tube:'oleo',bracket:'bracket',wheel:'bracket',y4_aft:'yoke4',y4_fore:'yoke4',y3_aft:'yoke3',y3_fore:'yoke3'};
 const ADJ=new Set(['crank|oleo','bracket|oleo','bracket|yoke4','oleo|yoke4','bracket|yoke3']);
@@ -417,7 +417,7 @@ function initPhotoCam(){
    b.addEventListener('click',()=>{set(!autoOn);if(autoOn&&curPhoto>=0){autoBusy=true;saveView(curPhoto,true).finally(()=>autoBusy=false)}else if(!autoOn){clearTimeout(autoT);status('Auto-save is off.')}})}   // turning it on saves now (this click can grant the docs folder)
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function setView(v){
-  st.view=v;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
+  st.view=v;st.orbitPart=false;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
@@ -481,7 +481,9 @@ const upC=i=>(P,c)=>c.filter(r=>r[0]==='upper')[i][2],D3P=byName['R.pin_D3_aft']
 const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0).applyMatrix4(body0('crank')(P)),pinSel(['crank'],body0('crank'),1.7)],
  ['AH','Drive crank arm (A–H)',['crank'],1,(P,c)=>c.find(r=>r[0]==='crank')[2],shapeSel(['crank'])],
  ['H','H: hinge to oleo',['crank','oleo'],0,()=>midOf('pin_H'),pinSel(['pin_H'],onPin('pin_H'))],
- ['OL','Oleo (H–J1)',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(RODS.oleo)],
+ ['OL','Oleo cylinder',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(['oleo_cap','oleo_tube'])],
+ ['OP','Oleo piston (slides)',['oleo'],0,P=>{const b=bbOf('oleo_tube'),x=Math.abs(b.max.x)>Math.abs(b.min.x)?b.max.x:b.min.x;   // halfway along the part that shows, from the cylinder's end to J1
+   return new THREE.Vector3(x,0,0).applyMatrix4(byName['R.oleo_tube'].matrix).add(new THREE.Vector3(0,0,0).applyMatrix4(body0('ofoot')(P))).multiplyScalar(.5)},shapeSel(['oleo_foot','oleo_piston'])],
  ['D4J1','Frame top tube (D4–J1)',['upper'],1,upC(0),barSel('yoke4','ofoot')],
  ['D4J2','Frame bottom tube (D4–J2)',['upper'],1,upC(1),barSel('yoke4','bracket')],
  ['J1J2','Frame end link (J1–J2)',['upper'],1,upC(2),barSel('ofoot','bracket')],
@@ -511,7 +513,7 @@ const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foo
  NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',plate_lock_down:'LD',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
   if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else side='R';q=n.replace(/_(-?1|L|R)$/,'')}
-  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]]};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
+  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]],slides:/^oleo_(foot|piston)$/.test(m[2])};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
 function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObject(o,false)[0];
   if(b.id==='SH'&&h){const y=h.point.clone().applyMatrix4(bodyMatrix([0,0],0,'R').invert()).y;if(Math.abs(y-rodY.crank)<1.3)return{id:'A',side:b.side}}   // the shaft's end inside the crank is pivot A
@@ -520,8 +522,8 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   const at={A:()=>P.crank,D4:()=>P.yoke4,J1:()=>P.ofoot,J2:()=>P.bracket,D3:()=>P.yoke3,H:()=>xz(midOf('pin_H',b.side)),J3:()=>xz(midOf('pin_Q_aft',b.side))},E=b.ends.map(e=>[e,at[e]()]);
   if(h){const p=xz(h.point);let best=null,bd=1/0;for(const [e,c] of E){const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(d<1.25&&nmShown(e))return{id:e,side:b.side}}
     for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const [a,c]=[E[i][1],E[j][1]],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);if(d<bd){bd=d;best=NM_ROD[E[i][0]+'_'+E[j][0]]}}
-    return{id:best,side:b.side}}
-  return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
+    return{id:b.slides?'OP':best,side:b.side}}
+  return{id:b.slides?'OP':NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
 addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
@@ -573,7 +575,7 @@ $('rodctr').addEventListener('click',()=>{rodCtr=!rodCtr;$('rodctr').setAttribut
 const camState=()=>({p:cam.position.clone(),t:ctl.target.clone(),z:cam.zoom});
 function setFit(on){fitOn=on;$('fitmodel').setAttribute('aria-pressed',on)}
 function fitModel(){
-  if(cam!==ocam)return;
+  if(cam!==ocam)return;st.orbitPart=false;
   scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);
   const R=new THREE.Vector3(),U=new THREE.Vector3(),F=new THREE.Vector3(),v=new THREE.Vector3(),M=new THREE.Matrix4();cam.matrixWorld.extractBasis(R,U,F);
   let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0,d0=1/0,d1=-1/0;
@@ -754,13 +756,14 @@ resize();setView('front');update();requestAnimationFrame(loop);
  const SW=S.clone(),in3=v=>v.toFixed(3),n2=v=>String(+v.toFixed(2)),mm=v=>n2(v)+' mm ('+in3(v/25.4)+' in)',mms=a=>a.map(n2).join(' × ')+' mm ('+a.map(v=>in3(v/25.4)).join(' × ')+' in)';
  const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
  const box=m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getSize(new THREE.Vector3())},gap=(P,a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
- const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:RODS.oleo.map(n=>'R.'+n),D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
+ const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:['R.oleo_tube','R.oleo_cap'],OP:['R.oleo_piston','R.oleo_foot'],D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
   J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G']};
  function pieces(id){const n=NM.find(x=>x[0]===id);return n[6]?n[5].R.src.filter(m=>m.visible||id!=='LP').slice(0,1):PIECES[id].map(k=>byName[k]).filter(Boolean)}
  function sizes(id,ms){const P=D.poses,b=box(ms[0]),out=[];                       // [name, text] rows, measured from the model itself
   if(INFO[id]&&INFO[id].size)out.push(['Size',INFO[id].size]);
   else if(id==='A')out.push(['Shaft','Ø '+mm(b.x+.01)]);
-  else if(id==='OL'){const g=P.map(p=>gap(p,'oleo','ofoot')),t=box(byName['R.oleo_tube']),q=box(byName['R.oleo_piston']);out.push([squareTop?'Square top to J1, extended':'H to J1, extended',mm(Math.max(...g))],['With the airplane’s weight on it',mm(g[0])],['Cylinder','Ø '+mms([t.z,t.x])],['Piston and core','Ø '+mms([q.z,q.x])])}
+  else if(id==='OL'){const g=P.map(p=>gap(p,'oleo','ofoot'));out.push(['Cylinder','Ø '+mms([b.z,b.x])],[(squareTop?'Square top':'H')+' to J1, extended',mm(Math.max(...g))],['With the airplane’s weight on it',mm(g[0])])}
+  else if(id==='OP'){const g=P.map(p=>gap(p,'oleo','ofoot'));out.push(['Piston and core','Ø '+mms([b.z,b.x])],['Slides',mm(Math.max(...g)-g[0])])}
   else if(id==='AH')out.push([squareTop?'A to its square end':'Pivot to pivot (A to H)',mm(rodLen)],['Overall',mms([b.x,b.z,b.y])]);
   else if(Array.isArray(LONG[id])){out.push(['Pivot to pivot',mm(gap(P[0],...LONG[id]))],['Whole frame, overall',mms([b.x,b.z,b.y])])}
   else if(id==='LT'||id==='KN'){const Q=ctrOf('pin_Q_aft'),a=P[0][id==='LT'?'yoke3':'bracket'];out.push(['Pivot to pivot',mm(Math.hypot(Q[0]-a[0],Q[1]-a[1]))],['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))])}
@@ -792,15 +795,40 @@ resize();setView('front');update();requestAnimationFrame(loop);
  {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
   const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
   const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
-  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'||id==='LD'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));
+  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'||id==='LD'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));
    b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmRow=id});b.addEventListener('pointerleave',()=>{if(nmRow===id)nmRow=null})};
   head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplate');rear.forEach(add)}
   head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,()=>{const was=sel;nmClear();setSel(was===o?null:o)})}}
+ // ---- Center in 3D view: turn and slide the main camera so the part is in the middle, seen from its clearest side, and make its centre the
+ // point the view orbits around (st.orbitPart). When nothing is selected any more, that point goes back to the default
+ function partCentre(){const id=[...nmOn][0],bb=new THREE.Box3(),add=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix))};
+  if(id){const h=NM.find(n=>n[0]===id)[5],s=h[nmSide].ms.length?nmSide:'R';h[s].put(D.poses[Math.round(st.k)],s);h[s].ms.forEach(add)}   // on the leg it was picked on
+  else if(sel&&sel.geometry)add(sel);return bb.isEmpty()?null:bb.getCenter(new THREE.Vector3())}
+ let glide=0;ctl.addEventListener('start',()=>glide++);          // taking hold of the camera stops the slide
+ function clearestDir(c,now){                                  // of 37 directions: the part unhidden, seen broadside, and not far from the current angle
+  const id=[...nmOn][0],pts=[],v=new THREE.Vector3(),names=id&&!NM.find(n=>n[0]===id)[6]?PIECES[id].flatMap(n=>nmSide==='L'?[n,n.replace(/^R\./,'L.').replace(/_1$/,'_-1').replace(/_R$/,'_L')]:[n]):[];
+  const n=id&&NM.find(x=>x[0]===id),side=n&&n[5][nmSide].ms.length?nmSide:'R',ms=n?n[5][side].ms:[sel],own=new Set([sel,...names.map(k=>byName[k]),...(n&&n[6]?[...n[5].R.src,...n[5].L.src]:[])]);
+  for(const m of ms){const a=m.geometry.attributes.position,q=Math.max(1,Math.floor(a.count/Math.ceil(10/ms.length)));for(let i=0;i<a.count;i+=q)pts.push(v.fromBufferAttribute(a,i).clone().applyMatrix4(m.matrix))}
+  const others=[...new Set([...bodies,...Object.values(byName)])].filter(o=>o.visible&&!own.has(o)&&!SHELL.includes(o.userData.key)),rc=new THREE.Raycaster(),all=pts.reduce((a,q)=>a+q.distanceToSquared(c),0)||1,dirs=[now.clone()];
+  for(const e of [-15,15,40])for(let a=0;a<360;a+=30){const r=e*Math.PI/180,t=a*Math.PI/180;dirs.push(new THREE.Vector3(Math.cos(r)*Math.sin(t),Math.sin(r),Math.cos(r)*Math.cos(t)))}
+  let best=now,bs=-1/0;for(const d of dirs){let seen=0,wide=0;for(const q of pts){rc.set(q.clone().addScaledVector(d,.03),d);if(!rc.intersectObjects(others,false).length)seen++;const o=q.clone().sub(c),along=o.dot(d);wide+=o.lengthSq()-along*along}
+   const score=1.5*seen/pts.length+.6*wide/all+.4*d.dot(now);if(score>bs+1e-6){bs=score;best=d}}
+  return best}
+ function glideTo(c,dir){                                      // move the orbit point to c, turning the camera to look from dir (or keeping its angle)
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=ctl.target.clone(),a=new THREE.Spherical().setFromVector3(cam.position.clone().sub(t0)),b=dir?new THREE.Spherical().setFromVector3(dir.clone().multiplyScalar(a.radius)):a.clone(),n=++glide,T=calm?0:dir?600:350;let t1=null;
+  const turn=((b.theta-a.theta+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  const step=ts=>{if(n!==glide)return;if(t1===null)t1=ts;const u=T?Math.min(1,(ts-t1)/T):1,e=u*u*(3-2*u);ctl.target.lerpVectors(t0,c,e);cam.position.setFromSphericalCoords(a.radius,a.phi+(b.phi-a.phi)*e,a.theta+turn*e).add(ctl.target);if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ $('pvcenter').addEventListener('click',()=>{const c=partCentre();if(!c)return;
+  if(cam!==ocam){const d=cam.position.clone().sub(ctl.target).normalize();$('photosel').value='';setView('front');cam.position.copy(ctl.target).addScaledVector(d,120);ctl.update()}   // a matched photo fixes the camera, so leave it, starting from about the same angle
+  if(fitOn)setFit(false);for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
+  scene.updateMatrixWorld(true);glideTo(c,clearestDir(c,cam.position.clone().sub(ctl.target).normalize()));st.orbitPart=true;
+  $('view').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+ function orbitHome(){if(!st.orbitPart)return;st.orbitPart=false;if(cam===ocam&&!fitOn)glideTo(new THREE.Vector3(0,CY,0))}
  function markRow(key){const b=plRow[rowKey(key)]||null;if(b===rowNow)return;if(rowNow)rowNow.setAttribute('aria-pressed','false');rowNow=b;if(!b)return;b.setAttribute('aria-pressed','true');
   const l=$('plist'),t=b.offsetTop-l.offsetTop;if(t<l.scrollTop+30)l.scrollTop=t-34;else if(t+b.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=t+b.offsetHeight-l.clientHeight+6}   // scrolls only the list, never the page
- let lastK=-1;
+ let lastK=-1;shownKey=null;
  function tick(){requestAnimationFrame(tick);const id=[...nmOn][0]||null,o=!id&&sel&&sel.geometry?sel:null,key=id||(o?'~'+(o.userData.key||o.name):'');
-  if(key!==shownKey){shownKey=key;markRow(key);
+  if(key!==shownKey){shownKey=key;markRow(key);$('pvcenter').disabled=!key;if(!key)orbitHome();
    if(!key)empty();
    else{const ms=id?pieces(id):[o],k=id||(o.userData.key||'').replace(/^[RLFS]\./,''),i=INFO[k]||{},kd=KIND_OF(ms[0]),lab=id?NM.find(n=>n[0]===id)[1]:OTHER[k]||partName(o.userData.key,o)||'Part';
     if(!ms.length)empty();else show(id,ms,lab[0].toUpperCase()+lab.slice(1),[['Material',i.material||MAT[kd]||'Not recorded'],...(id?sizes(id,ms):i.size?[['Size',i.size]]:[['Overall',mms(box(o).toArray().sort((x,y)=>y-x))]]),...(i.note?[['Note',i.note]]:[])])}}
@@ -810,20 +838,20 @@ resize();setView('front');update();requestAnimationFrame(loop);
 // ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
 // localStorage 'f4fViewer' holds one readable JSON object:
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
-//    camera: {view, position, target, up, zoom, fit}, buttons: {<button id>: true|false}}
+//    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
 function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
   return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
-   camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn}:old&&old.camera||null,
+   camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn,orbitPart:!!st.orbitPart}:old&&old.camera||null,
    buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
 function applyState(s){
   const ph=s.photo?PHOTOS.findIndex(p=>p.u===s.photo):-1;if(ph>=0){$('photosel').value=String(ph);$('photosel').dispatchEvent(new Event('change'))}
   for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&(k==='modelon'||k==='gearon'))continue;   // these belong to the photo's saved view
     if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
   const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
-    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click()}
+    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart}
   nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;update()}

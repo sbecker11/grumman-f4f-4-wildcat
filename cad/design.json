@@ -16,7 +16,10 @@
    "material": "Steel music wire, 0.039 in"
   },
   "OL": {
-   "material": "3/32 in and 1/16 in tube, printed resin ends, stainless steel spring inside"
+   "material": "3/32 in tube, printed resin cap, stainless steel spring inside"
+  },
+  "OP": {
+   "material": "1/16 in tube on a 1/32 in steel wire core, printed resin foot"
   },
   "D4J1": {
    "material": "Printed resin (Tough Resin, SLA)",
