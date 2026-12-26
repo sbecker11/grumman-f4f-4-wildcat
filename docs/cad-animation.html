@@ -15,10 +15,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-// load the gear geometry named in the address (?gear=...), or the first one listed, then the viewer that draws it
-{const want=new URLSearchParams(location.search).get('gear'),g=GEAR_FILES.find(x=>x.id===want)||GEAR_FILES[0];
+// load a gear geometry, then the viewer that draws it: the one named in the address (?gear=...), else the one open last time, else the first listed
+{let want=new URLSearchParams(location.search).get('gear'),g=null;
  const add=(src,next)=>{const s=document.createElement('script');s.src=src;s.onload=next||null;s.onerror=()=>{document.body.append('Could not load '+src)};document.body.append(s)};
- add('gear-data/'+g.id+'.js',()=>add('gear-viewer.js'))}
+ try{if(!want)want=(JSON.parse(localStorage.getItem('f4fViewer'))||{}).gear;if(want==='file')g=JSON.parse(localStorage.getItem('f4fGeometry'))}catch(_){}
+ if(g){window.GEAR=g;   // a file picked from this computer earlier; if the viewer cannot draw it, forget it and start again
+  addEventListener('error',()=>{if(window.VIEWER_READY)return;try{localStorage.removeItem('f4fGeometry');localStorage.removeItem('f4fViewer')}catch(_){}location.replace(location.pathname)});add('gear-viewer.js')}
+ else{const f=GEAR_FILES.find(x=>x.id===want)||GEAR_FILES[0];add('gear-data/'+f.id+'.js',()=>add('gear-viewer.js'))}}
 </script>
 </body>
 </html>

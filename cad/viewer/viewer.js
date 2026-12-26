@@ -6,7 +6,7 @@
  t.style.cssText='display:none;background-color:canvas;color-scheme:light';h.appendChild(t);const forced=getComputedStyle(t).backgroundColor!=='rgb(255, 255, 255)';t.remove();
  const set=()=>h.classList.toggle('dark',q.matches||forced);set();q.addEventListener('change',set)})();
 document.title=GEAR.title+' · F4F gear';
-document.body.insertAdjacentHTML('afterbegin',__MARKUP__.replace(/{{(\w+)}}/g,(_,k)=>GEAR[k]));
+document.body.insertAdjacentHTML('afterbegin',__MARKUP__.replace(/{{(\w+)}}/g,(_,k)=>GEAR.fromFile?String(GEAR[k]||'').replace(/<[^>]*>/g,'').replace(/[<>&]/g,''):GEAR[k]));
 __SOLVE_JS__
 __PP_JS__
 const KIT_DATA=__KIT__;
@@ -63,7 +63,7 @@ for(const side of ['R','L']){
   {const y0=Math.max(...D.wheel.profile.map(p=>p[1]))/2, o=new THREE.Mesh(tireGeo,OUTLINE);   // hover outline: a slightly larger back-face shell
    o.matrixAutoUpdate=false;o.matrix.makeTranslation(0,y0,0).multiply(new THREE.Matrix4().makeScale(1.07,1.16,1.07)).multiply(new THREE.Matrix4().makeTranslation(0,-y0,0));
    o.visible=false;o.renderOrder=2;o.raycast=()=>{};t.add(o);t.userData.outline=o}
-  const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC,key:side+'.rim',kind:'white'};scene.add(h);bodies.push(h);
+  const h=new THREE.Mesh(hubGeo,hubMat);h.matrixAutoUpdate=false;h.userData={side,body:'bracket',base:hubMat,local:WLOC,key:side+'.rim',kind:'white'};scene.add(h);bodies.push(h);byName[side+'.rim']=h;
 }
 // parts shared by both legs that move with the gear, such as a keel slider and its drive: one set, not mirrored
 for(const [b,parts] of Object.entries(D.shared||{}))for(const p of parts){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;m.userData={side:'F',body:b,base:mat(p.kind)};scene.add(m);bodies.push(m);byName['S.'+p.name]=m}
@@ -152,7 +152,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,view:'front'};
+let st={photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 const BOD={crank_aft:'crank',crank_fore:'crank',oleo_cap:'oleo',oleo_foot:'oleo',oleo_tube:'oleo',bracket:'bracket',wheel:'bracket',y4_aft:'yoke4',y4_fore:'yoke4',y3_aft:'yoke3',y3_fore:'yoke3'};
 const ADJ=new Set(['crank|oleo','bracket|oleo','bracket|yoke4','oleo|yoke4','bracket|yoke3']);
@@ -459,9 +459,10 @@ function drawRods(P){
   rodMarks.geometry.setDrawRange(0,i);rodMarks.visible=i>0;a.needsUpdate=true}
 for(const b of document.querySelectorAll('[data-rod]'))b.addEventListener('click',()=>{const r=b.dataset.rod;rodOn[r]=!rodOn[r];b.setAttribute('aria-pressed',rodOn[r]);update()});
 document.querySelector('[data-rod=slider]').hidden=!sliderBar;
-// ---- name labels: every rod and pivot, in a column beside the right wheel. Labels and model parts work as pairs:
+// ---- name labels: every rod and pivot, the wheel and its hub, in a column beside the right wheel. Labels and model parts work as pairs:
 // point at either one and both light up; click either one and both are selected (orange), click again to unselect. Only one is selected at a time.
-let rodNames=true;const nmOn=new Set(),nmBtn={};let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=true;
+let rodNames=true;const nmOn=new Set(),nmBtn={};let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
+
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
 {const s=document.createElement('style');s.textContent=`#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 #view .rodlbl.rod{border-color:#7dff5a}#view .rodlbl.hov{background:#ffd9a8;border-color:#ff9a1f;color:#1a0f00}#view .rodlbl[aria-pressed="true"]{background:#ff9a1f;border-color:#fff;color:#1a0f00}#view .rodlbl[aria-pressed="true"].hov{background:#ffb95e;box-shadow:0 0 0 2px #fff}#view .rodlbl:focus-visible{outline:2px solid #00e5ff;outline-offset:1px}`;document.head.appendChild(s)}
@@ -493,13 +494,15 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
  ['KN','Wheel knuckle (J2–J3)',['knuckle'],1,()=>midOf('pin_J2').add(midOf('pin_Q_aft').add(midOf('pin_Q_fore')).multiplyScalar(.5)).multiplyScalar(.5),shapeSel(['bracket'])],
  ['J3','J3: lower tube joint',['lower','knuckle'],0,()=>midOf('pin_Q_aft'),pinSel(['pin_Q_aft','pin_Q_fore'],onPin('pin_Q_aft'))],
  ['LT','Lower tube (D3–J3)',['lower'],1,(P,c)=>c.find(r=>r[0]==='lower')[2],shapeSel(RODS.lower)],
- ['D3','D3: lower keel pivot',['lower'],0,P=>new THREE.Vector3(0,(bbOf('y3_aft').min.y+bbOf('y3_aft').max.y)/2,0).applyMatrix4(body0('yoke3')(P)),pinSel(D3P,body0('yoke3'))]];
+ ['D3','D3: lower keel pivot',['lower'],0,P=>new THREE.Vector3(0,(bbOf('y3_aft').min.y+bbOf('y3_aft').max.y)/2,0).applyMatrix4(body0('yoke3')(P)),pinSel(D3P,body0('yoke3'))],
+ ['HB','Wheel hub',['wheel'],0,()=>midOf('rim'),shapeSel(['rim'])],
+ ['WH','Wheel',['wheel'],0,()=>{const v=midOf('wheel');v.y-=8;return v},shapeSel(['wheel'])]];
 if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.darm'),shapeSel(['S.darm'])],['SC','Slider arm-to-rod pivot',['slider'],0,()=>midOf('S.pin_Cp'),pinSel(['S.pin_Cp'],onPin('S.pin_Cp'))],
  ['SR','Slider rod',['slider'],1,()=>midOf('S.rod'),shapeSel(['S.rod'])],['SG','Slider centre pivot',['slider'],0,()=>midOf('S.pin_G'),pinSel(['S.pin_G'],onPin('S.pin_G'))]);
 const nmShown=id=>NM.find(n=>n[0]===id)[2].some(k=>rodOn[k]);
 // which rod or pivot a model part belongs to; on a rod, near a pivot (its eye) means the pivot
 const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foot:['H','J1'],oleo_piston:['H','J1'],y4_aft:['D4','J1','J2'],y4_fore:['D4','J1','J2'],y3_aft:['D3','J3'],y3_fore:['D3','J3'],bracket:['J2','J3']},
- NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'A',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
+ NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'A',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
   if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else if(side==='S')side='R';q=n.replace(/_(-?1|L|R)$/,'')}
   if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]]};if(NM_PIN[q]&&(m[1]!=='F'||q==='shaft_A')&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
@@ -513,6 +516,7 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShow
   return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
 function nmToggle(id){const on=!nmOn.has(id);nmClear();if(on){nmOn.add(id);if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
+addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
 function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
@@ -523,7 +527,8 @@ function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[M
   if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
   nmHov=nmLbl?{id:nmLbl,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
   for(const [id,,kinds,rod,pos,sel] of NM){const show=kinds.some(k=>rodOn[k]),on=nmOn.has(id);
-    for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&nmHov.side===s,v=show&&(on||hv);for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
+    for(const s of ['R']){const hv=!!nmHov&&nmHov.id===id,v=show&&(on||hv);   // markers go on the model's own left leg only (CAD side 'R', +x); its twin on the right leg answers to the mouse but is not marked
+     for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
     nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
     if(rodNames&&modelOn&&show)L.push({id,rod,v:pos(P,c)})}
   const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
@@ -531,11 +536,12 @@ function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[M
     for(const l of L){l.p=px(l.v);const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
     L.sort((a,b)=>a.p[1]-b.p[1]);
     const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
-    const x0=Math.max(8,Math.max(px(wv.add(r))[0],...L.map(l=>l.p[0]))+26);for(const l of L)l.x=Math.round(Math.max(8,Math.min(x0,W-l.w-8)));   // beside the wheel; when zoomed in, against the window's right edge
+    const wr=wv.clone();wr.x=-wr.x;const flip=px(wv)[0]<px(wr)[0]-20,X=[px(wv.clone().addScaledVector(r,flip?-1:1))[0],...L.map(l=>l.p[0])];   // seen from behind, the model's left leg is on the left of the screen, and so are its labels
+    const x0=flip?Math.min(...X)-26:Math.max(...X)+26;for(const l of L)l.x=Math.round(Math.max(8,Math.min(flip?x0-l.w:x0,W-l.w-8)));   // beside the wheel; when zoomed in, against the window's right edge
     L.forEach((l,i)=>l.y=i?Math.max(l.p[1],L[i-1].y+GAP):l.p[1]);                          // spread down, then centre the column on the parts
     let s=L.reduce((a,l)=>a+l.y-l.p[1],0)/L.length;s=Math.max(s,L[L.length-1].y-(H-34));for(const l of L)l.y-=s;
     L.forEach((l,i)=>l.y=Math.max(l.y,14+i*GAP));for(let i=L.length-1,lim=H-14;i>=0;i--,lim-=GAP)L[i].y=Math.min(L[i].y,lim);   // keep every label inside the window
-    for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x,b=nmBtn[l.id],tf=`translate(${x}px,${(l.y-9).toFixed(1)}px)`;
+    for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x+(flip?l.w:0),bx=l.x,b=nmBtn[l.id],tf=`translate(${bx}px,${(l.y-9).toFixed(1)}px)`;
       if(b._t!==tf)b.style.transform=b._t=tf;
       h+=`<path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="#06203f" stroke-width="${on||hv?4:3}" opacity=".6"/><path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${col}" stroke-width="${on||hv?2.2:1.2}"/>`+(l.rod?'':`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#fff" stroke="#06203f" stroke-width="1.5"/>`)}}
   if(nmSvg.dataset.h!==h){nmSvg.innerHTML=h;nmSvg.dataset.h=h}}
@@ -549,7 +555,7 @@ if(WH){const on=new Set();for(const [runs] of WH.hits)for(const [a,b] of runs)fo
   const s=[...on].sort((a,b)=>a-b);let a=s[0];s.forEach((v,i)=>{if(s[i+1]!==v+1){for(const sd of [1,-1])hitAll.push(hitTube([a,v],0.45,0x9c1420,sd));a=s[i+1]}});
   if(!(D.fus.well_edges||[]).length){const g=new THREE.BufferGeometry().setFromPoints([...WH.edge,WH.edge[0]].map(e=>new THREE.Vector3(e[0],e[2],e[1])));   // this page has no outline of its own
     for(const sd of [1,-1]){const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x8a6d00}));l.scale.x=sd;l.raycast=()=>{};scene.add(l);hitAll.push(l)}}}
-function drawHits(k){if(!WH)return;for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
+function drawHits(k){if(!WH){$('wellhit').textContent=hitOn?'Wheel-well contact has not been worked out for this file (cad/well_hits.py does it)':'';return}for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
   if(hitOn){if(!hitCache[k])hitCache[k]=runs.flatMap(r=>[1,-1].map(sd=>hitTube(r,0.65,0xff1f2d,sd)));for(const m of hitCache[k]){m.visible=true;hitNow.push(m)}}
   for(const m of hitAll)m.visible=hitOn;
   const el=$('wellhit');el.textContent=!hitOn?'':names.length?'Touching the wheel-well edge now: '+names.join(', '):'Nothing is touching the wheel-well edge at this position';el.style.color=hitOn&&names.length?'#e5202e':''}
@@ -578,7 +584,7 @@ $('fitmodel').addEventListener('click',()=>{if(cam!==ocam)return;
 {let s0=null;const dir=()=>cam.position.clone().sub(ctl.target).normalize();
  ctl.addEventListener('start',()=>{s0=fitOn?{d:dir(),...camState()}:null});
  ctl.addEventListener('end',()=>{if(!s0||!fitOn)return;if(dir().distanceTo(s0.d)>1e-4)fitModel();else if(cam.zoom!==s0.z||ctl.target.distanceTo(s0.t)>1e-4)setFit(false);s0=null})}   // turned: fit again; zoomed or panned by hand: leave it as the person set it
-for(const id of ['kiton','gearon','well','plates'])$(id).addEventListener('click',()=>{if(fitOn)requestAnimationFrame(fitModel)});
+for(const id of ['kiton','gearon','well','plates','keel'])$(id).addEventListener('click',()=>{if(fitOn)requestAnimationFrame(fitModel)});
 // fit the whole assembly (both wheels, ground to backplane) whatever the panel's shape
 function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);paper(w,h);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();if(cam===pcam)requestAnimationFrame(()=>fitPhoto());
   ocam.left=-half*a;ocam.right=half*a;ocam.top=half;ocam.bottom=-half;ocam.updateProjectionMatrix();if(fitOn)fitModel()}
@@ -589,7 +595,7 @@ function update(){
   for(const m of spins){const [x,z,sg]=m.userData.spin,a=-sg*P.crank_deg*Math.PI/180;m.matrix.copy(S).multiply(TILT).multiply(new THREE.Matrix4().makeTranslation(x,0,z)).multiply(new THREE.Matrix4().makeRotationY(a))}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
-  for(const p of plates)p.visible=st.plates;
+  for(const p of plates)p.visible=p===byName['F.keel_e7']?st.keel:st.plates;
   for(const m of locks)m.visible=k>=m.userData.vis[0]&&k<=m.userData.vis[1];
   $('pos').value=k;
   for(const [id,kk] of Object.entries(KEYS()))if(id!=='posA')$(id).classList.toggle('at',k===kk);
@@ -614,7 +620,7 @@ function update(){
 $('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
-  $('plates').setAttribute('aria-pressed',st.plates);
+  $('plates').setAttribute('aria-pressed',st.plates);$('keel').setAttribute('aria-pressed',st.keel);
 }
 function spdLabel(){$('spdv').textContent=`${Math.round(st.speed*100)}% · ${(FULL_MS/1000/st.speed).toFixed(1)} s`}
 $('spd').addEventListener('input',e=>{st.speed=+e.target.value/100;spdLabel()});spdLabel();
@@ -646,7 +652,9 @@ const legSpans=[...document.querySelectorAll('.legend span')];
 const legFor=kind=>{const t=LEG[kind];return t?legSpans.find(sp=>sp.textContent.startsWith(t)):null};
 function frontBack(m){if(!m)return'';if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();   // body frames turn about cad y only, so the part's cad y says front or back at any pose
   const cy=m.geometry.boundingBox.getCenter(new THREE.Vector3()).y, fz=new THREE.Vector3(0,1,0).transformDirection(S).z;return cy*fz>=0?'front':'back'}
-function partName(key,m){if(!key)return'';const [side,n0]=key.split('.');const paired=/_(aft|fore)$/.test(n0);
+// the CAD's 'right' leg (+x) is the model's own left, so names swap sides: left and right are the model's, as if it were a person facing you
+function partName(key,m){return cadName(key,m).replace(/\b(left|right)\b/g,s=>s==='left'?'right':'left')}
+function cadName(key,m){if(!key)return'';const [side,n0]=key.split('.');const paired=/_(aft|fore)$/.test(n0);
   const n=n0;const L={R:'right ',L:'left ',F:'',S:''}[side]||'';
   let t=D.labels[n];
   if(!t){if(n==='rim')t='wheel rim';else if(n==='fuselage')t='round fuselage';else if(/^well_/.test(n))t=(n.endsWith('R')?'right':'left')+' wheel well';
@@ -704,6 +712,7 @@ for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefa
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=true;update()});$('pause').addEventListener('click',()=>{st.play=false;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
+$('keel').addEventListener('click',()=>{st.keel=!st.keel;update()});
 
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
 $('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
@@ -724,17 +733,44 @@ $('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
 
-// ---- gear geometry dropdown: lists the files in docs/gear-data. Picking one loads it and keeps the camera, gear position, buttons and selected parts
-{const sel=$('gearsel');for(const g of GEAR_FILES){const o=document.createElement('option');o.value=g.id;o.textContent=g.name;o.selected=g.id===GEAR.id;sel.append(o)}
- $('gearfile').textContent='docs/gear-data/'+GEAR.id+'.js';
- const btns=()=>[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#well,#plates,#kiton,#gearon,#photo,#lmon')],key=b=>b.id||'rod-'+b.dataset.rod;
- sel.addEventListener('change',()=>{const s={k:st.k/D.N,play:st.play,speed:st.speed,photo:curPhoto,names:[...nmOn],btn:Object.fromEntries(btns().map(b=>[key(b),b.getAttribute('aria-pressed')])),y:scrollY};
-  if(cam===ocam)s.cam={p:cam.position.toArray(),t:ctl.target.toArray(),z:cam.zoom,up:cam.up.toArray(),v:(document.querySelector('[data-v][aria-pressed=true]')||{dataset:{}}).dataset.v};
-  try{sessionStorage.setItem('f4fSwitch',JSON.stringify(s))}catch(_){}
-  const u=new URL(location.href);u.searchParams.set('gear',sel.value);location.href=u.href});
- let s=null;try{s=JSON.parse(sessionStorage.getItem('f4fSwitch'));sessionStorage.removeItem('f4fSwitch')}catch(_){}
- if(s){for(const b of btns())if(key(b) in s.btn&&b.getAttribute('aria-pressed')!==s.btn[key(b)])b.click();
-  for(const id of s.names)if(nmBtn[id])nmToggle(id);
-  if(s.photo>=0){$('photosel').value=String(s.photo);$('photosel').dispatchEvent(new Event('change'))}
-  else if(s.cam){if(s.cam.v)setView(s.cam.v);cam.up.fromArray(s.cam.up);cam.position.fromArray(s.cam.p);ctl.target.fromArray(s.cam.t);cam.zoom=s.cam.z;cam.updateProjectionMatrix();ctl.update()}
-  st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel();st.k=s.k*D.N;st.play=s.play;update();scrollTo(0,s.y)}}
+// ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
+// localStorage 'f4fViewer' holds one readable JSON object:
+//   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, photo,
+//    camera: {view, position, target, up, zoom, fit}, buttons: {<button id>: true|false}}
+const VIEWER_KEY='f4fViewer',STATE0=viewerState();
+function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#keel,#kiton,#gearon,#photo')]}
+function stateKey(b){return b.id||'rod-'+b.dataset.rod}
+function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
+  return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
+   camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn}:old&&old.camera||null,
+   buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
+function applyState(s){
+  const ph=s.photo?PHOTOS.findIndex(p=>p.u===s.photo):-1;if(ph>=0){$('photosel').value=String(ph);$('photosel').dispatchEvent(new Event('change'))}
+  for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&(k==='modelon'||k==='gearon'))continue;   // these belong to the photo's saved view
+    if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
+  const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
+    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click()}
+  nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected);
+  if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
+  st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;update()}
+let stateLast=null,stateOff=false;
+function saveState(gear){if(stateOff)return;const s=viewerState(stateLast);if(gear)s.gear=gear;stateLast=s;try{localStorage.setItem(VIEWER_KEY,JSON.stringify(s))}catch(_){}}
+try{stateLast=JSON.parse(localStorage.getItem(VIEWER_KEY));if(stateLast&&stateLast.version===1)applyState(stateLast);else stateLast=null}catch(e){console.warn('saved viewer state ignored',e);stateLast=null}
+{let y=null;try{y=sessionStorage.getItem('f4fScroll');sessionStorage.removeItem('f4fScroll')}catch(_){}if(y!==null)scrollTo(0,+y)}
+setInterval(saveState,1000);addEventListener('pagehide',()=>saveState());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});
+$('vreset').addEventListener('click',()=>{if(curPhoto>=0){$('photosel').value='';$('photosel').dispatchEvent(new Event('change'))}stateLast=null;applyState(STATE0);saveState()});
+// ---- gear geometry dropdown: the files in docs/gear-data, or one picked from disk (same format; kept in this browser until another is picked)
+{const sel=$('gearsel'),inp=$('gearload'),opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};
+ for(const g of GEAR_FILES)opt(g.id,g.name);
+ if(GEAR.fromFile)opt('file',(GEAR.name||'Geometry')+' (from '+GEAR.fromFile+')');opt('load','Load a geometry file…');sel.value=GEAR.id;
+ $('gearfile').textContent=GEAR.fromFile?GEAR.fromFile+', loaded from your computer':'docs/gear-data/'+GEAR.id+'.js';
+ const go=id=>{saveState(id);stateOff=true;try{sessionStorage.setItem('f4fScroll',scrollY)}catch(_){}const u=new URL(location.href);u.searchParams.set('gear',id);if(u.href===location.href)location.reload();else location.href=u.href};
+ sel.addEventListener('change',()=>{if(sel.value==='load'){sel.value=GEAR.id;inp.value='';inp.click()}else go(sel.value)});
+ inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;
+  try{const t=await f.text(),a=t.indexOf('{',Math.max(0,t.indexOf('GEAR='))),g=JSON.parse(t.slice(a).trim().replace(/;$/,''));   // read as data, never run as a script
+   for(const k of ['bodies','fixed','poses','wheel','fus','labels','ground_k'])if(!g.data||!g.data[k])throw Error('it has no "'+k+'"');if(!g.landmarks)throw Error('it has no "landmarks"');
+   g.fromFile=f.name;g.id='file';
+   try{localStorage.setItem('f4fGeometry',JSON.stringify(g))}catch(_){throw Error('it is too big for this browser to keep')}
+   go('file')}
+  catch(e){$('gearfile').textContent='Could not load '+f.name+': '+(e instanceof SyntaxError?'it is not a gear geometry file':e.message)}})}
+window.VIEWER_READY=true;

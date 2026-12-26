@@ -181,7 +181,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 
 
 /* gear geometry dropdown */
-.gearpick{margin:12px 0!important;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gearpick label{font-weight:700}.gearpick select{font:inherit;font-weight:600;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.gearpick{display:grid;gap:5px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}.gearpick label{font-weight:700}.gearpick select{font:inherit;font-weight:600;width:100%;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.gearpick .k{overflow-wrap:anywhere}
 button[hidden],[data-needs][hidden]{display:none!important}
 /* play and pause beside the gear position slider */
 .posrow{flex-wrap:nowrap;align-items:flex-end}.posrow .seg{flex:none}.posrow .slide{flex:1 1 0;min-width:0}
