@@ -36,7 +36,7 @@ def flat_link(L,hd,boss=0.0):
     return s.cut(yhole(0,0,hd)).cut(yhole(L,0,hd))
 
 # Dec 22: the sheave shafts A and the drive rods (cranks) carry the retraction torque, so they are heavier: 1/16 in music
-# wire shafts (#52 drill) and a wider crank with a larger eye at A (1.45 mm: the two shafts are only 3.2 mm apart)
+# wire shafts (#52 drill) and a wider crank with a larger eye at A (1.45 mm: the two shafts were then only 3.2 mm apart; 4.0 mm since Dec 25)
 SHAFT_D=0.0625*25.4; SHAFT_DRILL=0.0635*25.4
 RE_CA, RE_CH, LW_C = 1.45, 1.30, 1.20     # crank eye radius at A and at H, crank bar half-width
 def crank_link(L,hd):
@@ -65,12 +65,20 @@ def flat_tri(L,j2,hd,boss=0.0,bside=1,relief=(),relief_r=1.0):
 
 ID432=0.125*25.4-2*WALL_T            # 2.46 mm
 _OL=C5*K*(1-LOAD)-2*OLEO_SH          # shoulder-to-shoulder gap at full load
-OLEO_CYL=round(_OL-0.6,2)            # 1/16 cylinder, glued on the cap: stops 0.6 mm short of the foot at full load
-OLEO_PISTON=round(_OL-0.4-0.25,2)    # 0.020 rod showing beyond the foot's shoulder: 0.25 mm short of the cap plug at full load (plus 1.0 mm in the foot)
-ROD_D=0.020*25.4                     # 0.020" music wire
-GLAND=1.0                            # 1/16 brass tube sleeve glued inside the bottom of the cylinder; the rod slides in it
 T116=0.0625*25.4; ID116=T116-2*WALL_T  # 1.59 / 0.88 mm
 ID332=T332-2*WALL_T                  # 1.65 mm
+# Dec 25: sprung oleo in tubes that nest. Cylinder: 3/32 tube, slipped over the cap's barrel. Piston: 1/16 tube sliding in it,
+# butted on the foot and pinned by a 1/32 wire core in the foot's 1.0 mm socket. A spring in the cylinder is glued to the
+# cap's plug and to the top of the piston, so it carries the weight and also keeps the oleo from pulling apart.
+OLEO_SEAT=1.15                       # cylinder starts here, measured from pin H (it covers 0.85 mm of the cap's barrel)
+OLEO_CYL=round(C5*K*(1-LOAD)-OLEO_SEAT-OLEO_SH-0.4,2)   # stops 0.4 mm short of the foot's shoulder at full load
+# Spring: Lee Spring CI 007A 05 S316 (0.057 in outside, 0.375 in long, 0.007 in wire, squared ends; 1.7 lb/in, solid at 0.119 in)
+SPRING_L=0.375*25.4                  # 9.53 mm: spring length with the oleo extended (no load)
+SPRING_OD,SPRING_WIRE=0.057*25.4,0.007*25.4   # 1.45, 0.18 mm; it runs in the cylinder's 1.65 mm bore
+SPRING_SOLID,SPRING_RATE=0.119*25.4,0.298     # mm, N/mm
+CAP_PLUG=0.4                         # the cap's plug beyond its shoulder
+OLEO_PISTON=round(C5*K-2*OLEO_SH-CAP_PLUG-SPRING_L,2)   # 1/16 tube, from the foot's shoulder
+CORE_D=25.4/32; CORE_L=7.0           # 1/32 wire core: 1.0 mm in the foot, the rest inside the piston
 R_BARREL=0.0625*25.4/2               # oleo end fittings match the 1/16 cylinder
 PLUG=1.0
 def oleo_end(hd, plug_d=None, plug=PLUG, socket_d=None):
@@ -117,8 +125,7 @@ def plate(hd, wheel_cut=None):
     poly=affinity.translate(poly,0,BELLY+SKIN+BP_H/2)
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
-    for x,z in pts: s=s.cut(yhole(x,z,hd))
-    return s
+    return s                                              # the shaft holes are drilled in assy2.frame, at the gear's lean
 
 E7_LEN=0.882*25.4      # keel web length, fore and aft (22.4 mm, like the kit's E7)
 E7_T=1.0               # web thickness

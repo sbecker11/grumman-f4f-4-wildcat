@@ -17,8 +17,8 @@ print('left y4 aft == right y4 fore (flipped):',same(flipped(left_of(y4a)),y4f))
 parts.append(('upper_frame_aft',y4a,2,'Upper frame, aft plate','2 per set (right aft + left fore are the same part)'))
 parts.append(('upper_frame_fore',y4f,2,'Upper frame, fore plate','2 per set (right fore + left aft are the same part)'))
 parts.append(('lower_link',P['y3'],4,'Lower tube link D3-J3','two per leg, all four identical'))
-parts.append(('oleo_cap',P['ocap'],2,'Oleo cap (top end fitting)','takes the 1/16 in brass tube'))
-parts.append(('oleo_foot',P['ofoot'],2,'Oleo foot (bottom end fitting)','takes the 0.020 in piston rod in a 1.0 mm socket'))
+parts.append(('oleo_cap',P['ocap'],2,'Oleo cap (top end fitting)','its barrel carries the 3/32 in cylinder; the spring is glued to its plug'))
+parts.append(('oleo_foot',P['ofoot'],2,'Oleo foot (bottom end fitting)','takes the 1/32 in piston core in its 1.0 mm socket'))
 br=P['bracket']; sym=same(left_of(br),br) or same(flipped(left_of(br)),br)
 print('bracket left == right:',sym)
 if sym: parts.append(('axle_bracket',br,2,'Axle bracket (knuckle) J2-Q','one per leg, left and right identical'))
@@ -26,6 +26,7 @@ else:
     parts.append(('axle_bracket_right',br,1,'Axle bracket (knuckle), right leg','mirror-image pair with the left one'))
     parts.append(('axle_bracket_left',left_of(br),1,'Axle bracket (knuckle), left leg','mirror-image pair with the right one'))
 parts.append(('keel_web_e7',keel_e7(PRINT_D),1,'Keel web E7 with pivot ears','carries both legs\' lower pivots D3 and D4; nests in kit part C36'))
+parts.append(('shaft_plate',shaft_plate(),1,'Shaft plate (bearing and drill guide)','NOT in the Dec 22 order. Glued to the back of the kit bulkhead; both holes #52, 4.00 mm apart, leaning 6 deg'))
 os.makedirs('out/print',exist_ok=True); info=[]
 for f,s,q,n,note in parts:
     exporters.export(cq.Workplane().add(s),f'out/print/{f}.step')

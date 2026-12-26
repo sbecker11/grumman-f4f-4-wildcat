@@ -33,7 +33,7 @@ The linkage follows Leroy Grumman's retractable gear, **US patent 1,859,624** (f
 | `measurements/patent-build-lengths.csv` | Every link length from the patent drawing, as a ratio to the shock strut and in mm and inches, scaled so the wheel is a 25 in tire at 1:32 (0.781 in). |
 | `docs/cad-animation.html` | The 3D model page: printed parts in motion, kit outlines, and camera-pose matching against reference photos (see **3D model and photo matching** below). Built from `cad/animation_template.html`. |
 | `docs/photo-views.js` | The saved view for each reference photo: matched points, solved camera, photo placement, pitch hold and on ground / in air. Written by the page's **Save view** / **Auto-save**. |
-| `cad/` | Printed parts (STEP + STL, mm) for the 1:32 gear, assemblies at gear down / half way / gear up, hardware list, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. |
+| `cad/` | Printed parts as ordered (STEP + STL, mm) for the 1:32 gear, the hardware list with drill sizes and wire lengths, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. (`cad/assembly/` still shows the earlier patent-based gear.) |
 | `cad/photo_points/` | Photo matching: `landmarks.json` (21 named model points; gear points have a position for every gear step), `solve.js` (the camera-pose solver, tested by `node test.js`), `points.js` / `points.css` (the Match points panel). |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
 | `media/` | `hero.gif` for this README, and video clips of the animation (1080×1080, 14 s loop) for social posts. |
@@ -122,6 +122,8 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && python3 build_animation.py
 - [x] Fit the gear to the kit's oval fuselage: 6° rake and 7.2 mm aft shift, wheel wells cut to the skin, retraction stopping at 97% so the tires sit flush
 - [x] 3D page: blueprint-style animation with kit outlines (side and top views, canopy, propeller, control surfaces, 4.5° wing dihedral, tail wheel)
 - [x] Camera pose estimated from matched points for all 10 reference photos (parked photos at the model's 10.7° ground attitude)
-- [x] 8 parts ordered in Tough Resin SLA (Craftcloud, December 2026); trial-fit plan in the quote request
+- [x] 8 parts (17 pieces, both legs) ordered in Tough Resin SLA (Craftcloud, Dec 22, 2026); drill sizes, wire lengths and backplate drilling positions in `cad/README.md`
+- [x] Both legs linked by a pair of gears on the sheave shafts, and sprung oleos (CAD, full-sweep collision check, 3D page, bench sheet)
+- [ ] Make the shaft plate; fit the gears and springs
 - [ ] Test-fit the printed parts; tune the 0.15 mm gaps
-- [ ] Drive (sheave / crank on shaft A) and the up-stop
+- [ ] Knob, crank or motor on the long sheave shaft, and the up-stop

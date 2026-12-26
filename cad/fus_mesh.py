@@ -54,7 +54,7 @@ from shapely.ops import unary_union
 def members(gg):
     A_,D4_,D3_=w(A),w(D4),w(D3); H_,P_,J2_,Q_=w(gg['H']),w(gg['P']),w(gg['J2']),w(gg['Q']); X_,_=axle_point(gg)
     ylay=Y_PIN+0.3; y3=Y_L3+TL/2+0.3
-    return [(A_,H_,AM.RE_CA+0.3,ylay),(H_,P_,RE+0.3,R_BARREL+0.3),(D4_,P_,RE+0.3,ylay),(D4_,J2_,RE+0.3,ylay),(P_,J2_,RE+0.3,ylay),
+    return [(A_,H_,AM.RE_CA+0.3,ylay),(H_,P_,RE+0.3,AM.T332/2+0.3),(D4_,P_,RE+0.3,ylay),(D4_,J2_,RE+0.3,ylay),(P_,J2_,RE+0.3,ylay),
             (D3_,Q_,RE+0.3,y3),(J2_,Q_,RE+0.4,y3),(Q_,X_,1.6,y3)]
 front=[]; top=[]
 for gg in [loaded(0.15*(1-j/10)) for j in range(11)]+poses(2000)[::5]:

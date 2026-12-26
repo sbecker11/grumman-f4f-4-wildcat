@@ -14,13 +14,13 @@ res=[]; pairmin={}
 for k in range(k0,k1):
     g=POSES[k]; R_=leg(lib,g,1); Lg=leg(lib,g,-1)
     ALL={('R',n):v for n,v in R_.items()}; ALL.update({('L',n):v for n,v in Lg.items()}); ALL.update({('F',n):v for n,v in FR.items()})
-    ALL={kk:(v if kk==('F','plate_aft') else AM.tilt(v)) for kk,v in ALL.items()}   # gear, keel web and sheave shafts lean with the raked swing plane; the bulkhead stays
+    ALL={kk:(v if kk[0]=='F' and kk[1].startswith('plate') else AM.tilt(v)) for kk,v in ALL.items()}   # gear, keel web and sheave shafts lean with the raked swing plane; the bulkhead stays
     bb={kk:v.BoundingBox() for kk,v in ALL.items()}
     inter=[]
     for x,y in itertools.combinations(ALL,2):
         A_,B_=bb[x],bb[y]
         if A_.xmax<B_.xmin or B_.xmax<A_.xmin or A_.ymax<B_.ymin or B_.ymax<A_.ymin or A_.zmax<B_.zmin or B_.zmax<A_.zmin: continue
-        if {x[1],y[1]}=={'wheel','axle'}: continue
+        if {x[1],y[1]}=={'wheel','axle'} or 'pin_A' in (x[1],y[1]) and 'F' in (x[0],y[0]) and 'shaft_A' in x[1]+y[1]: continue   # pin A goes through its own shaft
         vol=ALL[x].intersect(ALL[y]).Volume()
         if vol>0.002: inter.append([f'{x[0]}.{x[1]}',f'{y[0]}.{y[1]}',round(vol,4)])
     S={kk:v for kk,v in ALL.items() if kk[1] in CLR or kk[0]=='F' and ('plate' in kk[1] or 'keel' in kk[1] or 'spine' in kk[1])}

@@ -62,7 +62,7 @@
   ],
   "vol_mm3": 7.01,
   "valid": true,
-  "note": "takes the 1/16 in brass tube"
+  "note": "its barrel carries the 3/32 in cylinder; the spring is glued to its plug"
  },
  {
   "file": "oleo_foot",
@@ -75,7 +75,7 @@
   ],
   "vol_mm3": 6.05,
   "valid": true,
-  "note": "takes the 0.020 in piston rod in a 1.0 mm socket"
+  "note": "takes the 1/32 in piston core in its 1.0 mm socket"
  },
  {
   "file": "axle_bracket",
@@ -102,5 +102,18 @@
   "vol_mm3": 355.62,
   "valid": true,
   "note": "carries both legs' lower pivots D3 and D4; nests in kit part C36"
+ },
+ {
+  "file": "shaft_plate",
+  "name": "Shaft plate (bearing and drill guide)",
+  "qty": 1,
+  "size_mm": [
+   16.0,
+   9.21,
+   2.47
+  ],
+  "vol_mm3": 284.15,
+  "valid": true,
+  "note": "NOT in the Dec 22 order. Glued to the back of the kit bulkhead; both holes #52, 4.00 mm apart, leaning 6 deg"
  }
 ]

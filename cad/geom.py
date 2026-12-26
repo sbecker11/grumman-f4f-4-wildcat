@@ -12,6 +12,9 @@
 # (fit_photo.py OVAL=1 FL2W=20, no tilt or wing-line target; fit2w.py warm-started from fit2_stance67, result ov1.json).
 # Dec 22: crank travel cut to 97 percent of the fitted travel (was 2.1115014101387914), so the stowed tire stops nearer the skin: its outer
 # face's centre 0.71 mm inside, its rim edges 0.87 (top) and 1.56 mm (bottom) proud; axle 21.9 deg below horizontal.
+# Dec 25: crank pivots A moved 0.40 mm outboard (1.6004 -> 2.0000), so the two sheave shafts are 4.00 mm apart and carry a
+# pair of stock 20-tooth, module 0.2 gears that make both legs move together. The crank angles were re-solved so the gear-down
+# (extended) and gear-up poses are unchanged; were TH0 5.686710866079348, TRAV 2.0481563678346277. No ordered part changes.
 # Layout as seen in the photo: a hidden crank A-H drives the oleo H-J1; an upper triangular frame (two upper tubes and
 # the short J1-J2 member) pivots at D4 on the keel; the axle knuckle hinges on that frame at J2 and is steered by the
 # lower tube pair D3-J3, whose pivot D3 is on the keel fitting under the belly (the photo's lightened plates).
@@ -28,12 +31,12 @@ ZC = -24.0903125         # fuselage centre height (mm)
 BELLY = ZC-R_FUS
 LOAD = 0.15                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (1.6003986137758641, -19.386216065142587)   # crank pivot (sheave), hidden
+_A  = (2.0, -19.386216065142587)   # crank pivot (sheave), hidden
 _D4 = (1.6063090926987158, -42.71541061732267)   # upper frame pivot, on the keel inside the fuselage
 _D3 = (1.7515060871367574, -49.79878530179127)   # lower tube pivot, on the keel fitting below the belly
 _C6, _C5, _Y4, _Y3, _AX = 17.865213446202336, 23.66166006141355, 20.016693597474145, 27.26887789873021, 6.067124524847006   # crank, oleo (extended), D4-J1, D3-J3, knuckle J2-J3
 FE, FF = 1.3354345770977862, -4.284658017780908   # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
-TH0, TRAV = 5.686710866079348, 2.0481563678346277   # crank angle on the ground, crank travel to gear-up
+TH0, TRAV = 5.6894158925789196, 2.0613234911039857   # crank angle on the ground, crank travel to gear-up
 BETA, SQ, SP = 1.421906379185399, 4.600000000000001, -6.300000000000004   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
 S1, S2 = 1.0, 1.0         # assembly branches
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
