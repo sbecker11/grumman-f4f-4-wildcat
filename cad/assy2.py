@@ -106,7 +106,9 @@ def leg(lib,g,side=1):
 # bulkhead that holds the shafts at the right spacing and lean, and doubles as the drill guide.
 G_N,G_M,G_T=20,0.2,2.5                 # teeth, module, face width: pitch diameter 4.0 mm = the distance between the shafts
 SP_W,SP_UP,SP_BOT,SP_MIN=16.0,4.5,22.5,1.5   # plate width; height above the holes; bottom edge above the bulkhead's bottom; thinnest point
-G_GAP=0.3                              # washer between the plate and the gears
+# The plate being built (Dec 25): flat, three layers of 0.030 in styrene, holes drilled at the lean; each gear runs on a washer
+# of the same sheet. shaft_plate() below is the alternative printed wedge.
+STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SHAFT_L=15.7   # sheet, layers, washer diameter, shaft length from the crank's front face
 def _hole_z(y):                        # height (plate frame) at which a leaned shaft axis crosses the plane y
     t=math.radians(TILT_DEG); c,s_=math.cos(t),math.sin(t); dz=w(A)[1]-ZC
     return ZC+(y+dz*s_)/c*s_+dz*c
@@ -121,6 +123,16 @@ def shaft_plate():
     s=s.cut(tilt(box(-40,40,Y_REAR-40,Y_REAR,-80,30)))
     for sg in (1,-1): s=s.cut(tilt(cyl(SHAFT_DRILL/2,(sg*w(A)[0],-40,w(A)[1]),(0,1,0),40)))
     return s
+def _flat_rear():                      # gear-frame y at which a shaft's axis leaves the flat plate's rear face
+    t=math.radians(TILT_DEG); return (_YB-STY_N*STY_T+(w(A)[1]-ZC)*math.sin(t))/math.cos(t)
+Y_WASH=_flat_rear()-WASH_D/2*math.tan(math.radians(TILT_DEG))   # the washer is square to the shaft, so its lower edge touches the plate first
+Y_GEAR=Y_WASH-STY_T
+def styrene_plate():
+    """Flat laminated shaft plate, in the bulkhead's (vertical) frame."""
+    s=box(-SP_W/2,SP_W/2,_YB-STY_N*STY_T,_YB,_ZBOT+SP_BOT,_hole_z(_YB)+SP_UP)
+    for sg in (1,-1): s=s.cut(tilt(cyl(SHAFT_DRILL/2,(sg*w(A)[0],-40,w(A)[1]),(0,1,0),40)))
+    return s
+def gear_washer(sg): return cyl(WASH_D/2,(sg*w(A)[0],Y_GEAR,w(A)[1]),(0,1,0),STY_T).cut(cyl(SHAFT_DRILL/2,(sg*w(A)[0],Y_GEAR-1,w(A)[1]),(0,1,0),STY_T+2))
 def gear_solid(phase=0.0):
     """Spur gear on the y axis (20 deg involute, G_N teeth), bored for the sheave shaft."""
     rp=G_N*G_M/2; rb=rp*math.cos(math.radians(20)); ra=rp+G_M; rf=rp-1.25*G_M; inv=lambda a:math.tan(a)-a
@@ -134,7 +146,7 @@ def gear_solid(phase=0.0):
     return cq.Workplane('XZ').polyline(pts).close().extrude(G_T).val().cut(yhole(0,0,SHAFT_D))   # y from -G_T to 0
 def gears(turn=0.0):
     """Both gears in the gear frame; turn = crank angle from gear down (radians, right leg's sense)."""
-    a=w(A); y=Y_REAR-G_GAP
+    a=w(A); y=Y_GEAR
     return {1:gear_solid(turn).translate(V(a[0],y,a[1])),-1:gear_solid(math.pi/G_N-turn).translate(V(-a[0],y,a[1]))}
 def oleo_spring(length=SPRING_L):
     """The oleo spring on the x axis from 0 to length: 14 working turns and a closed turn at each end. It is not drawn on the
@@ -148,11 +160,12 @@ def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
-        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,-Y_REAR+G_GAP+G_T+1.0,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
+        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_CR-TL/2+SHAFT_L,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
     o={k:v.mirror('XZ') for k,v in o.items()}
     # the bulkhead stays vertical while the gear (and the sheave shafts) lean with the raked swing plane: drill its shaft holes at that angle
     a=w(A)
     for s in (1,-1):
         o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
-    o['plate_shaft']=shaft_plate()
+    o['plate_shaft']=styrene_plate()
+    for s in (1,-1): o[f'shaft_washer_{s}']=gear_washer(s)
     return o

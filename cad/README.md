@@ -120,14 +120,17 @@ There is no spine web (removed Dec 20): the sheave shafts A turn in the round bu
 | Position on the kit backplate | |
 |---|---|
 | Plate, side to side | centred on the vertical centre line |
-| Plate's bottom edge above the backplate's bottom edge | 22.5 mm, thick edge up |
+| Plate's bottom edge above the backplate's bottom edge | 22.5 mm, TOP edge up |
+| Shaft plate's centre above the backplate's centre | 4.17 mm (3.36 mm above the blue dot on the 3D page, which marks the fuselage centre line, 0.81 mm above the backplate's centre) |
 | Shaft holes, either side of the centre line | 2.00 mm (4.00 mm between hole centres) |
 | Shaft holes above the backplate's bottom edge | 27.3 mm on the front face, 27.2 mm on the back |
 | Drill | **#52** (0.0635 in, 1.61 mm), 6° off square, sloping down toward the tail |
 
+Drill from the **back**, through the shaft plate's holes, with the front pressed against scrap wood. The holes come out through raised detail around the kit's upper chain. The two molded sprockets 7 mm lower are also 4 mm apart, but they are not the drill points. The bench sheet shows the back face.
+
 The heights assume the kit part is 45.86 mm (1.8055 in) tall with its bottom edge on the inside of the fuselage skin, so check that on the part first.
 
-**Shaft plate from sheet styrene (the plan, Dec 25):** three layers of 0.030" styrene glued together (2.29 mm) replace the printed wedge. The plate is flat, so the 6° lean comes from drilling it tilted. `print/shaft-plate-template.pdf` has three full-size drilling templates and the steps. Each gear needs a washer cut from the same sheet (0.76 mm), so the short sheave shaft is 15.7 mm instead of 15.2 mm. Checked in the CAD: the shafts pass through cleanly, the gears clear the plate by 0.53 mm, and 0.7 mm of shaft is left behind them. The 3D page still shows the printed wedge.
+**Shaft plate from sheet styrene (the plan, Dec 25):** three layers of 0.030" styrene glued together (2.29 mm) replace the printed wedge. The plate is flat, so the 6° lean comes from drilling it tilted. `print/shaft-plate-template.pdf` has three full-size drilling templates and the steps. Each gear needs a washer cut from the same sheet (0.76 mm), so the short sheave shaft is 15.7 mm instead of 15.2 mm. Checked in the CAD: the shafts pass through cleanly, the gears clear the plate by at least 0.7 mm, and 0.5 mm of shaft is left behind them. The 3D page shows this plate in white, and the brass shafts and gears in gold. The printed wedge (`shaft_plate()`) is only the alternative.
 
 **Shaft bearings without any plate:** drill the two holes oversize, 1/8", and use two 5 mm lengths of 3/32" tube as bearings (a 1/16" shaft runs in it). Put the shafts, bearings and both gears in place with the legs pinned to the keel web, press the gears together with a strip of thin paper between the teeth, then epoxy the bearings into the holes. The gears themselves set the spacing. Keep epoxy off the shafts, and pull the paper out afterwards.
 

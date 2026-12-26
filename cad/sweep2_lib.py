@@ -19,7 +19,7 @@ REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
 LABEL={'crank':'driver rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
- 'plate_aft':'round bulkhead (aft of the wells)','plate_shaft':'shaft plate','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
+ 'plate_aft':'backplane (aft of the wells)','plate_shaft':'shaft plate (styrene, 3 layers)','shaft_washer_1':'right gear washer (styrene)','shaft_washer_-1':'left gear washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):
     a,c=REF[b]; p=pts(g); pa,pb=p[a],p[c]; return pa,math.atan2(pb[1]-pa[1],pb[0]-pa[0])
@@ -39,11 +39,11 @@ for b,names in BODY_OF.items():
 for n in FIXED_LEG:
     v,t=mesh(L0[n]); out['fixed'][n]=dict(label=n,kind='metal',v=b64(v),t=b64(t),leg=True)
 for n,s in FR.items():
-    v,t=mesh(s); out['fixed'][n]=dict(label=LABEL.get(n,n),kind='plate' if ('plate' in n or 'keel' in n or 'spine' in n) else 'metal',v=b64(v),t=b64(t),leg=False)
+    v,t=mesh(s); out['fixed'][n]=dict(label=LABEL.get(n,n),kind='styrene' if n=='plate_shaft' or 'washer' in n else 'brass' if n.startswith('shaft_A') else 'plate' if ('plate' in n or 'keel' in n or 'spine' in n) else 'metal',v=b64(v),t=b64(t),leg=False)
 # the two shaft gears: drawn about their own shaft and turned with the crank by the page
 for sg,s in AM.gears(0.0).items():
     a=w(A); v,t=mesh(s.translate(V(-sg*a[0],0,-a[1])))
-    out['fixed'][f'gear_{sg}']=dict(label=('right' if sg>0 else 'left')+' shaft gear, 20 teeth',kind='metal',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
+    out['fixed'][f'gear_{sg}']=dict(label=('right' if sg>0 else 'left')+' shaft gear, 20 teeth',kind='brass',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
 # wheel in the bracket frame: inner-face centre and axis
 P0w=w(g0['P']); Q0w=w(g0['Q']); W0=w(g0['W'])
 a=g0['ang']+math.pi/2; ad=(math.cos(a),-math.sin(a))
