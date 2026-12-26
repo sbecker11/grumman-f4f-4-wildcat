@@ -1045,7 +1045,8 @@ for(const b of document.querySelectorAll('[data-rod]'))b.addEventListener('click
 document.querySelector('[data-rod=slider]').hidden=!sliderBar;
 // ---- name labels: every rod and pivot, the wheel and its hub, in a column beside the right wheel. Labels and model parts work as pairs:
 // point at either one and both light up; click either one and both are selected (orange), click again to unselect. Only one is selected at a time.
-let rodNames=true;const nmOn=new Set(),nmBtn={};let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
+let rodNames=true;const nmOn=new Set(),nmBtn={};let nmSide='R';   // the selected part and the leg it was picked on: 'R' (CAD +x) is the model's left, the leg with the labels; one picked on the right leg ('L') takes its left twin and label with it
+let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
 
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
 {const s=document.createElement('style');s.textContent=`#view .rodlbl{position:absolute;left:0;top:0;z-index:3;height:18px;min-height:0;margin:0;padding:0 7px;border:1px solid #fff;border-radius:4px;background:#06203f;color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
@@ -1099,9 +1100,9 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;if(b.id)return nmShow
     return{id:best,side:b.side}}
   return{id:NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
-function nmToggle(id){const on=!nmOn.has(id);nmClear();if(on){nmOn.add(id);if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
+function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
 addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
-function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
+function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id,h.side);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
   b.addEventListener('pointerdown',e=>{if(e.button===0)nmToggle(id)});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
@@ -1110,8 +1111,8 @@ for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='bu
 function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
   if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
   nmHov=nmLbl?{id:nmLbl,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
-  for(const [id,,kinds,rod,pos,sel] of NM){const show=kinds.some(k=>rodOn[k]),on=nmOn.has(id);
-    for(const s of ['R']){const hv=!!nmHov&&nmHov.id===id,v=show&&(on||hv);   // markers go on the model's own left leg only (CAD side 'R', +x); its twin on the right leg answers to the mouse but is not marked
+  for(const [id,,kinds,rod,pos,sel] of NM){const show=kinds.some(k=>rodOn[k]);
+    for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&(s==='R'||nmHov.side==='L'),on=nmOn.has(id)&&(s==='R'||nmSide==='L'),v=show&&(on||hv);   // a right-leg part ('L') lights up with its left twin; a left-leg part lights up alone
      for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
     nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
     if(rodNames&&modelOn&&show)L.push({id,rod,v:pos(P,c)})}
@@ -1319,13 +1320,13 @@ resize();setView('front');update();requestAnimationFrame(loop);
 
 // ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
 // localStorage 'f4fViewer' holds one readable JSON object:
-//   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, photo,
+//   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit}, buttons: {<button id>: true|false}}
 const VIEWER_KEY='f4fViewer',STATE0=viewerState();
 function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
-  return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
+  return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
    camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn}:old&&old.camera||null,
    buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
 function applyState(s){
@@ -1334,7 +1335,7 @@ function applyState(s){
     if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
   const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
     if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click()}
-  nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected);
+  nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;update()}
 let stateLast=null,stateOff=false;
