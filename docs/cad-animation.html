@@ -229,6 +229,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
         <button type="button" class="ptrow" id="lblon" aria-pressed="true" title="Show or hide the names on model points, placed points and solved points"><span class="ptk"></span><span class="ptn">Labels</span><span class="ptd">point names</span><span class="ptc"></span><svg class="pti" viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe14d" stroke="#0b3a6f" stroke-width="2" paint-order="stroke">Aa</text></svg></button>
       </div>
       <div class="ctl cgrp" role="group" aria-label="Model"><span class="glab">Model</span><button type="button" id="modelon" aria-pressed="true" title="Show or hide the 3D model">Show model</button><button type="button" id="well" aria-pressed="false">Fuselage</button><button type="button" id="plates" aria-pressed="false" title="Show or hide the backplane and the keel web">Backplane</button></div>
+      <div class="ctl cgrp" role="group" aria-label="Rods"><span class="glab">Rods</span><button type="button" data-rod="crank" aria-pressed="true" title="Show or hide the drive rods (A to H)">Drive rod</button><button type="button" data-rod="oleo" aria-pressed="true" title="Show or hide the oleos (H to J1)">Oleo</button><button type="button" data-rod="upper" aria-pressed="true" title="Show or hide the upper frames (three rods each: D4 to J1, D4 to J2, J1 to J2)">Upper frame</button><button type="button" data-rod="lower" aria-pressed="true" title="Show or hide the lower tubes (D3 to J3)">Lower tube</button><button type="button" id="rodctr" aria-pressed="true" title="Mark the centre of each rod shown, halfway between its two pivots, with a green square">Centers ■</button></div>
       <div class="ctl cgrp" role="group" aria-label="Outlines"><span class="glab">Outlines</span><button type="button" id="kiton" aria-pressed="true" title="Show the kit's traced side and top views (fuselage, tail, canopy, tail wheel, propeller, control surfaces)">Kit outline</button><button type="button" id="gearon" aria-pressed="false" title="Show the main landing gear from the kit's side-view drawing (the tail wheel stays with the kit outline)">Gear outline</button><button type="button" id="photo" aria-pressed="false" title="Head-on outline traced from Navy photo NH 97483 of a parked F4F-3, which has the wider 84.6 in track. For the F4F-4, use Match a photo → iModeler front-best">F4F-3 outline</button></div>
       <div class="ctl pcam" id="pcam" role="group" aria-label="Photo camera" hidden>
         <button type="button" id="pinbp" title="Click to switch: the photo follows the near wheel, or stays fixed to the round backplane while the gear moves">Photo pinned to wheel</button>
@@ -1254,6 +1255,29 @@ function setView(v){
 // Fit model: keep the viewing direction, and zoom and centre the (orthographic) camera on everything that is shown. The gear
 // counts at several positions, so it stays in view while it moves. Not for photo views, whose camera is matched to the photo.
 let fitOn=false,fitPrev=null;
+// ---- rods: a show/hide toggle for each kind, and a square at each rod's centre (halfway between its pivots)
+const RODS={crank:['crank'],oleo:['oleo_cap','oleo_tube','oleo_foot','oleo_piston'],upper:['y4_aft','y4_fore'],lower:['y3_aft','y3_fore']};
+const rodOn={crank:true,oleo:true,upper:true,lower:true};let rodCtr=true;
+const rodMarks=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#06203f';x.fillRect(0,0,32,32);x.fillStyle='#7dff5a';x.fillRect(5,5,22,22);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(20*3),3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:11,sizeAttenuation:false,depthTest:false,depthWrite:false,transparent:true}));
+  m.frustumCulled=false;m.renderOrder=10;m.raycast=()=>{};scene.add(m);return m})();
+const rodBox=n=>{const g=byName['R.'+n].geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox};
+const rodY={crank:(b=>(b.min.y+b.max.y)/2)(rodBox('crank'))};
+for(const n of RODS.upper){const b=rodBox(n),s=Math.sign(b.min.y+b.max.y);rodY[n]=s*(Math.min(Math.abs(b.min.y),Math.abs(b.max.y))+0.4)}   // the 0.8 mm plate's mid-plane, not counting its bearing boss
+function rodCentres(P){                                      // [kind, side, three.js position] of every rod's centre at pose P
+  const o=[],v=(M,x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(M);
+  for(const side of ['R','L']){const M=bodyMatrix([0,0],0,side),mid=(kind,a,b,y)=>o.push([kind,side,v(M,(P[a][0]+P[b][0])/2,y,(P[a][1]+P[b][1])/2)]);   // each body's frame starts at a pivot: crank A, oleo H, ofoot J1, yoke4 D4, bracket J2
+    mid('crank','crank','oleo',rodY.crank);mid('oleo','oleo','ofoot',0);
+    for(const n of RODS.upper){mid('upper','yoke4','ofoot',rodY[n]);mid('upper','yoke4','bracket',rodY[n]);mid('upper','ofoot','bracket',rodY[n])}
+    for(const n of RODS.lower)o.push(['lower',side,rodBox(n).getCenter(new THREE.Vector3()).applyMatrix4(byName[side+'.'+n].matrix)])}
+  return o}
+function drawRods(P){
+  for(const [r,ns] of Object.entries(RODS))for(const n of ns)for(const s of ['R','L'])byName[s+'.'+n].visible=rodOn[r];
+  const a=rodMarks.geometry.attributes.position;let i=0;if(rodCtr)for(const [r,,p] of rodCentres(P))if(rodOn[r])a.setXYZ(i++,p.x,p.y,p.z);
+  rodMarks.geometry.setDrawRange(0,i);rodMarks.visible=i>0;a.needsUpdate=true}
+for(const b of document.querySelectorAll('[data-rod]'))b.addEventListener('click',()=>{const r=b.dataset.rod;rodOn[r]=!rodOn[r];b.setAttribute('aria-pressed',rodOn[r]);update()});
+$('rodctr').addEventListener('click',()=>{rodCtr=!rodCtr;$('rodctr').setAttribute('aria-pressed',rodCtr);update()});
 const camState=()=>({p:cam.position.clone(),t:ctl.target.clone(),z:cam.zoom});
 function setFit(on){fitOn=on;$('fitmodel').setAttribute('aria-pressed',on)}
 function fitModel(){
@@ -1284,6 +1308,7 @@ function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer
 function update(){
   const k=Math.round(st.k),P=D.poses[k],r=D.sweep[k];
   for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
+  drawRods(P);
   for(const m of spins){const [x,z,sg]=m.userData.spin,a=-sg*P.crank_deg*Math.PI/180;m.matrix.copy(S).multiply(TILT).multiply(new THREE.Matrix4().makeTranslation(x,0,z)).multiply(new THREE.Matrix4().makeRotationY(a))}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
@@ -1323,7 +1348,7 @@ const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).appl
 function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
 function pick(e){if(!modelOn)return null;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
-  const h=ray.intersectObjects(grabbable,false)[0];return h?h.object:null}
+  const h=ray.intersectObjects(grabbable.filter(o=>o.visible),false)[0];return h?h.object:null}
 let drag=null, hovered=null;
 function hoverTire(side){if(drag)return;if(side===hovered)return;hovered=side;for(const w of wheels)w.userData.outline.visible=(w.userData.side===side)}
 view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);setHover(null);view.style.cursor=''}});
