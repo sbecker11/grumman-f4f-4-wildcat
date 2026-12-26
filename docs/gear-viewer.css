@@ -53,11 +53,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .posw{position:relative;display:block;padding-top:14px}
 #pos{height:30px;margin:0;display:block}
 #view{background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.22) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.09) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-.diamond{position:absolute;top:1px;width:12px;height:12px;background:#d9480f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:0;padding:0}
-.diamond:hover,.diamond:focus-visible{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px}
-.diamond.near{background:#ff6a2b;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
-.diamond.at{background:#ff6a2b;box-shadow:0 0 0 3px #ffb000,0 0 10px 3px rgba(255,176,0,.8)}
-.diamond.red{background:#e5262b}.diamond.red:hover,.diamond.red:focus-visible,.diamond.red.near,.diamond.red.at{background:#ff4a4f}
+/* gear position slider: yellow diamonds are the normal positions, red ones are where the gear cuts into the wheel well */
+.diamond{position:absolute;top:1px;width:12px;height:12px;background:#ffd21f;transform:translateX(-50%) rotate(45deg);cursor:pointer;border-radius:1px;border:1px solid #8a6800;padding:0}
+.diamond:hover,.diamond:focus-visible{background:#ffe566;outline:2px solid #ffb000;outline-offset:1px}
+.diamond.near{background:#ffe566;outline:2px solid #ffb000;outline-offset:1px;transform:translateX(-50%) rotate(45deg) scale(1.25)}
+.diamond.at{background:#ffe566;box-shadow:0 0 0 3px #ffb000,0 0 10px 3px rgba(255,176,0,.8)}
 .diamond.flash{animation:dflash .5s ease-out}
 @keyframes dflash{0%{box-shadow:0 0 0 0 rgba(255,176,0,1);transform:translateX(-50%) rotate(45deg) scale(1.6)}100%{box-shadow:0 0 0 10px rgba(255,176,0,0);transform:translateX(-50%) rotate(45deg) scale(1)}}
 .stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -193,9 +193,9 @@ button[hidden],[data-needs][hidden]{display:none!important}
 /* messages while a geometry loads, and the frame before there is one */
 #vstatus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;max-width:80%;padding:9px 16px;border-radius:10px;background:rgba(6,32,63,.94);border:1px solid #8fd0ff;color:#fff;font-weight:600;text-align:center;pointer-events:none}#vstatus[hidden]{display:none}#vstatus.bad{border-color:#ff8a73;background:rgba(80,16,20,.95)}
 .nomodel [inert]{opacity:.45}
-/* where parts touch the wheel well, on the gear position slider: a yellow band over the stretch and a diamond at its worst point */
-.diamond.hit{background:#ffd21f;border:1px solid #7a5c00;z-index:1}.diamond.hit:hover,.diamond.hit:focus-visible,.diamond.hit.near{background:#ffe566}
-.hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#ffd21f;opacity:.75;pointer-events:none}
+/* where parts cut into the wheel well: a red band over the stretch and a red diamond at its worst point */
+.diamond.hit{background:#e5262b;border-color:#7d0d11;z-index:1}.diamond.hit:hover,.diamond.hit:focus-visible,.diamond.hit.near{background:#ff4a4f;outline-color:#ff8a8d}.diamond.hit.at{background:#ff4a4f;box-shadow:0 0 0 3px #ff8a8d,0 0 10px 3px rgba(229,38,43,.7)}
+.hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#e5262b;opacity:.75;pointer-events:none}
 /* the selected part on its own */
 .partview{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.partview h2{font-size:15px;margin:0 0 8px}
 .pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}}
@@ -203,3 +203,12 @@ button[hidden],[data-needs][hidden]{display:none!important}
 #pvcv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .pvtag{position:absolute;left:10px;top:10px;padding:2px 9px;border:1px solid #fff;border-radius:5px;background:#ff9a1f;color:#1a0f00;font-weight:600;font-size:13px;pointer-events:none}.pvtag[hidden]{display:none}
 #pvinfo{margin:0;font-size:14px;align-self:center}#pvinfo dt{font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}#pvinfo dd{margin:1px 0 10px}
+/* parts list: one row for each part, the selected one highlighted */
+.partview .plh{margin-top:14px}
+.plist{max-height:380px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.plist .plg{position:sticky;top:0;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);background:var(--card);border-bottom:1px solid var(--line)}
+.plist .plrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 34px;gap:10px;align-items:baseline;width:100%;margin:0;padding:6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.plist .plrow b{font-weight:600}.plist .plrow span{color:var(--mute);font-size:13px}.plist .plrow i{font-style:normal;text-align:right;color:var(--mute);font-size:13px}
+.plist .plrow.hov,.plist .plrow:hover{background:rgba(255,154,31,.18)}.plist .plrow:focus-visible{outline:2px solid #ff9a1f;outline-offset:-2px}
+.plist .plrow[aria-pressed="true"],.plist .plrow[aria-pressed="true"]:hover{background:#ff9a1f}.plist .plrow[aria-pressed="true"] *{color:#1a0f00}
+@media(max-width:620px){.plist .plrow{grid-template-columns:minmax(0,1fr) 34px}.plist .plrow span{grid-column:1/-1;grid-row:2}}

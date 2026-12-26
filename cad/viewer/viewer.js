@@ -15,7 +15,7 @@ const S=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
 const TILT=(()=>{const a=(D.tilt||0)*Math.PI/180,z=D.tilt_zc||0;   // raked swing plane: lean about the centre line (cad x axis through z = ZC), bottom forward
   return new THREE.Matrix4().makeTranslation(0,-(D.gear_aft||0),z).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(0,0,-z))})();
 const SHIFT=new THREE.Matrix4().makeTranslation(0,-(D.gear_aft||0),0);   // the backplane moves aft with the gear (no lean)
-const KEYS=()=>({posG:0,posA:D.NL,posF:D.N});   // slider diamonds: on ground (fully loaded), touchdown / liftoff, in flight (gear fully retracted)
+const KEYS=()=>({posG:0,posA:D.NL,posF:D.N});   // slider diamonds (yellow): on ground (fully loaded), touchdown / liftoff, in flight (gear fully retracted)
 const MX=new THREE.Matrix4().makeScale(-1,1,1);
 const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
 renderer.setClearColor(0x0b3a6f,0);   // blueprint: the canvas is transparent; the blue grid paper (CSS on #view) lies behind both the photo and the model
@@ -457,7 +457,8 @@ document.querySelector('[data-rod=slider]').hidden=!sliderBar;
 // ---- name labels: every rod and pivot, the wheel and its hub, in a column beside the right wheel. Labels and model parts work as pairs:
 // point at either one and both light up; click either one and both are selected (orange), click again to unselect. Only one is selected at a time.
 let rodNames=true;const nmOn=new Set(),nmBtn={};let nmSide='R';   // the selected part and the leg it was picked on: 'R' (CAD +x) is the model's left, the leg with the labels; one picked on the right leg ('L') takes its left twin and label with it
-let nmLbl=null,nmHov=null;const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
+let nmLbl=null,nmRow=null,nmHov=null;const plRow={};   // nmRow: the parts-list row under the mouse; plRow: each part's row
+const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
 
 const nmSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nmSvg.id='rodnames';nmSvg.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2');$('view').appendChild(nmSvg);
 const nmMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
@@ -532,12 +533,12 @@ for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='bu
   $('view').appendChild(b);nmBtn[id]=b}
 function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
   if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
-  nmHov=nmLbl?{id:nmLbl,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
+  nmHov=nmLbl||nmRow?{id:nmLbl||nmRow,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
   const vw=$('view'),W=vw.clientWidth,H=vw.clientHeight,px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
   for(const n of NM){const [id,,,rod,pos,sel]=n,show=nmVis(n);
     for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&(s==='R'||nmHov.side==='L'),on=nmOn.has(id)&&(s==='R'||nmSide==='L'),v=show&&(on||hv);   // a right-leg part ('L') lights up with its left twin; a left-leg part lights up alone
      for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
-    nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
+    nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);if(plRow[id])plRow[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
     if(rodNames&&modelOn&&show){const v=pos(P,c),p=px(v);if(p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8)L.push({id,rod,v,p})}}   // parts out of the window need no label
   const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
   if(L.length){const GAP=Math.min(20,(H-40)/L.length);
@@ -714,8 +715,8 @@ view.addEventListener('pointerdown',e=>{downAt=camOnly?null:[e.clientX,e.clientY
 view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){const o=pickAny(e);setSel(o);nmClick(o,e)}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
-for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // red diamonds: on ground, in flight
-// yellow: where the gear cuts into the wheel-well edge. Each stretch of the swing with contact gets a band and, at its worst position, a diamond to jump there
+for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // the other yellow diamonds: on ground, in flight
+// red: where the gear cuts into the wheel-well edge. Each stretch of the swing with contact gets a band and, at its worst position, a diamond to jump there
 const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + (100% - 18px) * ${k/D.N})`,size=k=>WH.hits[k][0].reduce((a,[i,j])=>a+j-i+1,0),pct=k=>k<=D.NL?'on the ground':'retracting '+Math.round((k-D.NL)/(D.N-D.NL)*100)+'%';let a=-1;
  for(let k=0;k<=D.N+1;k++){const on=k<=D.N&&size(k)>0;if(on&&a<0)a=k;if(!on&&a>=0){const b=k-1;let m=a;const who=new Set();for(let i=a;i<=b;i++){if(size(i)>size(m))m=i;WH.hits[i][1].forEach(n=>who.add(n))}
   const s=document.createElement('span');s.className='hitband';s.style.left=at(a);s.style.width=`calc((100% - 18px) * ${(b-a)/D.N})`;
@@ -785,11 +786,23 @@ resize();setView('front');update();requestAnimationFrame(loop);
  function drop(){sc.remove(grp);grp.traverse(o=>{if(o.material)o.material.dispose();if(o.isLineSegments)o.geometry.dispose()});grp=null;live=null}
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
  const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
+ // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
+ const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)'};
+ const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
+ {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
+  const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
+  const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
+  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'||id==='LD'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));
+   b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmRow=id});b.addEventListener('pointerleave',()=>{if(nmRow===id)nmRow=null})};
+  head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplate');rear.forEach(add)}
+  head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,()=>{const was=sel;nmClear();setSel(was===o?null:o)})}}
+ function markRow(key){const b=plRow[rowKey(key)]||null;if(b===rowNow)return;if(rowNow)rowNow.setAttribute('aria-pressed','false');rowNow=b;if(!b)return;b.setAttribute('aria-pressed','true');
+  const l=$('plist'),t=b.offsetTop-l.offsetTop;if(t<l.scrollTop+30)l.scrollTop=t-34;else if(t+b.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=t+b.offsetHeight-l.clientHeight+6}   // scrolls only the list, never the page
  let lastK=-1;
  function tick(){requestAnimationFrame(tick);const id=[...nmOn][0]||null,o=!id&&sel&&sel.geometry?sel:null,key=id||(o?'~'+(o.userData.key||o.name):'');
-  if(key!==shownKey){shownKey=key;
+  if(key!==shownKey){shownKey=key;markRow(key);
    if(!key)empty();
-   else{const ms=id?pieces(id):[o],k=id||(o.userData.key||'').replace(/^[RLFS]\./,''),i=INFO[k]||{},kd=KIND_OF(ms[0]),lab=id?NM.find(n=>n[0]===id)[1]:partName(o.userData.key,o)||'Part';
+   else{const ms=id?pieces(id):[o],k=id||(o.userData.key||'').replace(/^[RLFS]\./,''),i=INFO[k]||{},kd=KIND_OF(ms[0]),lab=id?NM.find(n=>n[0]===id)[1]:OTHER[k]||partName(o.userData.key,o)||'Part';
     if(!ms.length)empty();else show(id,ms,lab[0].toUpperCase()+lab.slice(1),[['Material',i.material||MAT[kd]||'Not recorded'],...(id?sizes(id,ms):i.size?[['Size',i.size]]:[['Overall',mms(box(o).toArray().sort((x,y)=>y-x))]]),...(i.note?[['Note',i.note]]:[])])}}
   const kk=Math.round(st.k);if(live&&live.src.length>1&&kk!==lastK){place();grp.updateMatrixWorld(true);dirty=true}lastK=kk;
   if(R2){o2.update();if(dirty){dirty=false;R2.render(sc,c2)}}}
