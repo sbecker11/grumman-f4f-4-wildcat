@@ -73,6 +73,11 @@ def crank_pin(Aw,H):
     L=math.dist(Aw,H); u=((H[0]-Aw[0])/L,(H[1]-Aw[1])/L); r=CPIN_D/2; y=-(Y_CR+TL/2+CPIN_GAP+r); e=(Aw[0]+u[0]*CPIN_ARM,Aw[1]+u[1]*CPIN_ARM)
     s=cyl(r,(Aw[0]-u[0]*1.3,y,Aw[1]-u[1]*1.3),(u[0],0,u[1]),1.3+CPIN_ARM).fuse(cyl(r,(e[0],y,e[1]),(0,1,0),-(Y_CR-TL/2)-y))
     return s.fuse(Solid.makeSphere(r,V(0,0,0),V(0,0,1),-90,90,360).translate(V(e[0],y,e[1]))), cyl(r+0.005,(e[0],-(Y_CR+TL/2)-0.1,e[1]),(0,1,0),TL+0.2)
+# Lock pins (Dec 25): a removable 0.039 wire per leg, pushed in from behind through a styrene pad, the bulkhead and a hole in the
+# drive rod near H, parallel to the shafts. One pair of bulkhead holes locks the gear down, a second pair locks it up.
+LOCK_S=15.0                                  # hole in the drive rod, from A towards H (drilled by hand; the ordered part has none)
+LOCK_TIP=Y_CR-TL/2-0.3                       # pin's front end, 0.3 mm in front of the rod
+def lock_at(up,sg=1): t=th0+(TRAV if up else 0); return (sg*(w(A)[0]+LOCK_S*math.cos(t)),w(A)[1]+LOCK_S*math.sin(t))
 def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2'])
     o={}
@@ -84,6 +89,7 @@ def leg(lib,g,side=1):
         o['pin_D3_'+n]=ypin(D3w,s*(Y_L3-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_Q_'+n]=ypin(Q,s*(PIN_D/2+0.75+0.05),s*(Y_L3+TL/2))
     o['pin_A'],_h=crank_pin(Aw,H); o['crank']=o['crank'].cut(_h)
+    _u=sub(H,Aw); _l=math.hypot(*_u); o['crank']=o['crank'].cut(yhole(Aw[0]+_u[0]/_l*LOCK_S,Aw[1]+_u[1]/_l*LOCK_S,DRILL_D))
     o['oleo_cap']=place(lib['ocap'],H,0,sub(P,H))
     o['oleo_foot']=place(lib['ofoot'],P,0,sub(H,P))
     d=sub(P,H); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
@@ -156,6 +162,23 @@ def oleo_spring(length=SPRING_L):
     s=prof.sweep(cq.Workplane(obj=path),isFrenet=True).val().translate(V(0,0,d+0.01))
     for z in (0,length-d): s=s.fuse(cq.Solid.makeTorus(r,d/2,V(0,0,z+d/2),V(0,0,1)))
     return s.rotate(V(0,0,0),V(0,1,0),90)
+def _hole_z_at(y,z):                    # height (plate frame) at which a line parallel to the shafts, at gear height z, crosses the plane y
+    t=math.radians(TILT_DEG); c,s_=math.cos(t),math.sin(t); dz=z-ZC
+    return ZC+(y+dz*s_)/c*s_+dz*c
+LOCK_REAR=_YB-STY_N*STY_T
+LOCK_HOLES=[(up,sg) for up in (0,1) for sg in (1,-1)]
+def lock_drill(up,sg): x,z=lock_at(up,sg); return tilt(cyl(DRILL_D/2,(x,-40,z),(0,1,0),40))
+def lock_pad(up):
+    """Styrene pads (three layers) on the back of the bulkhead: one per pin for gear down, one shared by both pins for gear up."""
+    x,z=lock_at(up); zh=_hole_z_at(_YB,z); h=2.0 if up else 3.0
+    if up: s=box(-x-3,x+3,LOCK_REAR,_YB,zh-3.5,zh+h-0.2)
+    else: s=box(x-2.5,x+2.5,LOCK_REAR,_YB,zh-2.5,zh+2.5).fuse(box(-x-2.5,-x+2.5,LOCK_REAR,_YB,zh-2.5,zh+2.5))
+    for sg in (1,-1): s=s.cut(lock_drill(up,sg))
+    return s
+LOCK_L=20.0                                  # straight part; the tail end is bent over as a handle
+def lock_pin(up,sg):                         # gear frame
+    x,z=lock_at(up,sg); r=PIN_D/2-0.005; y=-LOCK_TIP-LOCK_L; d=(sg,0,0) if not up else (sg*0.6,0,0.8)
+    return cyl(r,(x,y,z),(0,1,0),LOCK_L).fuse(cyl(r,(x,y,z),d,4.0)).fuse(Solid.makeSphere(r,V(0,0,0),V(0,0,1),-90,90,360).translate(V(x,y,z)))
 def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
@@ -166,6 +189,8 @@ def frame(lib,plate_solid):
     a=w(A)
     for s in (1,-1):
         o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
+    for up,sg in LOCK_HOLES: o['plate_aft']=o['plate_aft'].cut(lock_drill(up,sg))
+    o['plate_lock_down']=lock_pad(0); o['plate_lock_up']=lock_pad(1)
     o['plate_shaft']=styrene_plate()
     for s in (1,-1): o[f'shaft_washer_{s}']=gear_washer(s)
     return o

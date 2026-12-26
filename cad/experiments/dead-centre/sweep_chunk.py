@@ -26,6 +26,7 @@ for k in range(k0,k1):
     S={kk:v for kk,v in ALL.items() if kk[1] in CLR or kk[0]=='F' and ('plate' in kk[1] or 'keel' in kk[1] or 'spine' in kk[1])}
     best=(1e9,None,None); best2=(1e9,None,None)
     for x,y in itertools.combinations(S,2):
+        if x[0]==y[0] and {x[1],y[1]} in ({'pin_H','oleo_cap'},{'crank','oleo_cap'}): continue   # hinge; and the square ends butt when parked
         if x[0]==y[0] and {x[1],y[1]}=={'pin_H','oleo_cap'}: continue        # pin H runs in the cap's hole by design
         if x[0]==y[0] and x[0]!='F' and body_of(x[1])==body_of(y[1]): continue
         if x[0]==y[0] and {body_of(x[1]),body_of(y[1])} in ({'bracket','yoke3'},{'oleo','ofoot'}): continue

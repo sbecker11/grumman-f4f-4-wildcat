@@ -77,7 +77,7 @@ cup=cup.cut(prism(T,'XY',200))             # XY workplane: local (x,y) = world (
 cs=[];ph=[]
 for gg in [loaded(LOAD*(1-j/10)) for j in range(11)]+poses(2000)[::5]:
     A_,H_=w(A),w(gg['H']); cs.append(LineString([A_,H_]).buffer(AM.RE_CA+0.3,quad_segs=8)); ph.append(LineString([H_,H_]).buffer(PIN_D/2+0.3,quad_segs=8))
-y0c,y1c=-(AM.Y_CR+TL/2+0.3),-(AM.Y_CR-TL/2-0.3); y0p,y1p=-(AM.Y_CR+TL/2),Y_L1
+y0c,y1c=-(KN_T/2+0.3),KN_T/2+0.3; y0p,y1p=y0c,y1c
 for poly,ya,yb in ((unary_union(cs).simplify(0.02),y0c,y1c),(unary_union(ph).simplify(0.02),y0p,y1p)):
     pr=prism(poly,'XZ',(yb-ya)/2).translate(V(0,(ya+yb)/2,0))
     cup=cup.cut(pr)

@@ -3,8 +3,7 @@ import cadquery as cq
 from cadquery import Solid, Vector as V
 from parts2 import *
 def deg(r): return r*180/math.pi
-Y_CR=Y_L3+TL/2+CLR+TL/2  # behind all the links, so shaft A does not pass through them
-#              # driver rod (crank) layer: right behind the oleo cap (the leg's back side), so pin H stays short
+Y_CR=0.0                 # the drive rod lies in the oleo's own plane, so their square ends meet
 def place(s,pin,y,d,flip=False):
     if flip: s=s.rotate(V(0,0,0),V(1,0,0),180)
     s=s.rotate(V(0,0,0),V(0,1,0),-deg(math.atan2(d[1],d[0])))
@@ -66,37 +65,33 @@ def wheel_solid(lib,g,grow=0.0):
     s=_WL[grow].rotate(V(0,0,0),V(0,1,0),deg(math.atan2(ad[0],ad[1]))).translate(V(p0[0],0,p0[1]))
     Wc=(W[0]+(inner+TIRE_W/2)*ad[0],W[1]+(inner+TIRE_W/2)*ad[1])
     return s,Wc,ad
-# Dec 25: pin A keys each crank to its sheave shaft, so the joint does not rely on glue. A 1/32 wire goes across the shaft just
-# behind the crank, runs along the crank's back face and is bent forward through a 1/32 hole in the bar. The hole is drilled by
-# hand (the ordered part does not have it). The shaft turns with the crank; it is drawn fixed on the page, so its hole is left out.
-CPIN_D,CPIN_ARM,CPIN_GAP=25.4/32,4.0,0.05    # wire; hole's distance from A along the bar; gap to the crank's back face
-def crank_pin(Aw,H):
-    L=math.dist(Aw,H); u=((H[0]-Aw[0])/L,(H[1]-Aw[1])/L); r=CPIN_D/2; y=-(Y_CR+TL/2+CPIN_GAP+r); e=(Aw[0]+u[0]*CPIN_ARM,Aw[1]+u[1]*CPIN_ARM)
-    s=cyl(r,(Aw[0]-u[0]*1.3,y,Aw[1]-u[1]*1.3),(u[0],0,u[1]),1.3+CPIN_ARM).fuse(cyl(r,(e[0],y,e[1]),(0,1,0),-(Y_CR-TL/2)-y))
-    return s.fuse(Solid.makeSphere(r,V(0,0,0),V(0,0,1),-90,90,360).translate(V(e[0],y,e[1]))), cyl(r+0.005,(e[0],-(Y_CR+TL/2)-0.1,e[1]),(0,1,0),TL+0.2)
+# pin A: 1/32 wire straight through the rod's eye and the shaft, along the rod
+CPIN_D=25.4/32
+def _dir(p,q): L=math.dist(p,q); return ((q[0]-p[0])/L,(q[1]-p[1])/L)
+def crank_pin(Aw,C):
+    u=_dir(Aw,C); f=lambda r,a,b:cyl(r,(Aw[0]+u[0]*a,0,Aw[1]+u[1]*a),(u[0],0,u[1]),b-a)
+    return f(CPIN_D/2,-HUB_R,2.6),f(CPIN_D/2+0.005,-HUB_R-1,2.61)
 def leg(lib,g,side=1):
-    Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2'])
+    Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2']); T,CE=w(g['T']),w(g['CE'])
     o={}
     for s,n in ((1,'aft'),(-1,'fore')):
-        if s>0: o['crank']=place(lib['crank'],Aw,-Y_CR,sub(H,Aw),flip=True)   # ONE driver rod per leg, right BEHIND the oleo
+        if s>0: o['crank']=place(lib['crank'],Aw,0,sub(CE,Aw))   # ONE driver rod per leg, right BEHIND the oleo
         o['y4_'+n]=place(lib['y4a' if s>0 else 'y4f'],D4w,s*Y_L2,sub(P,D4w))      # upper frame (triangle), no flip: J2 must stay on its side
         o['y3_'+n]=place(lib['y3'],D3w,s*Y_L3,sub(Q,D3w))
         o['pin_D4_'+n]=ypin(D4w,s*(Y_L2-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_D3_'+n]=ypin(D3w,s*(Y_L3-TL/2),s*(Y_PIN+PLATE_T))
         o['pin_Q_'+n]=ypin(Q,s*(PIN_D/2+0.75+0.05),s*(Y_L3+TL/2))
-    o['spacer_H']=cyl(T332/2,(H[0],-(Y_CR-TL/2-0.05),H[1]),(0,1,0),Y_CR-TL/2-0.05-R_BARREL-0.05).cut(cyl(ID332/2,(H[0],-20,H[1]),(0,1,0),40))   # 3/32 tube on pin H between cap and crank
-    o['pin_A'],_h=crank_pin(Aw,H); o['crank']=o['crank'].cut(_h)
-    o['oleo_cap']=place(lib['ocap'],H,0,sub(P,H))
-    o['oleo_foot']=place(lib['ofoot'],P,0,sub(H,P))
-    d=sub(P,H); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
-    o['oleo_tube']=cyl(T332/2,(H[0]+u[0]*OLEO_SEAT,0,H[1]+u[1]*OLEO_SEAT),(u[0],0,u[1]),OLEO_CYL).cut(
-                   cyl(ID332/2,(H[0],0,H[1]),(u[0],0,u[1]),L))                       # 3/32 cylinder, fixed to the cap
+    o['pin_A'],_h=crank_pin(Aw,CE); o['crank']=o['crank'].cut(_h)
+    o['oleo_cap']=place(lib['ocap'],T,0,sub(T,P),flip=True)   # flipped: its ears go on the same side as the rod's
+    o['oleo_foot']=place(lib['ofoot'],P,0,sub(T,P))
+    d=sub(P,T); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
+    o['oleo_tube']=cyl(T332/2,(T[0]+u[0]*CAP_T,0,T[1]+u[1]*CAP_T),(u[0],0,u[1]),OLEO_CYL).cut(cyl(ID332/2,(T[0],0,T[1]),(u[0],0,u[1]),L))   # 3/32 cylinder, fixed to the oleo's top block
     pu=lambda t:(P[0]-u[0]*t,0,P[1]-u[1]*t)                          # t mm up from pin J1
     o['oleo_piston']=cyl(T116/2,pu(OLEO_SH),(-u[0],0,-u[1]),OLEO_PISTON).cut(cyl(ID116/2,pu(OLEO_SH-0.1),(-u[0],0,-u[1]),OLEO_PISTON+1)).fuse(
                      cyl(CORE_D/2,pu(OLEO_SH-1.0),(-u[0],0,-u[1]),CORE_L))   # 1/16 tube and its 1/32 wire core, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-(Y_CR+TL/2),Y_L1-TL/2)                       # through the oleo cap and the crank right behind it (5 mm)
+    o['pin_H']=ypin(H,-EAR_Y1,EAR_Y1)                       # through the oleo cap and the crank right behind it (5 mm)
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl
@@ -107,27 +102,21 @@ def leg(lib,g,side=1):
 # two crossed cords between equal drums (they turn in opposite directions, as the mirrored legs need).
 STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SP_W=8.0
 DRUM_R,DRUM_T,CORD_D,CORD_DY=3.0,3.0,0.3,0.6     # drum radius and width; cord; each cord's offset from the drum's middle
-ARM_L,PEG_R,OVER=4.6,4.0,2.0                     # stop arm length; peg's distance from the shaft; degrees past in line at the stop
 def _hole_z(y):
     t=math.radians(TILT_DEG); c,s_=math.cos(t),math.sin(t); dz=w(A)[1]-ZC
     return ZC+(y+dz*s_)/c*s_+dz*c
 _YB=-(Y_AFT+PLATE_T); _ZBOT=BELLY+0.35
 def _flat_rear():
     t=math.radians(TILT_DEG); return (_YB-STY_N*STY_T+(w(A)[1]-ZC)*math.sin(t))/math.cos(t)
-Y_WASH=_flat_rear()-WASH_D/2*math.tan(math.radians(TILT_DEG)); Y_DRUM=Y_WASH-STY_T; Y_ARM=Y_DRUM-DRUM_T-0.1-CPIN_D/2; Y_END=Y_ARM-CPIN_D/2-0.8
-SHAFT_L=-Y_END-(Y_CR-TL/2)
+Y_WASH=_flat_rear()-WASH_D/2*math.tan(math.radians(TILT_DEG)); Y_DRUM=Y_WASH-STY_T; Y_END=Y_DRUM-DRUM_T-1.0
+SHAFT_L=-Y_END+KN_T/2
 def styrene_plate(sg):
     z=_hole_z(_YB); s=box(sg*w(A)[0]-SP_W/2,sg*w(A)[0]+SP_W/2,_YB-STY_N*STY_T,_YB,z-SP_W/2,z+SP_W/2)
-    return s.cut(tilt(cyl(SHAFT_DRILL/2,(sg*w(A)[0],-40,w(A)[1]),(0,1,0),40))).cut(tilt(peg(sg,0.01)))
+    return s.cut(tilt(cyl(SHAFT_DRILL/2,(sg*w(A)[0],-40,w(A)[1]),(0,1,0),40)))
 def gear_washer(sg): return cyl(WASH_D/2,(sg*w(A)[0],Y_DRUM,w(A)[1]),(0,1,0),STY_T).cut(cyl(SHAFT_DRILL/2,(sg*w(A)[0],Y_DRUM-1,w(A)[1]),(0,1,0),STY_T+2))
-def peg(sg,grow=0.0):
-    """Stop peg, 0.039 wire through the styrene plate: the arm meets it when the crank is OVER degrees past in line."""
-    t=math.radians(OVER)+math.asin((CPIN_D/2+PIN_D/2)/PEG_R); x,z=w(A)[0]+PEG_R*math.cos(t),w(A)[1]+PEG_R*math.sin(t); y0=Y_ARM-CPIN_D/2-0.5
-    return cyl(PIN_D/2+grow,(sg*x,y0,z),(0,1,0),_YB-1.0-y0)
 def drum(sg,turn=0.0):
-    """Drum with its stop arm (1/32 wire through the shaft); turn = crank angle from parked, right leg's sense."""
-    a=w(A); d=cyl(DRUM_R,(a[0],Y_DRUM-DRUM_T,a[1]),(0,1,0),DRUM_T).fuse(cyl(CPIN_D/2,(a[0]-1.3*math.cos(turn),Y_ARM,a[1]-1.3*math.sin(turn)),(math.cos(turn),0,math.sin(turn)),ARM_L+1.3))
-    d=d.cut(cyl(SHAFT_D/2,(a[0],Y_DRUM-DRUM_T-0.05,a[1]),(0,1,0),DRUM_T+1))
+    a=w(A); d=cyl(DRUM_R,(a[0],Y_DRUM-DRUM_T,a[1]),(0,1,0),DRUM_T).cut(cyl(SHAFT_D/2,(a[0],Y_DRUM-DRUM_T-0.05,a[1]),(0,1,0),DRUM_T+1))
+    d=d.cut(cyl(0.4,(a[0]+2*math.cos(turn),Y_DRUM-DRUM_T-0.05,a[1]+2*math.sin(turn)),(0,1,0),0.6))   # a dimple, so the page shows it turning
     return d if sg>0 else d.mirror('YZ')
 def cord(k):
     """Cord k=+1/-1: from the top (k=1) of the right drum to the bottom of the left one, crossing the other cord 1.2 mm away from it."""
@@ -138,11 +127,11 @@ def frame(lib,plate_solid):
     o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
-        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),Y_CR-TL/2,Y_CR-TL/2+SHAFT_L,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
+        a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-KN_T/2,-KN_T/2+SHAFT_L,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
     o={k:v.mirror('XZ') for k,v in o.items()}
     # the bulkhead stays vertical while the gear (and the sheave shafts) lean with the raked swing plane: drill its shaft holes at that angle
     a=w(A)
     for s in (1,-1):
         o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
-    for s in (1,-1): o[f'plate_shaft_{s}']=styrene_plate(s); o[f'shaft_washer_{s}']=gear_washer(s); o[f'shaft_peg_{s}']=peg(s); o[f'shaft_cord_{s}']=cord(s)
+    for s in (1,-1): o[f'plate_shaft_{s}']=styrene_plate(s); o[f'shaft_washer_{s}']=gear_washer(s); o[f'shaft_cord_{s}']=cord(s)
     return o

@@ -1,5 +1,5 @@
-# EXPERIMENT dead-centre: crank pivots at the kit's outer sprockets, on the line of the parked strut (solve_dc.py).
-# Visible links, parked pose and gear-up pose are the main design's.
+# EXPERIMENT dead-centre: when parked, each drive rod butts square against the top of its oleo, in line, with the hinge outside them
+# (solve_dc.py). The links below J1, the parked pose and the gear-up pose are the main design's.
 # Gear geometry, fitted to the real airplane at rest (US Navy photo NH 97483, head-on, parked F4F-3), with the track
 # narrowed from 84.6 to 78 in to match the F4F-4 photos (imodeler front-best.jpg): the visible leg moved inward rigidly
 # by 2.62 mm on the model and the hidden pivots were refitted (fit2.py with TRACK=78, warm-started from the 84.6 in design).
@@ -31,21 +31,23 @@ XSHIFT = 0.0
 R_FUS = 24.0903125       # round fuselage radius (mm): 60.7 in full scale across, from the photo
 ZC = -24.0903125         # fuselage centre height (mm)
 BELLY = ZC-R_FUS
-LOAD = 0.08744764707331067                   # oleo stroke used by the aircraft's weight
+LOAD = 0.07866173135091328                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (15.11874705900646, -20.5)   # crank pivot (sheave), hidden
+_A  = (16.01153735336254, -17.8)   # crank pivot (sheave), hidden
 _D4 = (1.6063090926987158, -42.71541061732267)   # upper frame pivot, on the keel inside the fuselage
 _D3 = (1.7515060871367574, -49.79878530179127)   # lower tube pivot, on the keel fitting below the belly
-_C6, _C5, _Y4, _Y3, _AX = 13.5, 17.153120183353742, 20.016693597474145, 27.26887789873021, 6.067124524847006   # crank, oleo (extended), D4-J1, D3-J3, knuckle J2-J3
+_C6, _C5, _Y4, _Y3, _AX = 14.1, 19.068992942812777, 20.016693597474145, 27.26887789873021, 6.067124524847006   # drive rod (A to its square end), oleo (J1 to its square end, extended), D4-J1, D3-J3, knuckle J2-J3
+_E = 1.9                 # hinge H stands this far outside both rods' centre lines, on the outboard side
+_PU = (9.88771685619731, -24.492175228681397)   # J1 with the gear up (the main design's)
 FE, FF = 1.3354345770977862, -4.284658017780908   # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
-TH0, TRAV = 4.900271334739006, -3.074485892992125   # crank angle on the ground, crank travel to gear-up
+# TH0 (crank angle with the gear hanging, rods butted) and TRAV are solved below
 BETA, SQ, SP = 1.421906379185399, 4.600000000000001, -6.300000000000004   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
 S1, S2 = 1.0, 1.0         # assembly branches
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
 def dr(p): return (p[0]/K, -p[1]/K)
 A, D4, D3 = dr(_A), dr(_D4), dr(_D3)
 C6, C5, Y4, Y3, AX = _C6/K, _C5/K, _Y4/K, _Y3/K, _AX/K
-th0, th1 = TH0, TH0+TRAV
+
 def hyp(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
 def _circ(c1,r1,c2,r2,s):
     dx,dz=c2[0]-c1[0],c2[1]-c1[1]; d=math.hypot(dx,dz)
@@ -55,9 +57,9 @@ def _circ(c1,r1,c2,r2,s):
 def _axle(J2,Q):
     ux,uz=(Q[0]-J2[0])/_AX,(Q[1]-J2[1])/_AX; cb,sb=math.cos(BETA),math.sin(BETA)
     return (ux*cb-uz*sb, ux*sb+uz*cb)
-def _pose(th,c):
-    H=(_A[0]+_C6*math.cos(th),_A[1]+_C6*math.sin(th))
-    P=_circ(H,_C5*(1-c),_D4,_Y4,S1)                       # J1
+def _rot(v,t): return (v[0]*math.cos(t)-v[1]*math.sin(t), v[0]*math.sin(t)+v[1]*math.cos(t))
+def _close(P,H,T,th,c,ax):
+    """Everything below J1, from the frame angle. T: middle of the oleo's square end; CE: middle of the drive rod's square end."""
     ex,ez=(P[0]-_D4[0])/_Y4,(P[1]-_D4[1])/_Y4
     J2=(_D4[0]+FE*_Y4*ex-FF*ez, _D4[1]+FE*_Y4*ez+FF*ex)
     Q=_circ(J2,_AX,_D3,_Y3,S2)                            # J3
@@ -66,13 +68,41 @@ def _pose(th,c):
     off=0.4-WT*K/2+0.2*25.4/2                            # assy2: mid-plane = W + (WASHER - WT*K/2 + TIRE_W/2)*ad
     Wr=(Wc[0]-off*adx, Wc[1]-off*adz)
     ang=math.atan2(-adz,adx)-math.pi/2                   # assy2.wheel_solid: ad = (cos(ang+90), -sin(ang+90))
-    return dict(th=th,H=dr(H),P=dr(P),J2=dr(J2),Q=dr(Q),W=dr(Wr),ang=ang,c=c)
+    CE=(_A[0]+_C6*ax[0],_A[1]+_C6*ax[1])
+    return dict(th=th,H=dr(H),P=dr(P),J2=dr(J2),Q=dr(Q),W=dr(Wr),ang=ang,c=c,T=dr(T),CE=dr(CE))
+def _straight(c):
+    """Rods butted end to end: A, both square ends and J1 on one line; the oleo shortened by fraction c."""
+    P=_circ(_A,_C6+_C5*(1-c),_D4,_Y4,S1); q=_C6+_C5*(1-c); ax=((P[0]-_A[0])/q,(P[1]-_A[1])/q)      # from A down to J1
+    T=(_A[0]+_C6*ax[0],_A[1]+_C6*ax[1]); H=(T[0]-_E*ax[1],T[1]+_E*ax[0])                           # hinge on the outboard side
+    return _close(P,H,T,math.atan2(H[1]-_A[1],H[0]-_A[0]),c,ax)
+_GA=math.atan2(_E,_C6)                                     # hinge angle ahead of the drive rod's axis
+def _pose(th,c=0.0):
+    """Knee open: the drive rod's hinge at angle th about A."""
+    a=math.hypot(_C6,_E); L=_C5*(1-c); b=math.hypot(L,_E)
+    H=(_A[0]+a*math.cos(th),_A[1]+a*math.sin(th)); P=_circ(H,b,_D4,_Y4,S1); ax=(math.cos(th-_GA),math.sin(th-_GA))
+    d=((H[0]-P[0])/b,(H[1]-P[1])/b); o=_rot(d,-_SG*math.atan2(_E,L)); T=(P[0]+L*o[0],P[1]+L*o[1])
+    return _close(P,H,T,th,c,ax)
+_SG=-1                                                     # side of the oleo's axis (J1 to its end) the hinge is on
+TH0=_straight(0.0)['th']
+def _solve_up():
+    """Crank angle at which J1 reaches the gear-up position."""
+    up=math.atan2(_PU[1]-_D4[1],_PU[0]-_D4[0]); f=lambda th:(lambda p:math.atan2(p[1]-_D4[1],p[0]-_D4[0]))(w(_pose(th)['P']))-up
+    th=TH0; st=math.radians(0.25)
+    while f(th-st)<0: th-=st
+    lo,hi=th-st,th
+    for _ in range(60):
+        m=(lo+hi)/2
+        if f(m)<0: hi=m
+        else: lo=m
+    return (lo+hi)/2
+TRAV=_solve_up()-TH0
+th0, th1 = TH0, TH0+TRAV
 def poses(n=2000):
     return [dict(_pose(th0+(th1-th0)*i/n,0.0),i=i) for i in range(n+1)]
 def loaded(c):
     """Gear down on the ground: crank at th0, oleo shortened by fraction c (0.15 = fully loaded, the photo pose)."""
-    return dict(_pose(th0,c),i=-1)
-P0=_pose(th0,0)['P']; Q0=_pose(th0,0)['Q']
+    return dict(_straight(c),i=-1)
+
 J2_LOCAL=(FE*_Y4, FF)        # J2 in the upper-frame part's local frame (x along D4->J1, z to the left)
 def axle_point(g, back=None):
     """World point on the axle line, 'back' mm inboard of the tire's inner face (default: knuckle boss centre)."""

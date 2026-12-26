@@ -2,6 +2,7 @@
 import math, cadquery as cq
 from cadquery import Solid, Vector as V
 from geom import *
+from geom import _E
 
 PIN_D=0.039*25.4; DRILL_D=0.040*25.4; PRINT_D=1.00   # 0.039" (1 mm) music wire, #60 drill, 1.0 mm printed (service minimum)
 T332,T532=0.093*25.4,0.15625*25.4; WALL_T=0.014*25.4
@@ -39,11 +40,14 @@ def flat_link(L,hd,boss=0.0):
 # wire shafts (#52 drill) and a wider crank with a larger eye at A (1.45 mm: the two shafts were then only 3.2 mm apart; 4.0 mm since Dec 25)
 SHAFT_D=0.0625*25.4; SHAFT_DRILL=0.0635*25.4
 RE_CA, RE_CH, LW_C = 1.45, 1.30, 1.20     # crank eye radius at A and at H, crank bar half-width
+def _ear(y0,y1,back):
+    """Hinge ear round H at (0, _E) from the square face at x=0; its web runs back along -x to the part's side."""
+    p=cq.Workplane('XZ').polyline([(0,0.3),(0-0.12,0.3),(-back,0.3),(-back,KN_W/2),(-EAR_R*0.75,_E+EAR_R*0.66),(-0.12,_E),(-0.12,0.3)][1:]).close().extrude(y1-y0).val().translate(V(0,y1,0))
+    return p.fuse(cyl(EAR_R,(0,y0,_E),(0,1,0),y1-y0))
 def crank_link(L,hd):
-    """Drive rod (crank) A-H, pin-to-pin L, thickness TL: heavy eye at A on the sheave shaft, lighter eye at H."""
-    s=fuse(eye(0,TL,r=RE_CA),eye(0,TL,x=L,r=RE_CH),box(0,L,-TL/2,TL/2,-LW_C,LW_C))
-    return s.cut(yhole(0,0,SHAFT_DRILL)).cut(yhole(L,0,hd))
-
+    """Drive rod: eye at the origin for shaft A, bar along +x with its square end at x=L; hinge ear on the +z side."""
+    s=fuse(box(0,L,-KN_T/2,KN_T/2,-KN_W/2,KN_W/2),cyl(HUB_R,(0,-KN_T/2,0),(0,1,0),KN_T),_ear(-EAR_Y0,EAR_Y0,3.0).translate(V(L,0,0)))
+    return s.cut(yhole(0,0,SHAFT_DRILL)).cut(yhole(L,_E,hd))
 def flat_tri(L,j2,hd,boss=0.0,bside=1,relief=(),relief_r=1.0):
     """Upper frame (one of a fore/aft pair): eyes at D4 (origin), J1 (L,0) and J2 (j2 = local x,z), joined by bars like
     the photo's two upper tubes and the short J1-J2 member. Thickness TL centred on y=0; optional bearing boss at D4 on
@@ -70,15 +74,17 @@ ID332=T332-2*WALL_T                  # 1.65 mm
 # Dec 25: sprung oleo in tubes that nest. Cylinder: 3/32 tube, slipped over the cap's barrel. Piston: 1/16 tube sliding in it,
 # butted on the foot and pinned by a 1/32 wire core in the foot's 1.0 mm socket. A spring in the cylinder is glued to the
 # cap's plug and to the top of the piston, so it carries the weight and also keeps the oleo from pulling apart.
-OLEO_SEAT=1.30                       # cylinder starts here, measured from pin H (it covers 0.85 mm of the cap's barrel)
-OLEO_CYL=round(C5*K*(1-LOAD)-OLEO_SEAT-OLEO_SH-0.2,2)   # stops 0.4 mm short of the foot's shoulder at full load
-# Spring: Lee Spring CI 007A 05 S316 (0.057 in outside, 0.375 in long, 0.007 in wire, squared ends; 1.7 lb/in, solid at 0.119 in)
-SPRING_L=0.375*25.4                  # 9.53 mm: spring length with the oleo extended (no load)
-SPRING_OD,SPRING_WIRE=0.057*25.4,0.007*25.4   # 1.45, 0.18 mm; it runs in the cylinder's 1.65 mm bore
-SPRING_SOLID,SPRING_RATE=0.119*25.4,0.298     # mm, N/mm
-CAP_PLUG=0.4                         # the cap's plug beyond its shoulder
-OLEO_PISTON=round(C5*K-2*OLEO_SH-CAP_PLUG-SPRING_L,2)   # 1/16 tube, from the foot's shoulder
-CORE_D=25.4/32; CORE_L=3.5           # 1/32 wire core: 1.0 mm in the foot, the rest inside the piston
+# --- square-ended knee (the drive rod and the oleo top butt face to face when parked) ---
+KN_W=1.70                            # width of both square ends (inboard-outboard); the rod is KN_W wide over its length
+KN_T=2.38                            # their fore/aft thickness (3/32)
+EAR_R,EAR_Y0,EAR_Y1=0.95,0.45,1.19   # hinge ears round pin H: rod's middle ear |y|<EAR_Y0, oleo's two ears from there +0.1 to EAR_Y1
+HUB_R=1.60                           # rod's eye round shaft A
+CAP_T=3.0; CAP_PLUG=0.4              # oleo top: solid square block above the tube, and its plug inside the tube
+OLEO_SEAT=0.0                        # (unused here)
+OLEO_CYL=round(C5*K*(1-LOAD)-CAP_T-OLEO_SH-0.2,2)      # 3/32 tube, from the block's shoulder; 0.2 mm short of the foot's shoulder at full load
+SPRING_L=0.375*25.4; SPRING_OD,SPRING_WIRE=0.057*25.4,0.007*25.4; SPRING_SOLID,SPRING_RATE=0.119*25.4,0.298   # Lee CI 007A 05 S316
+OLEO_PISTON=round(C5*K-CAP_T-CAP_PLUG-SPRING_L-OLEO_SH,2)   # 1/16 tube, from the foot's shoulder
+CORE_D=25.4/32; CORE_L=4.0           # 1/32 wire core: 1.0 mm in the foot, the rest inside the piston
 R_BARREL=0.0625*25.4/2               # oleo end fittings match the 1/16 cylinder
 PLUG=1.0
 def oleo_end(hd, plug_d=None, plug=PLUG, socket_d=None):
@@ -89,7 +95,12 @@ def oleo_end(hd, plug_d=None, plug=PLUG, socket_d=None):
            *([cyl(plug_d/2-0.06,(OLEO_SH-0.1,0,0),(1,0,0),plug+0.1)] if plug>0 else []))
     if socket_d: s=s.cut(cyl(socket_d/2,(OLEO_SH-1.0,0,0),(1,0,0),1.2))   # blind socket for the piston rod
     return s.cut(yhole(0,0,hd))
-def oleo_cap(hd): return oleo_end(hd, 0.0625*25.4-2*WALL_T, 0.4)   # carries the 1/16 cylinder; short plug leaves room for the piston rod
+def oleo_cap_kit(hd): return oleo_end(hd, 0.0625*25.4-2*WALL_T, 0.4)   # carries the 1/16 cylinder; short plug leaves room for the piston rod
+def oleo_cap(hd):
+    """Oleo top: square block (face at x=0, body toward -x), plug for the 3/32 tube, two hinge ears on the +z side."""
+    s=fuse(box(-CAP_T,0,-KN_T/2,KN_T/2,-KN_W/2,KN_W/2).intersect(cyl(1.4,(-CAP_T,0,0),(1,0,0),CAP_T)),cyl(ID332/2-0.06,(-CAP_T-CAP_PLUG,0,0),(1,0,0),CAP_PLUG+0.1),
+           _ear(EAR_Y0+0.1,EAR_Y1,CAP_T-0.3),_ear(-EAR_Y1,-EAR_Y0-0.1,CAP_T-0.3))
+    return s.cut(yhole(0,_E,hd))
 def oleo_foot(hd): return oleo_end(hd, plug=0, socket_d=1.0)   # 1/32 rod glued in a 1.0 mm socket (service minimum hole)
 
 def bracket(hd, axle_hd):

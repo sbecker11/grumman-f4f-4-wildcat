@@ -113,6 +113,15 @@ There is no spine web (removed Dec 20): the sheave shafts A turn in the round bu
 
 **Pin A, drive rod to shaft (Dec 25):** glue alone would have to hold about 13 N·mm on only 0.8 mm of contact, so each drive rod is also pinned to its shaft. A 1/32" steel wire goes through the shaft 1.25 mm from its front end, runs along the drive rod's back face and is bent forward through a 1/32" hole 4.0 mm from A. The shafts are 1/16" **brass rod**, because music wire is too hard to drill. Nothing is soldered: the gears are fixed with slow epoxy, where the glue is under about a third of that stress. In the CAD the pin clears every other part by at least 1.2 mm in all 116 positions. Drill guide, patterns and steps: `print/drive-rod-template.pdf`.
 
+**Lock pins (Dec 25):** the parked weight pushes both drive rods up, the way they fold, and the gears do not resist that because both legs move together. So each leg has a removable pin, a 0.039" wire pushed in from behind, parallel to the shafts, through a styrene pad, the backplate and a #60 hole in the drive rod **15.0 mm from A**. A second pair of backplate holes takes the same two pins with the gear up, and serves as the up-stop.
+
+| Lock hole in the backplate | Either side of the centre line | Above the bottom edge, front / back face |
+|---|---|---|
+| Gear down | 14.43 mm | 18.9 / 18.8 mm |
+| Gear up | 3.55 mm | 42.3 / 42.2 mm |
+
+With the pins in, the shafts and gears carry no twist from the weight, and the drive rod's peak bending is about 84% lower. Each pin takes about 0.9 N and bends about 0.02 mm. The pads (three layers of 0.030" styrene) lengthen the hole so the pin cannot tilt: two of 5 x 5 mm for gear down, one of 13.1 x 5.3 mm shared by both pins for gear up. Mark the backplate holes through the drive rods in the dry fit instead of by measurement, so they match the gear as built. Checked in the CAD: with the gear down the pins clear everything else by 1.6 mm; gear up, 0.7 mm (oleo cylinder). They must be reachable from behind the backplate after the fuselage is closed.
+
 **Brass drive rods (optional, for the final build):** same outline as the printed `drive_rod_crank`, cut from 1/32" brass strip. They are about 50 times stiffer sideways and do not creep under the parked load. Dry-fit with the printed ones first.
 
 **Shaft plate:** a small printed wedge (`print/shaft_plate`, 16.0 x 9.2 mm, 1.5 to 2.5 mm thick) glued to the back of the backplate. It holds the shafts 4.00 mm apart and leaning 6°, gives the gears a face square to the shafts, and is the drill guide for the backplate. It was **not** in the Dec 22 order.
@@ -174,6 +183,7 @@ Pin holes are printed at **1.0 mm**, the service minimum; open them to **#60 (0.
 | Oleo cylinder | 3/32" tube, 0.014" wall | 2 | 16.56 mm |
 | Oleo piston | 1/16" tube, 0.014" wall | 2 | 9.74 mm |
 | Pin A (crank to sheave shaft) | 1/32" music wire | 2 | about 7 mm with one end bent 90°; cut longer and trim |
+| Lock pin | 0.039" music wire | 2 | 20 mm plus a bent handle; the same two pins serve gear down and gear up |
 | Piston core | 1/32" music wire | 2 | 7.0 mm (1.0 mm of it in the foot) |
 | Oleo spring | Lee Spring CI 007A 05 S316, 1.45 mm outside, 0.18 mm wire | 2 | 9.53 mm, used as supplied |
 | Shaft gear | brass, module 0.2, 20 teeth | 2 | 2.5 mm wide; 1.48 mm hole opened to 1/16" |
@@ -197,7 +207,7 @@ More adjustments are expected once the built gear is fitted into the Trumpeter f
 - Possible future extension, parked: a keel fitting that retracts with the gear, so the lower pivots and the photo's triangular covers fold up inside the fuselage in flight. See `experiments/moving-keel/README.md` (prescribed motion: promising) and `experiments/keel-rocker/README.md` (a real rocker mechanism: blocked by collisions around the crank shaft and D4).
 
 - Making the shaft plate from styrene, and fitting the gears and springs.
-- A knob, crank or motor on the long sheave shaft, and the up-stop at 118.1° of crank travel.
+- A knob, crank or motor on the long sheave shaft, (the lock pins now hold the gear down and up).
 - Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
 - New assembly files: the STEP files in `assembly/` are from Dec 19 and show the old patent-based gear, not the ordered parts. The current motion is on the 3D page.
 

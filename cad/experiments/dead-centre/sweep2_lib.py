@@ -12,15 +12,15 @@ lib=library(DRILL_D,DRILL_D)
 pl=plate(DRILL_D)
 # (the round bulkhead sits aft of the wheel wells, so it needs no wheel notches)
 FR=frame(lib,pl)
-BODY_OF={'crank':['crank','pin_H','pin_A','spacer_H'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
+BODY_OF={'crank':['crank','pin_H','pin_A'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
          'bracket':['bracket','wheel','axle','pin_J2','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore','pin_P'],'yoke3':['y3_aft','y3_fore']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
-REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
+REF={'crank':('A','CE'),'oleo':('T','P'),'ofoot':('P','T'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
-LABEL={'crank':'driver rod (crank)','pin_A':'pin A (crank to shaft)','spacer_H':'spacer on pin H','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
+LABEL={'crank':'drive rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo top (square end)','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
- 'plate_aft':'backplane (aft of the wells)','plate_shaft_1':'right shaft plate (styrene, 3 layers)','plate_shaft_-1':'left shaft plate (styrene, 3 layers)','shaft_cord_1':'cord between the drums','shaft_cord_-1':'cord between the drums','shaft_peg_1':'right stop peg','shaft_peg_-1':'left stop peg','shaft_washer_1':'right drum washer (styrene)','shaft_washer_-1':'left drum washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
-def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
+ 'plate_aft':'backplane (aft of the wells)','plate_shaft_1':'right shaft plate (styrene, 3 layers)','plate_shaft_-1':'left shaft plate (styrene, 3 layers)','shaft_cord_1':'cord between the drums','shaft_cord_-1':'cord between the drums','pin_H':'hinge pin H','shaft_washer_1':'right drum washer (styrene)','shaft_washer_-1':'left drum washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
+def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),T=w(g['T']),CE=w(g['CE']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):
     a,c=REF[b]; p=pts(g); pa,pb=p[a],p[c]; return pa,math.atan2(pb[1]-pa[1],pb[0]-pa[0])
 g0=POSES[0]; L0=leg(lib,g0,1)
@@ -43,7 +43,7 @@ for n,s in FR.items():
 # the two drums (with their stop arms): drawn about their own shaft and turned with the crank by the page
 for sg in (1,-1):
     a=w(A); v,t=mesh(AM.drum(sg).translate(V(-sg*a[0],0,-a[1])))
-    out['fixed'][f'drum_{sg}']=dict(label=('right' if sg>0 else 'left')+' drum with stop arm',kind='brass',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
+    out['fixed'][f'drum_{sg}']=dict(label=('right' if sg>0 else 'left')+' drum',kind='brass',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
 # wheel in the bracket frame: inner-face centre and axis
 P0w=w(g0['P']); Q0w=w(g0['Q']); W0=w(g0['W'])
 a=g0['ang']+math.pi/2; ad=(math.cos(a),-math.sin(a))
@@ -61,7 +61,7 @@ out['wheel']=dict(c=[cl[0],0,cl[1]],d=[dl[0],0,dl[1]],profile=[[round(r,4),round
 out['poses']=[]
 for k,g in enumerate(POSES):
     d={b:[round(v,5) for v in (*tf(g,b)[0],tf(g,b)[1])] for b in BODY_OF}
-    H,P=w(g['H']),w(g['P']); d['oleo_len']=round(math.hypot(H[0]-P[0],H[1]-P[1]),4)
+    H,P=w(g['T']),w(g['P']); d['oleo_len']=round(math.hypot(H[0]-P[0],H[1]-P[1]),4)
     d['crank_deg']=round(math.degrees(g['th']-th0),2); d['load']=round(g.get('c',0)/LOAD,3)
     out['poses'].append(d)
 out['oleo_sh']=OLEO_SH
