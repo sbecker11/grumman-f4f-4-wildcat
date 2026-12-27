@@ -1,6 +1,6 @@
 # Experiment: straight knee, matched to the real mechanism
 
-Dec 26, 2026. Not the main design. Page: `docs/cad-animation.html?gear=cutaway-knee`.
+Dec 26, 2026. The page opens with this design; the parts ordered Dec 22 are for the older one. Page: `docs/cad-animation.html?gear=cutaway-knee`.
 
 ## Sources
 

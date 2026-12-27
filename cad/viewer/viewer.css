@@ -159,7 +159,7 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .pvtag{position:absolute;left:10px;top:10px;padding:2px 9px;border:1px solid #fff;border-radius:5px;background:#ff9a1f;color:#1a0f00;font-weight:600;font-size:13px;cursor:text;user-select:text;-webkit-user-select:text}.pvtag::selection{background:#0b3a6f;color:#fff}.pvtag[hidden]{display:none}
 .pvside{align-self:center}#pvinfo{margin:0;font-size:14px;cursor:text;user-select:text;-webkit-user-select:text}#pvinfo dt{font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}#pvinfo dd{margin:1px 0 10px}
 /* parts list: one row for each part, the selected one highlighted */
-.partview .plh{margin-top:14px}
+.partview .plh{margin-top:14px}.plhd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.plhd a{color:#2f7fe0;font-size:14px;font-weight:600}.plhd a[hidden]{display:none}
 .plist{max-height:380px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .plist .plg{position:sticky;top:0;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);background:var(--card);border-bottom:1px solid var(--line)}
 .plist .plrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 34px;gap:10px;align-items:baseline;width:100%;margin:0;padding:6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}

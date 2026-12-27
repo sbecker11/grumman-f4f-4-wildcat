@@ -539,6 +539,8 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
 if(byName['R.rung_1'])NM.splice(NM.findIndex(n=>n[0]==='D3'),0,['RG','Lower frame cross-pieces',['lower'],0,()=>midOf('rung_2'),shapeSel(['rung_1','rung_2'])],...(byName['R.flap']?[['FL','Belly flap',['lower'],0,()=>midOf('flap'),shapeSel(['flap'])]]:[]),['GS',byName['R.flap']?'Belly flap ribs':'Cover plates',['lower'],0,()=>midOf('gusset_fore'),shapeSel(['gusset_aft','gusset_fore'])]);
 if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.darm'),shapeSel(['S.darm'])],['SC','Slider arm-to-rod pivot',['slider'],0,()=>midOf('S.pin_Cp'),pinSel(['S.pin_Cp'],onPin('S.pin_Cp'))],
  ['SR','Slider rod',['slider'],1,()=>midOf('S.rod'),shapeSel(['S.rod'])],['SG','Slider centre pivot',['slider'],0,()=>midOf('S.pin_G'),pinSel(['S.pin_G'],onPin('S.pin_G'))]);
+// link beside the parts list to this design's bench sheet (design.json's "bench_sheet", a file in docs/), in a window of its own
+if(GEAR.bench_sheet){const a=$('benchlink');a.href=GEAR.bench_sheet;a.hidden=false;a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;const w=window.open(a.href,'benchsheet','popup,width=900,height=1100');if(w){e.preventDefault();w.focus()}})}
 // the parts behind the backplane, whichever this design has
 const NM_REAR=[['SH','Sheave shaft',['shaft_A']],['SP','Shaft plate',['plate_shaft']],['WS','Shaft washer',['shaft_washer']],['GR','Shaft gear',['gear']],['DR','Cord drum',['drum']],['CO','Drum cord',['shaft_cord']],
  ['LP','Lock pin',['shaft_lock_down','shaft_lock_up']],['LU','Lock-pin plate, gear up',['plate_lock_up']]];
@@ -704,7 +706,7 @@ view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);setHover(nul
 // ---- hover any part: glow it, name it, and light up its entry in the colour key
 for(const [k,m] of Object.entries(byName)){m.userData.key=k}
 const KIND_OF=m=>m.userData.kind||(m.material===tireMat||m.userData.base===tireMat?'wheel':Object.keys(mats).find(k=>mats[k]===m.userData.base));
-const LEG={part:'printed resin',crank:'driver rod',white:'wheel rims',metal:'hollow aluminum rod',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',hinge:'hinge pin H',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
+const LEG={part:'printed resin',crank:'drive crank arm',white:'wheel rims',metal:'hollow aluminum rod',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',hinge:'hinge pin H',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
 const legSpans=[...document.querySelectorAll('.legend span')];
 const legFor=kind=>{const t=LEG[kind];return t?legSpans.find(sp=>sp.textContent.startsWith(t)):null};
 function frontBack(m){if(!m)return'';if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();   // body frames turn about cad y only, so the part's cad y says front or back at any pose
@@ -847,7 +849,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
   const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));
    b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmRow=id});b.addEventListener('pointerleave',()=>{if(nmRow===id)nmRow=null})};
-  head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplate');rear.forEach(add)}
+  head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplane');rear.forEach(add)}
   head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,()=>{const was=sel;nmClear();setSel(was===o?null:o)})}}
  // ---- Center in 3D view: turn and slide the main camera so the part is in the middle, seen from its clearest side, and make its centre the
  // point the view orbits around (st.orbitPart). When nothing is selected any more, that point goes back to the default

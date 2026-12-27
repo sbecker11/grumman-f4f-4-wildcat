@@ -17,18 +17,18 @@ SPX,SPZ=15.56,25.62                                          # the kit's outer s
 bar=lambda l,c='#555',h=1.1:f'<svg width="{l:.2f}mm" height="{h}mm"><rect width="100%" height="100%" fill="{c}"/></svg>'
 box=lambda n:'☐'*n
 def table(head,rows): return '<table><tr>'+''.join(f'<th>{h}' for h in head)+'</tr>'+''.join('<tr>'+''.join(f'<td>{c}' for c in r)+'</tr>' for r in rows)+'</table>'
-parts=[('Drive rod (A–H)',2,'A #52, H #60, pin 1/32"','brass (maybe)'),('Oleo square top',2,'H #60','brass (maybe)'),('Oleo foot',2,'J1 #60; 1/32" socket','<b>ordered part</b>'),
- ('Upper frame, aft',2,'D4, J1, J2: #60','new print'),('Upper frame, fore',2,'D4, J1, J2: #60','new print'),('Lower strut + rib, aft',2,'D3, J3: #60','new print'),('Lower strut + rib, fore',2,'D3, J3: #60','new print'),
- ('Wheel knuckle',2,'J2, J3, axle: #60','new print'),('Keel web',1,'8 ear holes #60','new print')]
-T1=table(['Part','Qty','Drill by hand','Made from','Done'],[(a,b,c,m,box(b)) for a,b,c,m in parts])
+parts=[('Drive crank arm (A–H)',2,'A #52, H #60','brass?'),('Oleo square top',2,'H #60','brass?'),('Oleo piston: its foot',2,'J1 #60','<b>ordered</b>'),
+ ('Upper frame*, aft',2,'3 × #60','print'),('Upper frame*, fore',2,'3 × #60','print'),('Lower strut (D3–J3)†, aft',2,'2 × #60','print'),('Lower strut (D3–J3)†, fore',2,'2 × #60','print'),
+ ('Wheel knuckle (J2–J3)',2,'3 × #60','print'),('Keel web',1,'8 × #60','print')]
+T1=table(['Part','Qty','Drill','From','Done'],[(a,b,c,m,box(b)) for a,b,c,m in parts])
 br='#d9b13b'
-cut=[('Pin H',' 0.039"',2,ylen(L['pin_H']),'#555',1),('Pin J1','0.039"',2,ylen(L['pin_P']),'#555',1),('Pin J2','0.039"',2,ylen(L['pin_J2']),'#555',1),('Stub J3','0.039"',4,ylen(L['pin_Q_aft']),'#555',1),
- ('Stub D4','0.039"',4,ylen(L['pin_D4_aft']),'#555',1),('Stub D3','0.039"',4,ylen(L['pin_D3_aft']),'#555',1),('Wheel axle','0.039"',2,axle,'#555',1),('Pin A','1/32" wire',2,AM.HUB_R+2.6,'#555',.8),
- ('Cross-piece','1/32" wire',4,ylen(L['rung_1']),'#555',.8),('Piston core','1/32" wire',2,P.CORE_L,'#555',.8),('Oleo cylinder','3/32" tube',2,P.OLEO_CYL,br,2.36),('Oleo piston','1/16" tube',2,P.OLEO_PISTON,br,1.6),
- ('Spring, cut down','Lee CI 007A',2,P.SPRING_L,'#c22',1.45),('Sheave shaft','1/16" brass',2,shaft,br,1.6)]
-vf=[('V-frame, lower leg','1.2 mm rod',2,d(lo,N)),('V-frame, inner leg','1.2 mm rod',2,d(hi,N)),('V-frame, upper leg','1.2 mm rod',2,d(N,A)),('V-frame, cross rod','1.2 mm rod',1,2*N[0])]
+cut=[('H: hinge to oleo','0.039"',2,ylen(L['pin_H']),'#555',1),('J1: oleo joint','0.039"',2,ylen(L['pin_P']),'#555',1),('J2: wheel knuckle joint','0.039"',2,ylen(L['pin_J2']),'#555',1),('J3: lower strut joint','0.039"',4,ylen(L['pin_Q_aft']),'#555',1),
+ ('D4: upper keel pivot','0.039"',4,ylen(L['pin_D4_aft']),'#555',1),('D3: lower keel pivot','0.039"',4,ylen(L['pin_D3_aft']),'#555',1),('Wheel axle','0.039"',2,axle,'#555',1),('A: shaft pivot, cross-pin','1/32" wire',2,AM.HUB_R+2.6,'#555',.8),
+ ('Lower frame cross-piece','1/32" wire',4,ylen(L['rung_1']),'#555',.8),('Oleo piston, wire core','1/32" wire',2,P.CORE_L,'#555',.8),('Oleo cylinder','3/32" tube',2,P.OLEO_CYL,br,2.36),('Oleo piston, outer','1/16" tube',2,P.OLEO_PISTON,br,1.6),
+ ('Spring in oleo cylinder','Lee spring',2,P.SPRING_L,'#c22',1.45),('Sheave shaft','1/16" brass',2,shaft,br,1.6)]
+vf=[('Keel V-frame, lower leg','1.2 mm rod',2,d(lo,N)),('Keel V-frame, inner leg','1.2 mm rod',2,d(hi,N)),('Keel V-frame, upper leg','1.2 mm rod',2,d(N,A)),('Keel V-frame, cross rod','1.2 mm rod',1,2*N[0])]
 T2=table(['Piece','Stock','Qty','Length','Actual size','Done'],[(a,s,q,f'{l:.2f}'+('+' if a=='Sheave shaft' else ''),bar(l,c,h),box(q)) for a,s,q,l,c,h in cut]+[(a,s,q,f'{l:.1f}',bar(l,'#8aa',1.2),box(q)) for a,s,q,l in vf])
-chk=[('A to the drive rod’s square end',G._C6),('J1 to the oleo’s square end, extended',G._C5),('&nbsp;&nbsp;… and fully loaded',G._C5*(1-G.LOAD)),('D4–J1',d(D4,p['P'])),('D4–J2',d(D4,p['J2'])),('J1–J2',d(p['P'],p['J2'])),('D3–J3',d(D3,p['Q'])),('J2–J3',d(p['J2'],p['Q'])),('H to the knee’s centre line',G._E)]
+chk=[('A to the drive crank arm’s square end',G._C6),('J1 to the oleo’s square end, extended',G._C5),('&nbsp;&nbsp;… and fully loaded',G._C5*(1-G.LOAD)),('Frame top strut, D4–J1',d(D4,p['P'])),('Frame bottom strut, D4–J2',d(D4,p['J2'])),('Frame end link, J1–J2',d(p['P'],p['J2'])),('Lower strut, D3–J3',d(D3,p['Q'])),('Wheel knuckle, J2–J3',d(p['J2'],p['Q'])),('H to the knee’s centre line',G._E)]
 T3=table(['Centre to centre','mm'],[(a,f'{v:.2f}') for a,v in chk])
 # ---- one leg, parked, 1.3 x size (front view of the swing plane)
 q=1.3; x0,z1=-2.5,A[1]+3.2; W_,H_=(Wc[0]+4.5-x0)*q,(z1-(Wc[1]-10.6))*q; f=lambda a:(q*(a[0]-x0),q*(z1-a[1]))
@@ -47,7 +47,7 @@ for n,a,dx,dz,anc in (('A',A,-2.6,1.2,'end'),('H',p['H'],2,.4,'start'),('J1',J1,
 kx,ky=f(p['CE']); s+=f'<text x="{kx-3:.2f}" y="{ky+1:.2f}" text-anchor="end" class="t">straight knee</text>'
 LEG=f'<svg width="{W_:.1f}mm" height="{H_:.1f}mm" viewBox="0 0 {W_:.2f} {H_:.2f}">{s}</svg>'
 # ---- what goes on each pin, tail to nose: measured by cutting the solids along each pin
-NAME={'y4_aft':('frame','#8fb8f5'),'y4_fore':('frame','#8fb8f5'),'y3_aft':('strut','#b9d3ff'),'y3_fore':('strut','#b9d3ff'),'bracket':('knuckle','#ffd894'),'oleo_foot':('foot','#cdeccd'),'oleo_cap':('top','#cdeccd'),'crank':('rod','#f3b4e2'),'keel_e7':('ear','#e4e4e4')}
+NAME={'y4_aft':('frame','#8fb8f5'),'y4_fore':('frame','#8fb8f5'),'y3_aft':('strut','#b9d3ff'),'y3_fore':('strut','#b9d3ff'),'bracket':('knuckle','#ffd894'),'oleo_foot':('foot','#cdeccd'),'oleo_cap':('top','#cdeccd'),'crank':('arm','#f3b4e2'),'keel_e7':('ear','#e4e4e4')}
 ALL=dict(L,keel_e7=FR['keel_e7']); S=7.0; rows=[('J1',p['P'],['pin_P']),('J2',p['J2'],['pin_J2']),('J3',p['Q'],['pin_Q_aft','pin_Q_fore']),('D4',D4,['pin_D4_aft','pin_D4_fore']),('D3',D3,['pin_D3_aft','pin_D3_fore']),('H',p['H'],['pin_H'])]
 mid=52; st=''
 for i,(n,c,pins) in enumerate(rows):
@@ -79,35 +79,39 @@ def face(photo):
     return f'<svg width="{2*M}mm" height="{TOP+4}mm" viewBox="0 0 {2*M} {TOP+4}">{o}</svg>'
 cordL=d((X,0),(-X,0)); STY=AM.STY_T*AM.STY_N
 CSS='''@page{size:letter;margin:9mm 11mm}*{box-sizing:border-box}body{font:8.6pt/1.32 Arial,Helvetica,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0}h2{font-size:10.5pt;color:#123e86;margin:7px 0 2px}.sub{border-bottom:1px solid #222;padding-bottom:3px;color:#333}
-table{border-collapse:collapse;width:100%}th{text-align:left;font-size:7.6pt;border-bottom:1.2px solid #999;padding:1px 4px 1px 0}td{border-bottom:.6px solid #bbb;padding:1.4px 4px 1.4px 0;vertical-align:middle}td svg{display:block}td:first-child{white-space:nowrap}p{margin:3px 0}
-.row{display:flex;gap:7mm}.b{font:700 3.1px Arial}.t{font:2.6px Arial}.s{font:1.9px Arial}ol{margin:2px 0;padding-left:20px}li{margin:1.6px 0}.warn{border:1.2px solid #c22;padding:4px 8px;margin-top:6px}.warn h2{color:#c22;margin-top:0}.pg2{break-before:page}ul{margin:2px 0;padding-left:14px}figure{margin:0;text-align:center}figcaption{font-weight:700}'''
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:7.6pt;border-bottom:1.2px solid #999;padding:1px 4px 1px 0}td{border-bottom:.6px solid #bbb;padding:1.4px 4px 1.4px 0;vertical-align:middle}td svg{display:block}p{margin:3px 0}
+.row{display:flex;gap:5mm}.nw td:nth-child(-n+2),td:first-child{white-space:nowrap}.b{font:700 3.1px Arial}.t{font:2.6px Arial}.s{font:1.9px Arial}ol{margin:2px 0;padding-left:20px}li{margin:1.6px 0}.warn{border:1.2px solid #c22;padding:4px 8px;margin-top:6px}.warn h2{color:#c22;margin-top:0}.pg2{break-before:page}ul{margin:2px 0;padding-left:14px}figure{margin:0;text-align:center}figcaption{font-weight:700}'''
 html=f'''<!doctype html><meta charset="utf-8"><title>F4F-4 landing gear bench sheet, cutaway-matched design</title><style>{CSS}</style>
 <h1>F4F-4 landing gear, 1:32: bench sheet</h1><div class="sub"><b>Cutaway-matched design (straight knee, shafts on the kit’s sprockets).</b> Not for the parts ordered Dec 22; those have their own sheet. Lengths in mm. Print at 100% (“Actual size”). Page 1 of 2</div>
-<div class="row"><div style="flex:1.02"><h2>1. Make and drill the parts</h2>{T1}<p>#60 = 0.040" for 0.039" wire. #52 = 0.0635" for 1/16" rod. Check flat parts on glass for warping. Only the oleo feet come from the Dec 22 order.</p></div>
-<div style="flex:1.18"><h2>2. Cut the wire, rod and tube (both legs)</h2>{T2}<p>Sheave shaft: cut one longer, as the drive. Pin H also needs two glued collars, about 1.8 mm across. The spring (Lee CI 007A 05 S316) is 9.53 mm as sold: cut it to {P.SPRING_L:.1f}. V-frame lengths run centre to centre, so trim them to fit.</p></div></div>
-<div class="row" style="margin-top:2mm"><div><h2>One leg, parked (1.3 × size)</h2>{LEG}</div><div style="flex:1"><h2>3. What goes on each pin (red)</h2>{PINS}
-<h2>Also needed</h2><ul><li>2 cord drums, {2*AM.DRUM_R:.0f} mm across × {AM.DRUM_T:.0f} mm wide, 1/16" hole</li><li>Cord, about {AM.CORD_D} mm: two runs, {cordL:.0f} mm between drums, plus the wraps</li><li>2 shaft plates, {AM.SP_W:.0f} × {AM.SP_W:.0f} mm: three layers of 0.030" styrene each</li><li>2 drum washers, {AM.WASH_D} mm across, 0.030" styrene, #52 hole</li><li>2 axle washers, 0.4 mm thick</li><li>2 belly flaps, 0.35 mm sheet, curved to the belly</li></ul></div></div>
+<div class="row"><div style="flex:0 0 73mm;min-width:0"><h2>1. Make and drill the parts</h2>{T1}<p>#60 = 0.040" for 0.039" wire. #52 = 0.0635" for 1/16" rod. Cross-pin at A and wire core: 1/32". Check flat parts on glass for warping. Only the oleo pistons’ feet come from the Dec 22 order.</p><p>* One piece: Frame top strut (D4–J1), Frame bottom strut (D4–J2) and Frame end link (J1–J2). † One piece with its Belly flap rib.</p><p>Names are the same as in the 3D model’s parts list.</p><h2>One leg, parked (1.3 × size)</h2>{LEG}</div>
+<div style="flex:1"><h2>2. Cut the wire, rod and tube (both legs)</h2><div class="nw">{T2}</div><p>Sheave shaft: cut one longer, as the drive. H also needs two glued collars, about 1.8 mm across. The spring (Lee CI 007A 05 S316) is 9.53 mm as sold: cut it to {P.SPRING_L:.1f}. Keel V-frame lengths run centre to centre, so trim them to fit.</p><h2>3. What goes on each pin (red)</h2>{PINS}
+<h2>Also needed</h2><ul><li>2 Cord drums, {2*AM.DRUM_R:.0f} mm across × {AM.DRUM_T:.0f} mm wide, 1/16" hole</li><li>Drum cord, about {AM.CORD_D} mm: two runs, {cordL:.0f} mm between drums, plus the wraps</li><li>2 Shaft plates, {AM.SP_W:.0f} × {AM.SP_W:.0f} mm: three layers of 0.030" styrene each</li><li>2 Shaft washers, {AM.WASH_D} mm across, 0.030" styrene, #52 hole</li><li>2 washers for the Wheel axles, 0.4 mm thick</li><li>2 Belly flaps, 0.35 mm sheet, curved to the belly</li></ul></div></div>
 <div class="pg2"><h1 style="font-size:12pt">Bench sheet, cutaway-matched design</h1><div class="sub">Print at 100%. Page 2 of 2</div>
-<h2>4. Kit backplate, full size</h2><div class="row"><figure>{face(True)}<figcaption>FRONT: where the holes come out</figcaption></figure><figure>{face(False)}<figcaption>BACK: drill from this side</figcaption></figure>
+<h2>4. Backplane (the kit’s backplate), full size</h2><div class="row"><figure>{face(True)}<figcaption>FRONT: where the holes come out</figcaption></figure><figure>{face(False)}<figcaption>BACK: drill from this side</figcaption></figure>
 <div style="flex:1"><p><b>Check the part first:</b> {PW} wide × {PH} tall, without the stubs. Measure up from the bottom edge.</p><p><b>Holes:</b> #52, <b>{X:.2f} mm</b> each side of centre; {back:.1f} up on the back, {front:.1f} on the front.</p><p><b>Slope:</b> 6° off square, running down toward the tail.</p><p><b>Front check:</b> each hole comes out inside the kit’s outer sprocket, {X-SPX:.1f} mm outboard and {front-SPZ:.1f} mm above its centre.</p><p><b>Shaft plates</b> (blue): bottom edge {back-AM.SP_W/2:.1f} up.</p></div></div>
-<div class="warn"><h2>Before you drill</h2>Set the height at the dry fit. These numbers assume the backplate rests on the inside of the belly skin. In the 3D model there is a 1.2 mm gap above the plate, but the real part fits flush, so the height could be off by up to about that much.</div>
+<div class="warn"><h2>Before you drill</h2>Set the height at the dry fit. These numbers assume the backplane rests on the inside of the belly skin. In the 3D model there is a 1.2 mm gap above the plate, but the real part fits flush, so the height could be off by up to about that much.</div>
 <div class="row"><div style="flex:1.45"><h2>5. Assemble: dry, one leg first</h2><ol>
-<li><b>Oleo.</b> Glue the core and piston to the foot, then the spring to the top of the piston. Slip the cylinder over both, glue the spring to the square top’s plug and let it set. Slide the cylinder up to the block and glue it.</li>
-<li><b>Knuckle and upper frames.</b> One frame each side of the knuckle, D4 bosses facing outward. Pin J2 through all four plates.</li>
-<li><b>Oleo to frames.</b> Foot between the frames, pin J1 through all three.</li>
-<li><b>Lower struts.</b> One each side of the knuckle, ribs down. Push the J3 stubs in from outside, then glue the two cross-pieces between the struts’ inner faces, 18% and 40% of the way from D3 to J3 (no holes).</li>
+<li><b>Oleo.</b> Glue the core and piston to the foot, then the spring to the top of the piston. Slip the oleo cylinder over both, glue the spring to the oleo square top’s plug and let it set. Slide the cylinder up to the block and glue it.</li>
+<li><b>Wheel knuckle and upper frames.</b> One frame each side of the knuckle, D4 bosses facing outward. Pin at J2 through all four plates.</li>
+<li><b>Oleo to frames.</b> Foot between the frames, pin at J1 through all three.</li>
+<li><b>Lower struts.</b> One each side of the knuckle, belly flap ribs down. Push the J3 stubs in from outside, then glue the two lower frame cross-pieces between the struts’ inner faces, 18% and 40% of the way from D3 to J3 (no holes).</li>
 <li><b>Keel web.</b> Frame bosses and lower struts between the ears; D4 and D3 stubs in from outside.</li>
-<li><b>Drive rod.</b> Large hole on the sheave shaft. Drill 1/32" along the rod through its eye and the shaft, and push in pin A. Join the rod to the square top with pin H; its hinge is on the <b>outboard</b> side.</li>
-<li><b>Backplate.</b> Shaft through its hole and the shaft plate; keel web against the bottom edge.</li>
-<li><b>V-frame.</b> Its top eyes carry the front ends of the shafts; its foot joins the front of the keel web.</li>
+<li><b>Drive crank arm.</b> Large hole on the sheave shaft. Drill 1/32" along the arm through its eye and the shaft, and push in the cross-pin at A. Join the arm to the oleo square top at H; its hinge is on the <b>outboard</b> side.</li>
+<li><b>Backplane.</b> Shaft through its hole and the shaft plate; keel web against the bottom edge.</li>
+<li><b>Keel V-frame.</b> Its top eyes carry the front ends of the shafts; its foot joins the front of the keel web.</li>
 <li><b>Swing the leg by hand,</b> all the way up and down. The knee should close flat at the bottom.</li>
-<li><b>Wheel.</b> Axle into the knuckle, 0.4 mm washer, wheel. Build the second leg.</li>
-<li><b>Drums and cords.</b> Washer, then drum, on each shaft behind the plate. Run the two cords <b>crossed</b>, so the shafts turn opposite ways. Set both wheels level, then glue the drums.</li>
+<li><b>Wheel.</b> Wheel axle into the knuckle, 0.4 mm washer, wheel. Build the second leg.</li>
+<li><b>Cord drums and drum cord.</b> Shaft washer, then cord drum, on each shaft behind the shaft plate. Run the two cords <b>crossed</b>, so the shafts turn opposite ways. Set both wheels level, then glue the drums.</li>
 <li><b>Belly flaps.</b> With the gear up, glue each flap to its ribs, flush with the belly.</li></ol></div>
-<div style="flex:1"><div class="warn"><h2>Glue only when it swings freely</h2><p><b>Glue:</b> oleo as in step 1, J3 stubs to the knuckle, D3 and D4 stubs to the ears, cross-pieces, pin A, collars on pin H, drums last.</p><p><b>Keep moving:</b> frames, struts, foot and hinge H on their pins; piston in the cylinder; shafts in the plates and V-frame.</p><p>Gaps between parts are 0.15 mm. If something binds, sand the flat faces, not the holes.</p></div>
-<h2>6. Check these distances</h2>{T3}<p>With the wheels down the knee is straight: the two square ends meet flat.</p><h2>Not settled yet</h2><ul><li>Print files for the new parts</li><li>Metal for the drive rod, square top, drums and V-frame; type of cord</li><li>What holds the gear up: this design has no lock pins</li><li>Strength has not been analysed</li><li>Notches in the belly for the keel web’s ears and pins D3</li></ul>
+<div style="flex:1"><div class="warn"><h2>Glue only when it swings freely</h2><p><b>Glue:</b> oleo as in step 1, J3 stubs to the knuckle, D3 and D4 stubs to the ears, cross-pieces, cross-pin at A, collars at H, cord drums last.</p><p><b>Keep moving:</b> frames, struts, foot and hinge H on their pins; piston in the cylinder; shafts in the shaft plates and keel V-frame.</p><p>Gaps between parts are 0.15 mm. If something binds, sand the flat faces, not the holes.</p></div>
+<h2>6. Check these distances</h2>{T3}<p>With the wheels down the knee is straight: the two square ends meet flat.</p><h2>Not settled yet</h2><ul><li>Print files for the new parts</li><li>Metal for the drive crank arm, oleo square top, cord drums and keel V-frame; type of drum cord</li><li>What holds the gear up: this design has no lock pins</li><li>Strength has not been analysed</li><li>Notches in the belly for the keel web’s ears and pins D3</li></ul>
 <p style="margin-top:8px">Scale check: this bar is 50 mm long.</p>{bar(50,'#222',.6)}</div></div></div>'''
+# the names must be the 3D model's: every one used here has to be in the viewer
+js=(CAD/'viewer/viewer.js').read_text(encoding='utf-8'); plain=(html).lower()
+for n in ('Drive crank arm','Oleo square top','Oleo cylinder','Oleo piston','Frame top strut','Frame bottom strut','Frame end link','Wheel knuckle','Lower strut','Lower frame cross-piece','Belly flap','Belly flap rib','Sheave shaft','Shaft plate','Shaft washer','Cord drum','Drum cord','Backplane','Keel web','Keel V-frame','Wheel axle','H: hinge to oleo','J1: oleo joint','J2: wheel knuckle joint','J3: lower strut joint','D4: upper keel pivot','D3: lower keel pivot','A: shaft pivot'):
+    if n not in js or n.lower() not in plain: sys.exit('name differs from the 3D viewer: '+n)
 out=CAD/'print'/'bench-sheet-cutaway-knee.pdf'; out.parent.mkdir(exist_ok=True); tmp=pathlib.Path('/tmp/bench-sheet.html'); tmp.write_text(html,encoding='utf-8')
 chrome=next(c for c in ('/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if os.path.exists(c))
 subprocess.run([chrome,'--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--user-data-dir=/tmp/bench-chrome',f'--print-to-pdf={out}',tmp.as_uri()],check=True,stderr=subprocess.DEVNULL)
+web=CAD.parent/'docs/bench-sheets/cutaway-knee.pdf'; web.parent.mkdir(exist_ok=True); web.write_bytes(out.read_bytes())   # the copy the 3D page links to
 print('wrote',out.relative_to(CAD.parent),'holes: %.2f each side, front %.2f, back %.2f; shaft %.2f'%(X,front,back,shaft))

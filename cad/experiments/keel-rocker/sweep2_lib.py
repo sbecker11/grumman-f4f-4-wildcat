@@ -18,8 +18,8 @@ FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_K_aft','pin_K_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q'),'rocker':('K','D3'),'dlink':('Cp','D3')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'),('rocker','yoke3'),('rocker','dlink'),('dlink','yoke3'),('crank','dlink'))}
 LABEL={'crank_aft':'crank (aft)','crank_fore':'crank (fore)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
- 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut + cover (aft)','y3_fore':'lower strut + cover (fore)','rk_aft':'keel rocker (aft)','rk_fore':'keel rocker (fore)','dl_aft':'drive link (aft)','dl_fore':'drive link (fore)','darm_aft':'drive arm (aft)','darm_fore':'drive arm (fore)',
- 'plate_aft':'round bulkhead (aft of the wells)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7','spine':'spine web'}
+ 'bracket':'wheel knuckle','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut + cover (aft)','y3_fore':'lower strut + cover (fore)','rk_aft':'keel rocker (aft)','rk_fore':'keel rocker (fore)','dl_aft':'drive link (aft)','dl_fore':'drive link (fore)','darm_aft':'drive arm (aft)','darm_fore':'drive arm (fore)',
+ 'plate_aft':'round bulkhead (aft of the wells)','plate_fore':'pivot plate (fore)','keel_e7':'keel web','spine':'spine web'}
 def pts(g): return dict(A=w(A),D4=w(D4),K=w(KP),D3=w(g['D3']),Cp=w(g['Cp']),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):
     a,c=REF[b]; p=pts(g); pa,pb=p[a],p[c]; return pa,math.atan2(pb[1]-pa[1],pb[0]-pa[0])

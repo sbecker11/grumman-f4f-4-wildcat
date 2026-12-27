@@ -17,9 +17,9 @@ BODY_OF={'crank':['crank','pin_H','pin_A'],'oleo':['oleo_cap','oleo_tube'],'ofoo
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','H'),'oleo':('H','P'),'ofoot':('P','H'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
-LABEL={'crank':'driver rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
- 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut (aft)','y3_fore':'lower strut (fore)',
- 'plate_aft':'backplane (aft of the wells)','plate_shaft':'shaft plate (styrene, 3 layers)','plate_lock_up':'lock pin pad, gear up (styrene)','shaft_washer_1':'right gear washer (styrene)','shaft_washer_-1':'left gear washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
+LABEL={'crank':'drive crank arm','pin_A':'cross-pin at A','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
+ 'bracket':'wheel knuckle','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut (aft)','y3_fore':'lower strut (fore)',
+ 'plate_aft':'backplane','plate_shaft':'shaft plate (styrene, 3 layers)','plate_lock_up':'lock pin pad, gear up (styrene)','shaft_washer_1':'right shaft washer (styrene)','shaft_washer_-1':'left shaft washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):
     a,c=REF[b]; p=pts(g); pa,pb=p[a],p[c]; return pa,math.atan2(pb[1]-pa[1],pb[0]-pa[0])
