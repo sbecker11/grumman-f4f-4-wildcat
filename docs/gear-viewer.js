@@ -695,8 +695,10 @@ for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m
 // photo of the kit's own backplate (cad/plate_photo.py) laid on the backplane's front face at its measured size, with a green ring where each sheave shaft passes through
 const plateArt=new THREE.Group();plateArt.name='kit_plate_photo';
 {const bh=byName['F.plate_aft'];if(bh){const bb=new THREE.Box3().setFromObject(bh),zf=bb.max.z+0.04,{x,z,src}=PLATE_PHOTO,tx=new THREE.Texture(),im=new Image();
-  im.onload=()=>{tx.image=im;tx.anisotropy=8;tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;q.visible=true};
-  const q=new THREE.Mesh(new THREE.PlaneGeometry(x[1]-x[0],z[1]-z[0]),new THREE.MeshBasicMaterial({map:tx,alphaTest:0.5,side:THREE.DoubleSide}));q.visible=false;
+  im.onload=()=>{tx.image=im;tx.anisotropy=8;tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;q.visible=true;
+    const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#8f8e88';g.fillRect(0,0,c.width,c.height);   // seen from behind: the same outline in flat grey
+    const bt=new THREE.CanvasTexture(c);bt.generateMipmaps=false;bt.minFilter=THREE.LinearFilter;const k=new THREE.Mesh(q.geometry,new THREE.MeshBasicMaterial({map:bt,alphaTest:0.5,side:THREE.BackSide}));k.raycast=()=>{};q.add(k)};
+  const q=new THREE.Mesh(new THREE.PlaneGeometry(x[1]-x[0],z[1]-z[0]),new THREE.MeshBasicMaterial({map:tx,alphaTest:0.5,side:THREE.FrontSide}));q.visible=false;
   q.position.set((x[0]+x[1])/2,bb.min.y+(z[0]+z[1])/2,zf);q.raycast=()=>{};plateArt.add(q);im.src=src;
   for(const n in byName)if(/^F\.shaft_A_/.test(n)){const m=byName[n];m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,c=b.getCenter(new THREE.Vector3()),
     p=new THREE.Vector3(c.x,b.min.y,c.z).applyMatrix4(m.matrix),d=new THREE.Vector3(c.x,b.max.y,c.z).applyMatrix4(m.matrix).sub(p);p.addScaledVector(d,(zf-p.z)/d.z);
