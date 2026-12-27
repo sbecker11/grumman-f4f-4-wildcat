@@ -190,7 +190,7 @@ def frame(lib,plate_solid):
     for s in (1,-1):
         o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
     for up,sg in LOCK_HOLES: o['plate_aft']=o['plate_aft'].cut(lock_drill(up,sg))
-    o['plate_lock_down']=lock_pad(0); o['plate_lock_up']=lock_pad(1)
+    o['plate_lock_up']=lock_pad(1)            # Dec 26: no pads behind the gear-down holes any more; those pins run through the backplate alone
     o['plate_shaft']=styrene_plate()
     for s in (1,-1): o[f'shaft_washer_{s}']=gear_washer(s)
     return o

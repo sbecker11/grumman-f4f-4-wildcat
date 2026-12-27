@@ -71,10 +71,6 @@
   "LU": {
    "material": "Styrene sheet, three layers of 0.030 in"
   },
-  "LD": {
-   "material": "Styrene sheet, three layers of 0.030 in",
-   "size": "Two pads, 5 × 5 × 2.29 mm (0.197 × 0.197 × 0.090 in) each"
-  },
   "axle": {
    "material": "Steel music wire, 0.039 in"
   },

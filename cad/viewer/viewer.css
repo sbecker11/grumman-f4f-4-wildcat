@@ -167,3 +167,5 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .plist .plrow.hov,.plist .plrow:hover{background:rgba(255,154,31,.18)}.plist .plrow:focus-visible{outline:2px solid #ff9a1f;outline-offset:-2px}
 .plist .plrow[aria-pressed="true"],.plist .plrow[aria-pressed="true"]:hover{background:#ff9a1f}.plist .plrow[aria-pressed="true"] *{color:#1a0f00}
 @media(max-width:620px){.plist .plrow{grid-template-columns:minmax(0,1fr) 34px}.plist .plrow span{grid-column:1/-1;grid-row:2}}
+.poswarn{color:#e5202e;font-weight:700}
+#pvcenter:disabled{opacity:.4;cursor:default}
