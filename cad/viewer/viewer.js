@@ -171,7 +171,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={kitplate:true,photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
+let st={stance:false,kitplate:true,photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 const BOD={crank_aft:'crank',crank_fore:'crank',oleo_cap:'oleo',oleo_foot:'oleo',oleo_tube:'oleo',bracket:'bracket',wheel:'bracket',y4_aft:'yoke4',y4_fore:'yoke4',y3_aft:'yoke3',y3_fore:'yoke3'};
 const ADJ=new Set(['crank|oleo','bracket|oleo','bracket|yoke4','oleo|yoke4','bracket|yoke3']);
@@ -441,12 +441,24 @@ function initPhotoCam(){
    b.addEventListener('click',()=>{set(!autoOn);if(autoOn&&curPhoto>=0){autoBusy=true;saveView(curPhoto,true).finally(()=>autoBusy=false)}else if(!autoOn){clearTimeout(autoT);status('Auto-save is off.')}})}   // turning it on saves now (this click can grant the docs folder)
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function plateShow(){plateArt.visible=st.kitplate&&curPhoto<0;$('kitplate').setAttribute('aria-pressed',st.kitplate);$('kitplate').disabled=curPhoto>=0}   // not over a photo being matched
+// "On all three wheels": the model is pitched nose up until the main tires and the tail wheel rest on one level ground. Follows the oleo's stroke;
+// once the wheels are off the ground the attitude at liftoff is kept
+const stGround=new THREE.GridHelper(260,52,0xffffff,0xa8d0ff);stGround.material=ground.material;stGround.raycast=()=>{};stGround.visible=false;scene.add(stGround);
+function stancePitch(k){const tw=LANDMARKS.landmarks.find(l=>l.id==='tw_axle'),t=D.poses[Math.min(k,D.NL)].bracket,M=bodyMatrix([t[0],t[1]],t[2],'R').multiply(WLOC),o=new THREE.Vector3().setFromMatrixPosition(M),a=new THREE.Vector3().setFromMatrixColumn(M,1).normalize(),tc=new THREE.Vector3(...tw.world);
+  const up=q=>new THREE.Vector3(0,Math.cos(q),Math.sin(q)),main=q=>{const u=up(q),s=a.dot(u),c=Math.sqrt(1-s*s);return o.dot(u)+Math.min(...D.wheel.profile.map(([r,y])=>y*s-r*c))},tail=q=>tc.dot(up(q))-0.15*25.4;   // lowest point of each tire, for nose-up angle q
+  let lo=0,hi=.6;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(tail(m)>main(m))lo=m;else hi=m}return{q:lo,h:main(lo),up:up(lo)}}
+let gndOn=true;
+function stanceShow(fresh){if(fresh)gndOn=ground.visible;const k=Math.round(st.k),on=st.stance&&curPhoto<0;$('stance').setAttribute('aria-pressed',st.stance);$('stance').disabled=curPhoto>=0;stGround.visible=on&&gndOn;ground.visible=!on&&gndOn;
+  if(!on){ground.rotation.x=gline.rotation.x=0;return}
+  const s=stancePitch(k),D0=D.ground_k,n=D0.length,gNL=D0[n-1]+(D0[n-1]-D0[n-2])*(D.NL-n+1),h=s.h+(k>D.NL?ground.position.y-gNL:0);   // with the gear going up, the ground falls away as it does in level flight
+  setRoll(0,s.q*180/Math.PI);const zt=-83,y=(h-zt*s.up.z)/s.up.y;stGround.position.set(0,y,zt);stGround.rotation.x=s.q;
+  gline.rotation.x=s.q;gline.position.y=h/s.up.y}
 function setView(v){
   st.view=v;st.orbitPart=false;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
-  $('fitmodel').disabled=false;plateShow();if(fitOn){fitPrev=camState();fitModel()}
+  $('fitmodel').disabled=false;plateShow();stanceShow();if(fitOn){fitPrev=camState();fitModel()}
 }
 // Fit model: keep the viewing direction, and zoom and centre the (orthographic) camera on everything that is shown. The gear
 // counts at several positions, so it stays in view while it moves. Not for photo views, whose camera is matched to the photo.
@@ -664,7 +676,7 @@ function update(){
 $('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
-  plateShow();
+  plateShow();stanceShow(true);
   $('plates').setAttribute('aria-pressed',st.plates);$('keel').setAttribute('aria-pressed',st.keel);
 }
 function spdLabel(){$('spdv').textContent=`${Math.round(st.speed*100)}% · ${(FULL_MS/1000/st.speed).toFixed(1)} s`}
@@ -674,7 +686,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$(
 const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);
 const grabbable=bodies;   // every moving part can be grabbed
 const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
-function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).project(cam);
+function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).applyMatrix4(scene.matrixWorld).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
 // ---- Ctrl held: the mouse moves only the camera. Dragging orbits even over a part (with Shift: translates), scrolling zooms, and nothing is
 // highlighted, selected, unselected or moved
@@ -763,6 +775,8 @@ const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + 
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=true;update()});$('pause').addEventListener('click',()=>{st.play=false;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
+$('stance').addEventListener('click',e=>{if(cam!==ocam)return;st.stance=!st.stance;if(!st.stance)setRoll(0);update();   // the camera keeps its angle; the whole airplane is brought into view
+  if(e.isTrusted&&(fitOn?!0:st.stance))requestAnimationFrame(()=>{if(!fitOn)$('fitmodel').click();else fitModel()})});
 $('kitplate').addEventListener('click',()=>{st.kitplate=!st.kitplate;update()});
 $('keel').addEventListener('click',()=>{st.keel=!st.keel;update()});
 
@@ -824,7 +838,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   tag.textContent=label;tag.hidden=false;info.textContent='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;info.append(a,b)}}
  function drop(){sc.remove(grp);grp.traverse(o=>{if(o.material)o.material.dispose();if(o.isLineSegments)o.geometry.dispose()});grp=null;live=null}
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
- const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or hollow rod',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
+ const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
  // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
  const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)'};
  const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
@@ -876,7 +890,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
-function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#keel,#kiton,#gearon,#photo')]}
+function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#stance,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
   return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
