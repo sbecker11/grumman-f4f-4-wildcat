@@ -1172,9 +1172,10 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   return{id:b.slides?'OP':NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
-let dnXY=[0,0];addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY]},{capture:true});
+let dnXY=[0,0],dnOn=null;addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY];dnOn=e.target},{capture:true});
 addEventListener('click',e=>{const t=e.target;if(e.detail&&Math.hypot(e.clientX-dnXY[0],e.clientY-dnXY[1])>4)return;   // the end of a drag, such as selecting text to copy, is not a click
- if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page, outside the model
+ const off=q=>q&&q.closest&&!q.closest('#view,#partview,button,a,input,select,label,textarea,summary');if(off(t)&&(!e.detail||off(dnOn))){   // pressed and released there
+ nmClear();setSel(null)}});   // a click on an empty part of the page, outside the model
 // A press on a part in the 3D view, on its label, or on its row in the parts list. One press selects it, or lets a selected part go again.
 // Two quick presses select it, hide every other label (nmSolo) and go to it: from the 3D view to the part viewer, with its row at the top of the
 // parts list; from the parts list or the part viewer to a close-up in the 3D view. The second press always means the same part as the first, so it works while the gear is moving; letting go waits a moment, in case a second press is coming.
@@ -1183,7 +1184,9 @@ let tapWas=null,tapOff=0,closeUp=()=>{};   // closeUp: set below, with the part 
 const tapOn=h=>h.id?nmOn.has(h.id)&&(nmSide===h.side||nmSide==='L'):!!h.row&&sel===h.o;
 function tapSet(h){if(!h){nmClear();setSel(null)}else if(h.id){setSel(h.o||null);if(!tapOn(h))nmToggle(h.id,h.side)}else{nmClear();setSel(h.o)}}
 const partKey=()=>[...nmOn][0]||(sel&&sel.geometry?'~'+(sel.userData.key||sel.name):'');
-function goPart(go){nmSolo=partKey()||null;requestAnimationFrame(()=>requestAnimationFrame(go))}   // the row is highlighted in the next frame
+let pressed=false;for(const [t,v] of [['pointerdown',true],['pointerup',false],['pointercancel',false]]){const f=()=>{pressed=v};addEventListener(t,f,{capture:true});life.ends.push(()=>removeEventListener(t,f,{capture:true}))}
+function goPart(go){const key=partKey();if(!key)return;   // waits for the button to come up: if the page moved during the press, the release would land on something else
+ const wait=()=>{if(life.dead||partKey()!==key)return;if(pressed)requestAnimationFrame(wait);else{nmSolo=key;requestAnimationFrame(()=>requestAnimationFrame(go))}};wait()}   // the row is highlighted in the next frame
 function tapPart(e,hit,go=showPartAndRow){clearTimeout(tapOff);const w=tapWas,two=w&&e.timeStamp-w.t<500&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<8;
   if(two){tapWas=null;tapSet(w.h);goPart(go);return}
   const h=hit();tapWas=h?{h,t:e.timeStamp,x:e.clientX,y:e.clientY}:null;
@@ -1383,7 +1386,7 @@ view.addEventListener('pointermove',e=>{
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
-view.addEventListener('pointerdown',e=>{downAt=camOnly?null:[e.clientX,e.clientY]},{capture:true});
+view.addEventListener('pointerdown',e=>{downAt=camOnly||(e.target.closest&&e.target.closest('.rodlbl'))?null:[e.clientX,e.clientY]},{capture:true});   // a press on a label is the label's, wherever it is let go
 view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){tapPart(e,()=>{const o=pickAny(e),n=o&&nmElem(o,e.clientX,e.clientY);return n?{...n,o}:o?{o}:null})}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
@@ -1467,9 +1470,10 @@ resize();setView('front');update();requestAnimationFrame(loop);
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
  const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
  // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
- const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)',truss_pin:'Keel V-frame cross-pin'};
- const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
- {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['F.truss_pin',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
+ const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)',truss_pin:'Keel V-frame cross-pin',slider_aft:'Keel slider plate',slider_fore:'Keel slider plate',pin_SR_aft:'Slider pivot pin',pin_SL_aft:'Slider pivot pin',pin_SR_fore:'Slider pivot pin',pin_SL_fore:'Slider pivot pin',pin_Gb:'Slider guide pin',fuselage:'Kit fuselage',well_R:'Wheel well',well_L:'Wheel well'},
+  ROW_AS={slider_fore:'slider_aft',pin_SL_aft:'pin_SR_aft',pin_SR_fore:'pin_SR_aft',pin_SL_fore:'pin_SR_aft',well_L:'well_R'};   // alike parts that share a row
+ const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>{if(k[0]!=='~')return k;const n=k.replace(/^~[RLFS]\./,'');return'~'+(ROW_AS[n]||n)};let rowNow=null;
+ {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['F.truss_pin',1],['R.axle',2],['F.c36',1],['S.slider_aft',2],['S.pin_SR_aft',4],['S.pin_Gb',1],['F.fuselage',1],['F.well_R',2]].filter(([k])=>byName[k]);
   const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
   const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.title='Double-click to see it close up in the 3D view';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
   const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,e=>e.detail?tapPart(e,()=>({id,side:'R'}),()=>closeUp()):nmToggle(id));
