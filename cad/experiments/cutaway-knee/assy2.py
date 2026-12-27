@@ -27,12 +27,36 @@ def library(hd,axle_hd):
 import struts as ST
 RUNG_T=(0.18,0.40); RUNG_R=25.4/64          # cross-pieces of the lower frame: 1/32 wire, at these fractions of D3-J3
 GUSSET=ST.gusset()[1]; GUS_T=0.5
+from functools import lru_cache
+# The belly flap: the piece of fuselage skin that closes the strut slot when the gear is up. It is cut from the skin itself with the gear
+# retracted, then rides on the lower frame, so it hangs down when the gear is out. Its outer end is hollowed round the tire.
+FL_RX,FL_RZ,FL_SKIN=22.32655,24.60625,0.35
+FL_Y,FL_A0,FL_A1,FL_GAP=4.85,50.0,81.5,0.15     # half width (inside the keel web's ears), arc from horizontal, gap to the well's rim
+@lru_cache(None)
+def _skin(inset): return to_gear(cq.Workplane('XZ').center(0,ZC).ellipse(FL_RX-inset,FL_RZ-inset).extrude(40,both=True).val())
+def _up(): return poses(1)[-1]
+def _to_link(s,g):
+    d,q=w(D3),w(g['Q']); return s.translate(V(-d[0],0,-d[1])).rotate(V(0,0,0),V(0,1,0),deg(math.atan2(q[1]-d[1],q[0]-d[0])))
+FL_NX=1.4                                    # the hinge-end notches reach this far along the tube
+@lru_cache(None)
+def flap_solid():
+    g=_up(); J2,Q=w(g['J2']),w(g['Q']); import geom as G_; a=G_._axle(J2,Q); Wc=(Q[0]+SQ*a[0]-SP*a[1],Q[1]+SQ*a[1]+SP*a[0])
+    R=60; pts=[(0,ZC)]+[(R*math.cos(math.radians(-t)),ZC+R*math.sin(math.radians(-t))) for t in [FL_A0+(FL_A1-FL_A0)*i/12 for i in range(13)]]
+    wedge=cq.Workplane('XZ').polyline(pts).close().extrude(FL_Y,both=True).val()
+    s=_skin(0.0).cut(_skin(FL_SKIN)).intersect(wedge).cut(cyl(TIRE_R+25.4/32+FL_GAP,(Wc[0]-6*a[0],0,Wc[1]-6*a[1]),(a[0],0,a[1]),40))
+    s=_to_link(s,g)
+    for sg in (1,-1): s=s.cut(flat_link(Y3*K,0.5).translate(V(0,sg*Y_L3,0))).cut(cyl(RE+0.02,(0,sg*Y_L3-0.5,0),(0,1,0),1.0))
+    for sg in (1,-1): s=s.cut(box(-5,FL_NX,min(sg*2.78,sg*4.18),max(sg*2.78,sg*4.18),-5,5)).cut(box(-5,3.2,min(sg*4.68,sg*6),max(sg*4.68,sg*6),-9,5))   # at the hinge end: two notches for the upper frame's bars, and the corners beside the keel web's ears, all 0.3 mm clear
+    return max(s.Solids(),key=lambda q:q.Volume())
+@lru_cache(None)
 def gusset_solid(sg):
     """Triangular cover plate under a lower tube (local x along D3 to J3), with the photo's lightening hole."""
     s=cq.Workplane('XZ').polyline(list(GUSSET.exterior.coords)[:-1]).close().extrude(GUS_T/2,both=True).val()
+    s=s.translate(V(0,sg*Y_L3,0)).intersect(_to_link(_skin(FL_SKIN+0.02),_up())).translate(V(0,-sg*Y_L3,0))   # its curved edge follows the inside of the flap
     from shapely.ops import polylabel
     c=polylabel(GUSSET.intersection(ST.box(0,-20,30,-LW-0.3)),0.05); r=min(1.1,c.distance(GUSSET.exterior)*0.5)
-    return s.cut(cyl(r,(c.x,-1,c.y),(0,1,0),2)).cut(flat_link(Y3*K,0.5)).cut(cyl(RE+0.02,(0,-1,0),(0,1,0),2))
+    s=max(s.cut(flat_link(Y3*K,0.5)).cut(cyl(RE+0.02,(0,-1,0),(0,1,0),2)).Solids(),key=lambda q:q.Volume())
+    return s.cut(cyl(r,(c.x,-1,c.y),(0,1,0),2))
 def ypin(p,y0,y1,r=PIN_D/2-0.005): return cyl(r,(p[0],min(y0,y1),p[1]),(0,1,0),abs(y1-y0))
 def spacer(p,y0,y1): return ypin(p,y0,y1,T332/2).cut(ypin(p,-30,30,0.83))
 # wheel: 0.2 in wide tire with rounded shoulders, hub dished so the axle bracket sits inside it.
@@ -80,6 +104,8 @@ def _dir(p,q): L=math.dist(p,q); return ((q[0]-p[0])/L,(q[1]-p[1])/L)
 def crank_pin(Aw,C):
     u=_dir(Aw,C); f=lambda r,a,b:cyl(r,(Aw[0]+u[0]*a,0,Aw[1]+u[1]*a),(u[0],0,u[1]),b-a)
     return f(CPIN_D/2,-HUB_R,2.6),f(CPIN_D/2+0.005,-HUB_R-1,2.61)
+HPIN_COLLAR=(0.9,1.24,1.59); HPIN_END=1.75     # pin H's two glued collars: radius, and from/to either side of the middle; the wire's ends
+def hinge_pin(H): return ypin(H,-HPIN_END,HPIN_END).fuse(*[ypin(H,g*HPIN_COLLAR[1],g*HPIN_COLLAR[2],HPIN_COLLAR[0]) for g in (1,-1)])
 def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2']); T,CE=w(g['T']),w(g['CE'])
     o={}
@@ -94,6 +120,7 @@ def leg(lib,g,side=1):
     o['pin_A'],_h=crank_pin(Aw,CE); o['crank']=o['crank'].cut(_h)
     o['oleo_cap']=place(lib['ocap'],T,0,sub(T,P),flip=True)   # flipped: its ears go on the same side as the rod's
     o['oleo_foot']=place(lib['ofoot'],P,0,sub(T,P))
+    o['flap']=place(flap_solid(),D3w,0,sub(Q,D3w))
     for i,t in enumerate(RUNG_T): o[f'rung_{i+1}']=ypin((D3w[0]+(Q[0]-D3w[0])*t,D3w[1]+(Q[1]-D3w[1])*t),-(Y_L3-TL/2),Y_L3-TL/2,r=RUNG_R)
     d=sub(P,T); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
     o['oleo_tube']=cyl(T332/2,(T[0]+u[0]*CAP_T,0,T[1]+u[1]*CAP_T),(u[0],0,u[1]),OLEO_CYL).cut(cyl(ID332/2,(T[0],0,T[1]),(u[0],0,u[1]),L))   # 3/32 cylinder, fixed to the oleo's top block
@@ -102,7 +129,7 @@ def leg(lib,g,side=1):
                      cyl(CORE_D/2,pu(OLEO_SH-1.0),(-u[0],0,-u[1]),CORE_L))   # 1/16 tube and its 1/32 wire core, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-EAR_Y1,EAR_Y1)                       # through the oleo cap and the crank right behind it (5 mm)
+    o['pin_H']=hinge_pin(H)                                  # through the oleo top's two ears and the rod's middle ear, held by a collar at each end
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl

@@ -13,11 +13,11 @@ pl=plate(DRILL_D)
 # (the round bulkhead sits aft of the wheel wells, so it needs no wheel notches)
 FR=frame(lib,pl)
 BODY_OF={'crank':['crank','pin_H','pin_A'],'oleo':['oleo_cap','oleo_tube'],'ofoot':['oleo_foot','oleo_piston'],
-         'bracket':['bracket','wheel','axle','pin_J2','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore','pin_P'],'yoke3':['y3_aft','y3_fore','gusset_aft','gusset_fore','rung_1','rung_2']}
+         'bracket':['bracket','wheel','axle','pin_J2','pin_Q_aft','pin_Q_fore'],'yoke4':['y4_aft','y4_fore','pin_P'],'yoke3':['y3_aft','y3_fore','gusset_aft','gusset_fore','flap','rung_1','rung_2']}
 FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','CE'),'oleo':('T','P'),'ofoot':('P','T'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
-LABEL={'truss':'keel truss (fixed)','gusset_aft':'cover plate (aft)','gusset_fore':'cover plate (fore)','rung_1':'lower frame cross-piece','rung_2':'lower frame cross-piece','crank':'drive rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo top (square end)','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
+LABEL={'truss':'keel truss (fixed)','flap':'belly flap','gusset_aft':'flap rib (aft)','gusset_fore':'flap rib (fore)','rung_1':'lower frame cross-piece','rung_2':'lower frame cross-piece','crank':'drive rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo top (square end)','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
  'plate_aft':'backplane (aft of the wells)','plate_shaft_1':'right shaft plate (styrene, 3 layers)','plate_shaft_-1':'left shaft plate (styrene, 3 layers)','shaft_cord_1':'cord between the drums','shaft_cord_-1':'cord between the drums','pin_H':'hinge pin H','shaft_washer_1':'right drum washer (styrene)','shaft_washer_-1':'left drum washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),T=w(g['T']),CE=w(g['CE']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))

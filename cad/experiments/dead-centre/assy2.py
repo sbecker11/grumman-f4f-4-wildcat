@@ -71,6 +71,8 @@ def _dir(p,q): L=math.dist(p,q); return ((q[0]-p[0])/L,(q[1]-p[1])/L)
 def crank_pin(Aw,C):
     u=_dir(Aw,C); f=lambda r,a,b:cyl(r,(Aw[0]+u[0]*a,0,Aw[1]+u[1]*a),(u[0],0,u[1]),b-a)
     return f(CPIN_D/2,-HUB_R,2.6),f(CPIN_D/2+0.005,-HUB_R-1,2.61)
+HPIN_COLLAR=(0.9,1.24,1.59); HPIN_END=1.75     # pin H's two glued collars: radius, and from/to either side of the middle; the wire's ends
+def hinge_pin(H): return ypin(H,-HPIN_END,HPIN_END).fuse(*[ypin(H,g*HPIN_COLLAR[1],g*HPIN_COLLAR[2],HPIN_COLLAR[0]) for g in (1,-1)])
 def leg(lib,g,side=1):
     Aw,D4w,D3w=w(A),w(D4),w(D3); H,P,Q,J2=w(g['H']),w(g['P']),w(g['Q']),w(g['J2']); T,CE=w(g['T']),w(g['CE'])
     o={}
@@ -91,7 +93,7 @@ def leg(lib,g,side=1):
                      cyl(CORE_D/2,pu(OLEO_SH-1.0),(-u[0],0,-u[1]),CORE_L))   # 1/16 tube and its 1/32 wire core, fixed to the foot
     o['bracket']=place(lib['bracket'],J2,0,sub(Q,J2))
     o['pin_J2']=ypin(J2,-(Y_L2+TL/2),Y_L2+TL/2)
-    o['pin_H']=ypin(H,-EAR_Y1,EAR_Y1)                       # through the oleo cap and the crank right behind it (5 mm)
+    o['pin_H']=hinge_pin(H)                                  # through the oleo top's two ears and the rod's middle ear, held by a collar at each end
     o['pin_P']=ypin(P,-(Y_L2+TL/2),Y_L2+TL/2)
     whl,Wc,ad=wheel_solid(lib,g)
     o['wheel']=whl

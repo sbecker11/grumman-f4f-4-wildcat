@@ -13,7 +13,8 @@
    "material": "Not ordered yet; brass suggested, because resin would bend too much"
   },
   "H": {
-   "material": "Steel music wire, 0.039 in"
+   "material": "Steel music wire, 0.039 in; collars not chosen yet",
+   "note": "A thin collar glued on each end keeps it in the hinge"
   },
   "OT": {
    "material": "Not chosen yet; new part, not ordered",

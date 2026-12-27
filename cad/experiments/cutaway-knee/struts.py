@@ -6,7 +6,7 @@ import math, json, numpy as np
 from shapely.geometry import Polygon, Point, LineString, box
 from shapely.ops import unary_union
 import geom as G
-RX,RZ,SLOT=22.32555,24.60625,(50.0,80.0); TR,TW=9.921875,5.08
+RX,RZ,SLOT=22.32555,24.60625,(50.0,83.0); TR,TW=9.921875,5.08
 def _poses(): return [G.loaded(G.LOAD*(1-j/8)) for j in range(8)]+G.poses(1000)[::4]
 def _pts(g): return {k:np.array(G.w(g[k])) for k in ('P','J2','Q','T','H','CE')}
 def wheel_c(p):
@@ -27,9 +27,9 @@ def forbid(y,m,extra=()):
         out+=[e(p,f) for e in extra]
     return unary_union(out)
 def gusset():
-    L=G._Y3; want=Polygon([(0.9,0),(0.50*L,0),(0.30*L,-0.40*L),(0.24*L,-0.36*L),(0.12*L,-0.16*L)])
+    L=G._Y3; want=Polygon([(0.9,0),(0.52*L,0),(0.44*L,-0.55*L),(0.9,-0.55*L)])        # everything below the tube; the skin and the tire decide the shape
     s=want.difference(forbid(4.0,0.3).buffer(0.02)); s=max(s.geoms,key=lambda q:q.area) if hasattr(s,'geoms') else s
-    up=_pts(G.poses(1)[-1]); f=local(up); s=s.intersection(Polygon([f(q) for q in oval(0.75).exterior.coords])); s=max(s.geoms,key=lambda q:q.area) if hasattr(s,'geoms') else s
+    up=_pts(G.poses(1)[-1]); f=local(up); s=s.intersection(Polygon([f(q) for q in oval(0.0).exterior.coords])); s=max(s.geoms,key=lambda q:q.area) if hasattr(s,'geoms') else s
     s=s.buffer(-0.35).buffer(0.35).simplify(0.03); return want,s
 def rung_clear(t,r=0.4):
     b=1e9; why=''

@@ -4,7 +4,7 @@
  "name": "Straight knee, matched to the cutaway (experiment)",
  "title": "Straight knee, matched to the real mechanism",
  "subtitle": "experiment: matched to the cutaway drawing",
- "intro": "<b>Experiment, not the main design.</b> Pivot positions follow the F4F cutaway drawing and a photo of a real FM-2 with its gear uncovered: sheaves high and outboard, and a strut in two parts whose knee is straight when parked, so the airplane's weight puts no twist on the shafts and holds the knee shut. The lower tubes gain the real gear's cross-pieces and cover plates, and a fixed V-frame carries the front ends of the shafts. The motion starts on the ground with the oleo fully loaded, then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
+ "intro": "<b>Experiment, not the main design.</b> Pivot positions follow the F4F cutaway drawing and a photo of a real FM-2 with its gear uncovered: sheaves high and outboard, and a strut in two parts whose knee is straight when parked, so the airplane's weight puts no twist on the shafts and holds the knee shut. The lower tubes gain the real gear's cross-pieces and belly flaps, which close the slot in the fuselage when the gear is up, and a fixed V-frame carries the front ends of the shafts. The motion starts on the ground with the oleo fully loaded, then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
  "parts": {
   "A": {
    "material": "1/16 in brass shaft, cross-pinned with 1/32 in steel music wire"
@@ -13,15 +13,20 @@
    "material": "Not ordered yet; brass suggested, because resin would bend too much"
   },
   "H": {
-   "material": "Steel music wire, 0.039 in"
+   "material": "Steel music wire, 0.039 in; collars not chosen yet",
+   "note": "A thin collar glued on each end keeps it in the hinge"
   },
   "OT": {
-   "material": "Not chosen yet; new part, not ordered",
+   "material": "Brass suggested; new part, not ordered",
    "note": "Its flat end meets the drive crank arm’s square end when parked. The plug is glued into the cylinder",
    "dims": [
     [
      "Block, long × deep × wide",
      "3 × 2.38 × 1.7 mm (0.118 × 0.094 × 0.067 in)"
+    ],
+    [
+     "Ring round the hinge hole",
+     "0.84 mm (0.033 in) thick"
     ],
     [
      "Hinge hole, for pin H",
@@ -33,7 +38,7 @@
     ],
     [
      "Plug, wide × long",
-     "1.53 × 0.4 mm (0.060 × 0.016 in)"
+     "1.53 × 1.5 mm (0.060 × 0.059 in)"
     ]
    ]
   },
@@ -113,8 +118,13 @@
   "RG": {
    "material": "Steel music wire, 1/32 in"
   },
+  "FL": {
+   "material": "Cut from the kit’s belly skin, or 0.35 mm sheet",
+   "note": "A piece of the fuselage skin that rides on the lower tubes: it closes the belly slot when the gear is up. Its hollow edge follows the tire’s well"
+  },
   "GS": {
-   "material": "Printed in one piece with the lower tubes (not ordered)"
+   "material": "Printed in one piece with the lower tubes (not ordered)",
+   "note": "Their curved edges follow the inside of the flap"
   },
   "truss": {
    "material": "Not chosen yet (brass or steel rod, 1.2 mm)"

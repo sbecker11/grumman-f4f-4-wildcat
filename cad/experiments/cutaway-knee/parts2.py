@@ -44,9 +44,11 @@ def _ear(y0,y1,back):
     """Hinge ear round H at (0, _E) from the square face at x=0; its web runs back along -x to the part's side."""
     p=cq.Workplane('XZ').polyline([(0,0.3),(0-0.12,0.3),(-back,0.3),(-back,KN_W/2),(-EAR_R*0.75,_E+EAR_R*0.66),(-0.12,_E),(-0.12,0.3)][1:]).close().extrude(y1-y0).val().translate(V(0,y1,0))
     return p.fuse(cyl(EAR_R,(0,y0,_E),(0,1,0),y1-y0))
+NOTCH=0.10                           # each part's ear turns in a round notch in the other's block, this much clear
 def crank_link(L,hd):
     """Drive rod: eye at the origin for shaft A, bar along +x with its square end at x=L; hinge ear on the +z side."""
     s=fuse(box(0,L,-KN_T/2,KN_T/2,-KN_W/2,KN_W/2),cyl(HUB_R,(0,-KN_T/2,0),(0,1,0),KN_T),_ear(-EAR_Y0,EAR_Y0,3.0).translate(V(L,0,0)))
+    for g in (1,-1): s=s.cut(cyl(EAR_R+NOTCH,(L,min(g*EAR_Y0,g*2),_E),(0,1,0),2-EAR_Y0))
     return s.cut(yhole(0,0,SHAFT_DRILL)).cut(yhole(L,_E,hd))
 def flat_tri(L,j2,hd,boss=0.0,bside=1,relief=(),relief_r=1.0):
     """Upper frame (one of a fore/aft pair): eyes at D4 (origin), J1 (L,0) and J2 (j2 = local x,z), joined by bars like
@@ -77,9 +79,9 @@ ID332=T332-2*WALL_T                  # 1.65 mm
 # --- square-ended knee (the drive rod and the oleo top butt face to face when parked) ---
 KN_W=1.70                            # width of both square ends (inboard-outboard); the rod is KN_W wide over its length
 KN_T=2.38                            # their fore/aft thickness (3/32)
-EAR_R,EAR_Y0,EAR_Y1=0.95,0.45,1.19   # hinge ears round pin H: rod's middle ear |y|<EAR_Y0, oleo's two ears from there +0.1 to EAR_Y1
+EAR_R,EAR_Y0,EAR_Y1=1.35,0.45,1.19   # hinge ears round pin H: rod's middle ear |y|<EAR_Y0, oleo's two ears from there +0.1 to EAR_Y1
 HUB_R=1.60                           # rod's eye round shaft A
-CAP_T=3.0; CAP_PLUG=0.4              # oleo top: solid square block above the tube, and its plug inside the tube
+CAP_T=3.0; CAP_PLUG=1.5              # oleo top: solid square block above the tube, and its plug inside the tube
 OLEO_SEAT=0.0                        # (unused here)
 OLEO_CYL=round(C5*K*(1-LOAD)-CAP_T-OLEO_SH-0.2,2)      # 3/32 tube, from the block's shoulder; 0.2 mm short of the foot's shoulder at full load
 SPRING_L=round((C5*K*LOAD+0.35)/0.683,2); SPRING_OD,SPRING_WIRE=0.057*25.4,0.007*25.4; SPRING_SOLID,SPRING_RATE=0.119*25.4,0.298   # Lee CI 007A 05 S316
@@ -100,6 +102,7 @@ def oleo_cap(hd):
     """Oleo top: square block (face at x=0, body toward -x), plug for the 3/32 tube, two hinge ears on the +z side."""
     s=fuse(box(-CAP_T,0,-KN_T/2,KN_T/2,-KN_W/2,KN_W/2).intersect(cyl(1.4,(-CAP_T,0,0),(1,0,0),CAP_T)),cyl(ID332/2-0.06,(-CAP_T-CAP_PLUG,0,0),(1,0,0),CAP_PLUG+0.1),
            _ear(EAR_Y0+0.1,EAR_Y1,CAP_T-0.3),_ear(-EAR_Y1,-EAR_Y0-0.1,CAP_T-0.3))
+    s=s.cut(cyl(EAR_R+NOTCH,(0,-EAR_Y0-0.1,_E),(0,1,0),2*EAR_Y0+0.2))
     return s.cut(yhole(0,_E,hd))
 def oleo_foot(hd): return oleo_end(hd, plug=0, socket_d=1.0)   # 1/32 rod glued in a 1.0 mm socket (service minimum hole)
 

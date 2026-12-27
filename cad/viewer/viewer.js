@@ -28,10 +28,10 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,80);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-60);scene.add(sun2);
 // Blueprint style: translucent blue fills, white or cyan line work on every edge (EDGE), the crank in magenta
-const COLORS={oleo:0xe6f2ff,oleorod:0xffffff,crank:0xff4fd8,white:0xdcecff,fuselage:0x6aa8ff,well:0x6aa8ff,chrome:0xcfe6ff,part:0x2f78d0,metal:0x9cc8ff,wheel:0x0f3360,plate:0x7fb2ff,fairing:0x4a90e8,styrene:0xffffff,brass:0xe3b341,lock:0xff4b3a};
-const OLEO={oleo_tube:'oleo',oleo_piston:'oleorod'};   // the oleo strut gets its own bright chrome look
+const COLORS={oleo:0xe6f2ff,oleorod:0xffffff,crank:0xff4fd8,white:0xdcecff,fuselage:0x6aa8ff,well:0x6aa8ff,chrome:0xcfe6ff,part:0x2f78d0,metal:0x9cc8ff,wheel:0x0f3360,plate:0x7fb2ff,fairing:0x4a90e8,styrene:0xffffff,brass:0xe3b341,lock:0xff4b3a,hinge:0x2ee6a8};
+const OLEO={oleo_tube:'oleo',oleo_piston:'oleorod',pin_H:'hinge'};   // and hinge pin H its own colour;   // the oleo strut gets its own bright chrome look
 const EDGE={oleo:0x00e5ff,oleorod:0x00e5ff,crank:0xffd1f6,fuselage:0x8fd0ff,well:0x8fd0ff,plate:0x8fd0ff,fairing:0xbfe3ff};   // others: white
-const FILL_OPACITY={oleo:0.95,oleorod:1,part:0.55,crank:0.75,metal:0.7,chrome:0.6,white:0.5,wheel:0.85,fuselage:0.07,well:0.14,plate:0.14,fairing:0.3,styrene:0.88,brass:0.95,lock:1};
+const FILL_OPACITY={oleo:0.95,oleorod:1,part:0.55,crank:0.75,metal:0.7,chrome:0.6,white:0.5,wheel:0.85,fuselage:0.07,well:0.14,plate:0.14,fairing:0.3,styrene:0.88,brass:0.95,lock:1,hinge:1};
 const mats={};
 function mat(kind){if(!mats[kind]){const m=new THREE.MeshLambertMaterial({color:COLORS[kind],side:THREE.DoubleSide,transparent:true,opacity:FILL_OPACITY[kind]??0.55,depthWrite:!['fuselage','well','plate','fairing'].includes(kind)});if(kind==='oleo'||kind==='oleorod')m.emissive=new THREE.Color(kind==='oleo'?0x3a6a9a:0x6a9ac8);mats[kind]=m}return mats[kind]}
 const HL=new THREE.MeshLambertMaterial({color:0xffa31a,side:THREE.DoubleSide,emissive:0x663300});   // closest pair: amber on the blueprint
@@ -455,7 +455,7 @@ function rodCentres(P){                                      // [kind, side, thr
   return o}
 function drawRods(P){
   for(const [r,ns] of Object.entries(RODS))for(const n of ns)for(const s of ['R','L'])byName[s+'.'+n].visible=rodOn[r];
-  for(const n of ['gusset_aft','gusset_fore','rung_1','rung_2'])for(const s of ['R','L'])if(byName[s+'.'+n])byName[s+'.'+n].visible=rodOn.lower;
+  for(const n of ['flap','gusset_aft','gusset_fore','rung_1','rung_2'])for(const s of ['R','L'])if(byName[s+'.'+n])byName[s+'.'+n].visible=rodOn.lower;
   for(const m of sliderRod)m.visible=rodOn.slider;
   const a=rodMarks.geometry.attributes.position;let i=0;if(rodCtr)for(const [r,side,p] of rodCentres(P))if(rodOn[r]&&side!=='L')   // on the airplane's left leg only: CAD side 'R' (+x) is the airplane's left, on the right of the screen in Front view
     a.setXYZ(i++,p.x,p.y,p.z);
@@ -505,7 +505,7 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
  ['D3','D3: lower keel pivot',['lower'],0,P=>new THREE.Vector3(0,(bbOf('y3_aft').min.y+bbOf('y3_aft').max.y)/2,0).applyMatrix4(body0('yoke3')(P)),pinSel(D3P,body0('yoke3'))],
  ['HB','Wheel hub',['wheel'],0,()=>midOf('rim'),shapeSel(['rim'])],
  ['WH','Wheel',['wheel'],0,()=>{const v=midOf('wheel');v.y-=8;return v},shapeSel(['wheel'])]];
-if(byName['R.rung_1'])NM.splice(NM.findIndex(n=>n[0]==='D3'),0,['RG','Lower frame cross-pieces',['lower'],0,()=>midOf('rung_2'),shapeSel(['rung_1','rung_2'])],['GS','Cover plates',['lower'],0,()=>midOf('gusset_fore'),shapeSel(['gusset_aft','gusset_fore'])]);
+if(byName['R.rung_1'])NM.splice(NM.findIndex(n=>n[0]==='D3'),0,['RG','Lower frame cross-pieces',['lower'],0,()=>midOf('rung_2'),shapeSel(['rung_1','rung_2'])],...(byName['R.flap']?[['FL','Belly flap',['lower'],0,()=>midOf('flap'),shapeSel(['flap'])]]:[]),['GS',byName['R.flap']?'Belly flap ribs':'Cover plates',['lower'],0,()=>midOf('gusset_fore'),shapeSel(['gusset_aft','gusset_fore'])]);
 if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.darm'),shapeSel(['S.darm'])],['SC','Slider arm-to-rod pivot',['slider'],0,()=>midOf('S.pin_Cp'),pinSel(['S.pin_Cp'],onPin('S.pin_Cp'))],
  ['SR','Slider rod',['slider'],1,()=>midOf('S.rod'),shapeSel(['S.rod'])],['SG','Slider centre pivot',['slider'],0,()=>midOf('S.pin_G'),pinSel(['S.pin_G'],onPin('S.pin_G'))]);
 // the parts behind the backplane, whichever this design has
@@ -520,7 +520,7 @@ for(const [id,t,ns] of NM_REAR){const sel=fixSel(ns),src=sel.R.src;if(!src.lengt
 const nmVis=n=>n[2].some(k=>rodOn[k])&&(!n[6]||!!n[6]()),nmShown=id=>nmVis(NM.find(n=>n[0]===id));
 // which rod or pivot a model part belongs to; on a rod, near a pivot (its eye) means the pivot
 const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foot:['H','J1'],oleo_piston:['H','J1'],y4_aft:['D4','J1','J2'],y4_fore:['D4','J1','J2'],y3_aft:['D3','J3'],y3_fore:['D3','J3'],bracket:['J2','J3']},
- NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG',rung_1:'RG',rung_2:'RG',gusset:'GS'};
+ NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG',rung_1:'RG',rung_2:'RG',gusset:'GS',flap:'FL'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
   if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else side='R';q=n.replace(/_(-?1|L|R)$/,'')}
   if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]],slides:/^oleo_(foot|piston)$/.test(m[2]),top:capSq&&m[2]==='oleo_cap'};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
@@ -670,7 +670,7 @@ view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);setHover(nul
 // ---- hover any part: glow it, name it, and light up its entry in the colour key
 for(const [k,m] of Object.entries(byName)){m.userData.key=k}
 const KIND_OF=m=>m.userData.kind||(m.material===tireMat||m.userData.base===tireMat?'wheel':Object.keys(mats).find(k=>mats[k]===m.userData.base));
-const LEG={part:'printed resin',crank:'driver rod',white:'wheel rims',metal:'aluminum tube',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
+const LEG={part:'printed resin',crank:'driver rod',white:'wheel rims',metal:'aluminum tube',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',hinge:'hinge pin H',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
 const legSpans=[...document.querySelectorAll('.legend span')];
 const legFor=kind=>{const t=LEG[kind];return t?legSpans.find(sp=>sp.textContent.startsWith(t)):null};
 function frontBack(m){if(!m)return'';if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();   // body frames turn about cad y only, so the part's cad y says front or back at any pose
@@ -768,7 +768,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
  const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
  const box=m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getSize(new THREE.Vector3())},gap=(P,a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
  const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:capSq?['R.oleo_tube']:['R.oleo_tube','R.oleo_cap'],OT:['R.oleo_cap'],OP:['R.oleo_piston','R.oleo_foot'],D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
-  J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G'],RG:['R.rung_1','R.rung_2'],GS:['R.gusset_aft','R.gusset_fore']};
+  J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G'],RG:['R.rung_1','R.rung_2'],GS:['R.gusset_aft','R.gusset_fore'],FL:['R.flap']};
  function pieces(id){const n=NM.find(x=>x[0]===id);return n[6]?n[5].R.src.filter(m=>m.visible||id!=='LP').slice(0,1):PIECES[id].map(k=>byName[k]).filter(Boolean)}
  function sizes(id,ms){const P=D.poses,b=box(ms[0]),out=[];                       // [name, text] rows, measured from the model itself
   if(INFO[id]&&INFO[id].size)out.push(['Size',INFO[id].size]);
@@ -780,6 +780,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   else if(Array.isArray(LONG[id])){out.push(['Pivot to pivot',mm(gap(P[0],...LONG[id]))],['Whole frame, overall',mms([b.x,b.z,b.y])])}
   else if(id==='LT'||id==='KN'){const Q=ctrOf('pin_Q_aft'),a=P[0][id==='LT'?'yoke3':'bracket'];out.push(['Pivot to pivot',mm(Math.hypot(Q[0]-a[0],Q[1]-a[1]))],['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))])}
   else if(id==='CO')out.push(['Length between the drums',mm(Math.hypot(b.x,b.z))]);
+  else if(id==='H'&&capSq)out.push(['Pin','Ø '+mm(.99)],['Length',mm(b.y)],['End collars','Ø '+mm(b.x)]);
   else if(ROUND.has(id)){const pin=/pin|shaft_(A|D3)/.test(ms[0].userData.key)?.01:0;out.push(['Diameter',mm(b.x+pin)],[id==='WH'||id==='HB'||id==='GR'||id==='WS'||id==='DR'?'Width':'Length',mm(b.y)])}   // wires are drawn 0.01 mm thin so they never count as touching their holes
   else out.push(['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))]);return out}
  const squareTop=Math.abs(rodLen-(()=>{const p=D.poses[0],m=byName['R.pin_H'].geometry;if(!m.boundingBox)m.computeBoundingBox();const c=m.boundingBox.getCenter(new THREE.Vector3());return Math.hypot(c.x,c.z)})())>.05;   // the hinge H is off the drive rod's end: a square-ended knee
@@ -800,7 +801,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   tag.textContent=label;tag.hidden=false;info.textContent='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;info.append(a,b)}}
  function drop(){sc.remove(grp);grp.traverse(o=>{if(o.material)o.material.dispose();if(o.isLineSegments)o.geometry.dispose()});grp=null;live=null}
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
- const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
+ const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
  // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
  const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)'};
  const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;

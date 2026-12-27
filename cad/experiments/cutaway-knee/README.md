@@ -30,14 +30,21 @@ A (17.886, -18.905), D4 (3.073, -44.250), D3 (5.130, -48.467). Drive rod 15.51, 
 ## Added struts (`struts.py`, `assy2.py`)
 
 - Two cross-pieces per leg between the fore and aft lower tubes.
-- A lightened triangular cover plate under each lower tube, cut back to stay 0.3 mm clear of the tire and inside the skin when stowed.
+- **Belly flaps.** One per leg: a 0.35 mm panel cut from the fuselage skin itself with the gear retracted, 9.7 mm fore and aft, closing the strut slot from near the keel to the tire's well (`flap_solid()` in `assy2.py`). Its outer edge is hollowed round the well, as on the real airplane. It has no hinge of its own: two lightened triangular ribs, in one piece with the lower tubes, carry it, so it turns with them about D3.
 - A fixed V-frame ahead of the tires, from the keel web up to the front ends of the sheave shafts.
 
 The real lower and upper links also spread apart fore and aft toward the keel. Here they stay parallel, so they fit the belly slot.
 
+## Oleo square top and hinge pin H (resized Dec 26)
+
+- Ring of material round the hinge hole: 0.84 mm (was 0.44). The drive rod's middle ear matches.
+- The bigger ears turn in round notches, 0.10 mm clear, cut into the square block and the rod's end. The faces still meet across the strut's centre line, from its inboard edge to 0.45 mm outboard of the middle.
+- Plug into the cylinder: 1.5 mm (was 0.4). The piston tube is 1.1 mm shorter, 7.19 mm; the tubes still overlap 2.5 mm with the oleo fully extended. The spring is unchanged.
+- Pin H is 3.5 mm of 0.039 in wire with a 1.8 mm collar glued on each end.
+
 ## Checks
 
-116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the main design). The keel web's ears and pins D3 still cross the belly skin, as in the main design, and need a notch.
+116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.30 mm or more from the upper frame and the keel web's ears (measured at 19 positions) and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the main design). The keel web's ears and pins D3 still cross the belly skin, as in the main design, and need a notch.
 
 ## Weak points
 
