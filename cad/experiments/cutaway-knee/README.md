@@ -12,6 +12,8 @@ The drawing puts the wheel about 4 mm further forward than the model. The matche
 
 **Sheave shafts on the kit's own sprockets (Dec 26):** the shafts now pass through the kit backplate's outer sprockets. The sprockets' centres are 15.56 mm off centre and 25.62 mm above the backplate's bottom edge (average of the two sides, which differ by 0.3 mm in the photo). The shafts are at 16.00 and 26.08 mm: 0.64 mm up and out, still inside the molded hubs (about 1.6 mm radius). Exactly on centre, joint J2 comes so close to the shaft with the gear up that the oleo travel falls to 3.1 mm; the nudge brings it back to 4.7 mm. The rest of the linkage was searched again inside the measured fuselage (46.66 mm wide, 1.12 mm wall; see `cad/README.md`). Track, parked height and rake are unchanged. Rules added to the search: links and joints stay clear of the sheave shafts and the drive rod's hub; the knuckle and the lower tube stay at least 10 degrees out of line (they come closest at full extension, and in line the wheel could jam or flop); the belly slot's end is taken at 83 degrees, as built.
 
+**Gear position slider ends at 97% (Dec 26):** what was 97% retracted is now shown as fully retracted (`up_stop` in `design.json`), so the stowed tire stands 2.4 mm (top edge) to 3.6 mm (bottom edge) outside the skin. The geometry, wells and flaps are unchanged; the figures below are for the full travel.
+
 ## Compared with the main design
 
 | | Main | This |
