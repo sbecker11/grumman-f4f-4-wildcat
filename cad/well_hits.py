@@ -7,7 +7,7 @@ import json, math, base64, pathlib, numpy as np, trimesh
 DOCS=pathlib.Path(__file__).resolve().parents[1]/'docs'
 SKIN,N=1.12,720
 NAMES={'crank':'drive crank arm','pin_H':'hinge pin H','pin_A':'pin A','oleo_cap':'oleo top','oleo_tube':'oleo','oleo_foot':'oleo foot','oleo_piston':'oleo piston','bracket':'wheel knuckle','axle':'axle',
- 'pin_J2':'joint J2','pin_Q':'joint J3','y4':'upper frame','pin_P':'joint J1','y3':'lower tube'}
+ 'pin_J2':'joint J2','pin_Q':'joint J3','y4':'upper frame','pin_P':'joint J1','y3':'lower strut'}
 def nice(n): n=n.replace('_aft','').replace('_fore',''); return NAMES.get(n,n)
 def dec(b,t): return np.frombuffer(base64.b64decode(b),t)
 def page(f):

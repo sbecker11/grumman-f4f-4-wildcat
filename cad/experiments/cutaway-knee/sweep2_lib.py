@@ -18,7 +18,7 @@ FIXED_LEG=['pin_D4_aft','pin_D4_fore','pin_D3_aft','pin_D3_fore']
 REF={'crank':('A','CE'),'oleo':('T','P'),'ofoot':('P','T'),'bracket':('J2','Q'),'yoke4':('D4','P'),'yoke3':('D3','Q')}
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
 LABEL={'truss':'keel truss (fixed)','flap':'belly flap','gusset_aft':'flap rib (aft)','gusset_fore':'flap rib (fore)','rung_1':'lower frame cross-piece','rung_2':'lower frame cross-piece','crank':'drive rod (crank)','pin_A':'pin A (crank to shaft)','oleo_cap':'oleo top (square end)','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
- 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
+ 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut (aft)','y3_fore':'lower strut (fore)',
  'plate_aft':'backplane (aft of the wells)','plate_shaft_1':'right shaft plate (styrene, 3 layers)','plate_shaft_-1':'left shaft plate (styrene, 3 layers)','shaft_cord_1':'cord between the drums','shaft_cord_-1':'cord between the drums','pin_H':'hinge pin H','shaft_washer_1':'right drum washer (styrene)','shaft_washer_-1':'left drum washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web E7'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),T=w(g['T']),CE=w(g['CE']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):

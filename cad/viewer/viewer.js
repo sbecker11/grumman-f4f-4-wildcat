@@ -88,7 +88,7 @@ const PHOTO=(()=>{const BW=D.fus.ZC-D.fus.R, ZB=0;   // placed in the plane of t
   tube([11.0,0.5],[23.2,-2.9],1.0); tube([11.7,-0.7],[28.2,-9.1],1.0);     // upper tube pair: belly to J1 and to J2
   tube([23.2,-2.9],[28.2,-9.1],1.0);                                       // J1-J2 link
   tube([28.2,-9.1],[29.1,-15.1],1.4); tube([29.1,-15.1],[29.1,-24.0],1.4); // knuckle down to the axle
-  tube([7.4,-6.9],[29.1,-15.1],1.2);                                       // lower tube, keel to J3
+  tube([7.4,-6.9],[29.1,-15.1],1.2);                                       // lower strut, keel to J3
   add([[3.5,-3.4],[13.2,-6.9],[10.5,-17.8],[3.5,-3.4]]);                   // lightened gusset plate at the keel
   const tx0=30.4,tx1=37.0,tz0=-30.6,tz1=-12.1,rr=2.2;                     // tire, front view
   add([...arc(tx1-rr,tz1-rr,rr,0,90,8),...arc(tx0+rr,tz1-rr,rr,90,180,8),...arc(tx0+rr,tz0+rr,rr,180,270,8),...arc(tx1-rr,tz0+rr,rr,270,360,8),[tx1,tz1-rr]]);
@@ -519,8 +519,8 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
  ['J1','J1: oleo joint',['oleo','upper'],0,()=>midOf('pin_P'),pinSel(['pin_P'],body0('ofoot'))],
  ['J2','J2: wheel knuckle joint',['upper','knuckle'],0,()=>midOf('pin_J2'),pinSel(['pin_J2'],body0('bracket'))],
  ['KN','Wheel knuckle (J2–J3)',['knuckle'],1,()=>midOf('pin_J2').add(midOf('pin_Q_aft').add(midOf('pin_Q_fore')).multiplyScalar(.5)).multiplyScalar(.5),shapeSel(['bracket'])],
- ['J3','J3: lower tube joint',['lower','knuckle'],0,()=>midOf('pin_Q_aft'),pinSel(['pin_Q_aft','pin_Q_fore'],onPin('pin_Q_aft'))],
- ['LT','Lower tube (D3–J3)',['lower'],1,(P,c)=>c.find(r=>r[0]==='lower')[2],shapeSel(RODS.lower)],
+ ['J3','J3: lower strut joint',['lower','knuckle'],0,()=>midOf('pin_Q_aft'),pinSel(['pin_Q_aft','pin_Q_fore'],onPin('pin_Q_aft'))],
+ ['LT','Lower strut (D3–J3)',['lower'],1,(P,c)=>c.find(r=>r[0]==='lower')[2],shapeSel(RODS.lower)],
  ['D3','D3: lower keel pivot',['lower'],0,P=>new THREE.Vector3(0,(bbOf('y3_aft').min.y+bbOf('y3_aft').max.y)/2,0).applyMatrix4(body0('yoke3')(P)),pinSel(D3P,body0('yoke3'))],
  ['HB','Wheel hub',['wheel'],0,()=>midOf('rim'),shapeSel(['rim'])],
  ['WH','Wheel',['wheel'],0,()=>{const v=midOf('wheel');v.y-=8;return v},shapeSel(['wheel'])]];

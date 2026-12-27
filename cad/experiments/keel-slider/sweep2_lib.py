@@ -22,7 +22,7 @@ ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'
 # pairs that share a pin or a slot (their touching is by design): leg body / shared body / frame
 SHARE_X={frozenset(p) for p in (('yoke3','slider'),('slider','frame'),('slider','rod'),('rod','darm'),('darm','frame'),('darm','crank'))}
 LABEL={'crank':'driver rod (crank)','oleo_cap':'oleo cap','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
- 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower tube (aft)','y3_fore':'lower tube (fore)',
+ 'bracket':'axle knuckle 2','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut (aft)','y3_fore':'lower strut (fore)',
  'slider_aft':'keel slider plate (aft)','slider_fore':'keel slider plate (fore)','shaft_D3_R':'keel slider shaft (right)','shaft_D3_L':'keel slider shaft (left)','pin_G':'slider centre pin','darm':'drive arm','rod':'drive rod',
  'plate_aft':'round bulkhead (aft of the wells)','keel_e7':'keel web + slotted guides'}
 def pts(g):
