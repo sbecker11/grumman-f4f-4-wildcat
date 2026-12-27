@@ -841,7 +841,7 @@ update.hits=hitDs;$('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
 resize();setView('front');update();requestAnimationFrame(loop);
 
-// ---- the selected part on its own, below the legend: in 3D, with its label, material and size. Empty when nothing is selected
+// ---- the selected part on its own, below the 3D view's buttons: in 3D, with its label, material and size. Empty when nothing is selected
 {const cv=$('pvcv'),tag=$('pvtag'),info=$('pvinfo'),INFO=GEAR.parts||{};let R2=null,sc=null,c2=null,o2=null,grp=null,shownKey='',dirty=false,live=null,rad=1;
  const SW=S.clone(),in3=v=>v.toFixed(3),n2=v=>String(+v.toFixed(2)),mm=v=>n2(v)+' mm ('+in3(v/25.4)+' in)',mms=a=>a.map(n2).join(' × ')+' mm ('+a.map(v=>in3(v/25.4)).join(' × ')+' in)';
  const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
