@@ -15,9 +15,30 @@
   "H": {
    "material": "Steel music wire, 0.039 in"
   },
+  "OT": {
+   "material": "Not chosen yet; new part, not ordered",
+   "note": "Its flat end meets the drive crank arm’s square end when parked. The plug is glued into the cylinder",
+   "dims": [
+    [
+     "Block, long × deep × wide",
+     "3 × 2.38 × 1.7 mm (0.118 × 0.094 × 0.067 in)"
+    ],
+    [
+     "Hinge hole, for pin H",
+     "Ø 1.02 mm (0.040 in)"
+    ],
+    [
+     "Hole to the block’s centre line",
+     "1.9 mm (0.075 in)"
+    ],
+    [
+     "Plug, wide × long",
+     "1.53 × 0.4 mm (0.060 × 0.016 in)"
+    ]
+   ]
+  },
   "OL": {
-   "material": "3/32 in tube, stainless steel spring inside",
-   "note": "Its square top is a new part, not ordered yet"
+   "material": "3/32 in tube, stainless steel spring inside"
   },
   "OP": {
    "material": "1/16 in tube on a 1/32 in steel wire core, printed resin foot",

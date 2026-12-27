@@ -718,9 +718,15 @@ const KIT=KIT_DATA, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(), gearGrp
   for(const pl of KIT.thin3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.18));   // control surfaces: rudder, elevators, ailerons
   for(const pl of KIT.lines3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.3));   // canopy sill, bows, rails and the three-blade propeller
   scene.add(kitGrp)}}
+// a wheel-well rim (points x, fore-aft, height) without its lower part, where it opens into the slot that the lower struts pass through
+function rimCut(pl){const F=D.fus;if(!F.slot)return pl;const [s0,s1,sy]=F.slot,t=(D.tilt||0)*Math.PI/180,ct=Math.cos(t),sn=Math.sin(t),zc=D.tilt_zc||F.ZC,aft=D.gear_aft||0,RIM=0.45;   // RIM: the drawn rim's own half-thickness, so its cut ends stay clear too
+  const open=([x,y,z])=>{const v=y+aft,h=z-zc,Y=v*ct+h*sn,Z=zc-v*sn+h*ct,a=Math.atan2(F.ZC-Z,Math.abs(x))*180/Math.PI;return a>s0&&a<s1+1&&Math.abs(Y)<sy+RIM};
+  const q=pl.slice(),a0=q[0],a1=q[q.length-1];if(Math.hypot(a0[0]-a1[0],a0[1]-a1[1],a0[2]-a1[2])<.01)q.pop();const n=q.length,i0=q.findIndex((p,i)=>open(p)&&!open(q[(i+1)%n]));if(i0<0)return pl;
+  const edge=(a,b)=>{let lo=0,hi=1,m;const at=u=>a.map((v,i)=>v+(b[i]-v)*u);for(let i=0;i<20;i++){m=(lo+hi)/2;if(open(at(m)))lo=m;else hi=m}return at(hi)},out=[edge(q[i0],q[(i0+1)%n])];   // from an open point a to a closed one b
+  let j=1;for(;j<n&&!open(q[(i0+j)%n]);j++)out.push(q[(i0+j)%n]);out.push(edge(q[(i0+j)%n],q[(i0+j-1)%n]));return out}
 // the wheel-well openings' edges on the fuselage skin, as thick green lines (hidden with the fuselage)
 {const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
-  for(const pl of (D.fus.well_edges||[])){const pts=pl.map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
+  for(const pl of (D.fus.well_edges||[])){const pts=rimCut(pl).map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
     for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));
     const m=new THREE.Mesh(new THREE.TubeGeometry(cp,(pts.length-1)*2,0.4,6,false),mat);m.userData.wellEdge=true;scene.add(m);wells.push(m)}}
 // Blueprint line work: draw every sharp edge (over 28 deg) of each part, fuselage and well as lines on top of its fill
@@ -1014,6 +1020,7 @@ function setView(v){
 // counts at several positions, so it stays in view while it moves. Not for photo views, whose camera is matched to the photo.
 let fitOn=false,fitPrev=null;
 // ---- rods: a show/hide toggle for each kind, and a square at each rod's centre (halfway along it)
+const capSq=/square/.test((D.labels||{}).oleo_cap||'');   // a square-ended knee: the oleo's square top is a part of its own
 const RODS={crank:['crank'],oleo:['oleo_cap','oleo_tube','oleo_foot','oleo_piston'],upper:['y4_aft','y4_fore'],lower:['y3_aft','y3_fore']};
 const sliderRod=bodies.filter(m=>m.userData.body==='rod'||m.userData.body==='darm'),sliderBar=byName['S.rod'];   // the arm and rod that work the keel slider
 const rodOn={crank:true,oleo:true,upper:true,lower:true,slider:true};let rodCtr=true;
@@ -1069,7 +1076,8 @@ const upC=i=>(P,c)=>c.filter(r=>r[0]==='upper')[i][2],D3P=byName['R.pin_D3_aft']
 const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0).applyMatrix4(body0('crank')(P)),pinSel(['crank'],body0('crank'),1.7)],
  ['AH','Drive crank arm (A–H)',['crank'],1,(P,c)=>c.find(r=>r[0]==='crank')[2],shapeSel(['crank'])],
  ['H','H: hinge to oleo',['crank','oleo'],0,()=>midOf('pin_H'),pinSel(['pin_H'],onPin('pin_H'))],
- ['OL','Oleo cylinder',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(['oleo_cap','oleo_tube'])],
+ ...(capSq?[['OT','Oleo square top',['oleo'],0,()=>midOf('oleo_cap'),shapeSel(['oleo_cap'])]]:[]),
+ ['OL','Oleo cylinder',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(capSq?['oleo_tube']:['oleo_cap','oleo_tube'])],
  ['OP','Oleo piston (slides)',['oleo'],0,P=>{const b=bbOf('oleo_tube'),x=Math.abs(b.max.x)>Math.abs(b.min.x)?b.max.x:b.min.x;   // halfway along the part that shows, from the cylinder's end to J1
    return new THREE.Vector3(x,0,0).applyMatrix4(byName['R.oleo_tube'].matrix).add(new THREE.Vector3(0,0,0).applyMatrix4(body0('ofoot')(P))).multiplyScalar(.5)},shapeSel(['oleo_foot','oleo_piston'])],
  ['D4J1','Frame top tube (D4–J1)',['upper'],1,upC(0),barSel('yoke4','ofoot')],
@@ -1102,11 +1110,11 @@ const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foo
  NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG',rung_1:'RG',rung_2:'RG',gusset:'GS'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
   if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else side='R';q=n.replace(/_(-?1|L|R)$/,'')}
-  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]],slides:/^oleo_(foot|piston)$/.test(m[2])};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
+  if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]],slides:/^oleo_(foot|piston)$/.test(m[2]),top:capSq&&m[2]==='oleo_cap'};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
 function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObject(o,false)[0];
   if(b.id==='SH'&&h){const y=h.point.clone().applyMatrix4(bodyMatrix([0,0],0,'R').invert()).y;if(Math.abs(y-rodY.crank)<1.3)return{id:'A',side:b.side}}   // the shaft's end inside the crank is pivot A
-  if(b.id)return nmShown(b.id)?{id:b.id,side:b.side}:null;
+  if(b.id)return nmShown(b.id)?{id:b.id,side:b.side}:null;if(b.top)return nmShown('OT')?{id:'OT',side:b.side}:null;
   const P=D.poses[Math.round(st.k)],inv=bodyMatrix([0,0],0,b.side).invert(),xz=v=>{const q=v.clone().applyMatrix4(inv);return[q.x,q.z]};
   const at={A:()=>P.crank,D4:()=>P.yoke4,J1:()=>P.ofoot,J2:()=>P.bracket,D3:()=>P.yoke3,H:()=>xz(midOf('pin_H',b.side)),J3:()=>xz(midOf('pin_Q_aft',b.side))},E=b.ends.map(e=>[e,at[e]()]);
   if(h){const p=xz(h.point);let best=null,bd=1/0;for(const [e,c] of E){const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(d<1.25&&nmShown(e))return{id:e,side:b.side}}
@@ -1153,7 +1161,7 @@ const hitTube=(run,r,col,side)=>{const n=WH.edge.length,pts=[];for(let i=run[0]-
   const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(8,pts.length*2),r,8,false),new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true}));m.renderOrder=r>0.5?9:8;m.raycast=()=>{};scene.add(m);return m};
 if(WH){const on=new Set();for(const [runs] of WH.hits)for(const [a,b] of runs)for(let i=a;i<=b;i++)on.add(i);
   const s=[...on].sort((a,b)=>a-b);let a=s[0];s.forEach((v,i)=>{if(s[i+1]!==v+1){for(const sd of [1,-1])hitAll.push(hitTube([a,v],0.45,0x9c1420,sd));a=s[i+1]}});
-  if(!(D.fus.well_edges||[]).length){const g=new THREE.BufferGeometry().setFromPoints([...WH.edge,WH.edge[0]].map(e=>new THREE.Vector3(e[0],e[2],e[1])));   // this page has no outline of its own
+  if(!(D.fus.well_edges||[]).length){const g=new THREE.BufferGeometry().setFromPoints(rimCut([...WH.edge,WH.edge[0]]).map(e=>new THREE.Vector3(e[0],e[2],e[1])));   // this page has no outline of its own
     for(const sd of [1,-1]){const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x8a6d00}));l.scale.x=sd;l.raycast=()=>{};scene.add(l);hitAll.push(l)}}}
 function drawHits(k){if(!WH){$('wellhit').textContent=hitOn?'Wheel-well contact has not been worked out for this file (cad/well_hits.py does it)':'';return}for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
   if(hitOn){if(!hitCache[k])hitCache[k]=runs.flatMap(r=>[1,-1].map(sd=>hitTube(r,0.65,0xff1f2d,sd)));for(const m of hitCache[k]){m.visible=true;hitNow.push(m)}}
@@ -1346,7 +1354,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
  const SW=S.clone(),in3=v=>v.toFixed(3),n2=v=>String(+v.toFixed(2)),mm=v=>n2(v)+' mm ('+in3(v/25.4)+' in)',mms=a=>a.map(n2).join(' × ')+' mm ('+a.map(v=>in3(v/25.4)).join(' × ')+' in)';
  const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
  const box=m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getSize(new THREE.Vector3())},gap=(P,a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
- const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:['R.oleo_tube','R.oleo_cap'],OP:['R.oleo_piston','R.oleo_foot'],D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
+ const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:capSq?['R.oleo_tube']:['R.oleo_tube','R.oleo_cap'],OT:['R.oleo_cap'],OP:['R.oleo_piston','R.oleo_foot'],D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
   J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G'],RG:['R.rung_1','R.rung_2'],GS:['R.gusset_aft','R.gusset_fore']};
  function pieces(id){const n=NM.find(x=>x[0]===id);return n[6]?n[5].R.src.filter(m=>m.visible||id!=='LP').slice(0,1):PIECES[id].map(k=>byName[k]).filter(Boolean)}
  function sizes(id,ms){const P=D.poses,b=box(ms[0]),out=[];                       // [name, text] rows, measured from the model itself
@@ -1354,6 +1362,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   else if(id==='A')out.push(['Shaft','Ø '+mm(b.x+.01)]);
   else if(id==='OL'){const g=P.map(p=>gap(p,'oleo','ofoot'));out.push(['Cylinder','Ø '+mms([b.z,b.x])],[(squareTop?'Square top':'H')+' to J1, extended',mm(Math.max(...g))],['With the airplane’s weight on it',mm(g[0])])}
   else if(id==='OP'){const g=P.map(p=>gap(p,'oleo','ofoot'));out.push(['Piston and core','Ø '+mms([b.z,b.x])],['Slides',mm(Math.max(...g)-g[0])])}
+  else if(id==='OT')out.push(...(INFO.OT&&INFO.OT.dims||[]),['Overall',mms([b.x,b.z,b.y].sort((x,y)=>y-x))]);
   else if(id==='AH')out.push([squareTop?'A to its square end':'Pivot to pivot (A to H)',mm(rodLen)],['Overall',mms([b.x,b.z,b.y])]);
   else if(Array.isArray(LONG[id])){out.push(['Pivot to pivot',mm(gap(P[0],...LONG[id]))],['Whole frame, overall',mms([b.x,b.z,b.y])])}
   else if(id==='LT'||id==='KN'){const Q=ctrOf('pin_Q_aft'),a=P[0][id==='LT'?'yoke3':'bracket'];out.push(['Pivot to pivot',mm(Math.hypot(Q[0]-a[0],Q[1]-a[1]))],['Overall',mms([b.x,b.y,b.z].sort((x,y)=>y-x))])}
