@@ -512,8 +512,8 @@ const NM=[['A','A: shaft pivot',['crank'],0,P=>new THREE.Vector3(0,rodY.crank,0)
  ['OL','Oleo cylinder',['oleo'],1,(P,c)=>c.find(r=>r[0]==='oleo')[2],shapeSel(capSq?['oleo_tube']:['oleo_cap','oleo_tube'])],
  ['OP','Oleo piston (slides)',['oleo'],0,P=>{const b=bbOf('oleo_tube'),x=Math.abs(b.max.x)>Math.abs(b.min.x)?b.max.x:b.min.x;   // halfway along the part that shows, from the cylinder's end to J1
    return new THREE.Vector3(x,0,0).applyMatrix4(byName['R.oleo_tube'].matrix).add(new THREE.Vector3(0,0,0).applyMatrix4(body0('ofoot')(P))).multiplyScalar(.5)},shapeSel(['oleo_foot','oleo_piston'])],
- ['D4J1','Frame top tube (D4–J1)',['upper'],1,upC(0),barSel('yoke4','ofoot')],
- ['D4J2','Frame bottom tube (D4–J2)',['upper'],1,upC(1),barSel('yoke4','bracket')],
+ ['D4J1','Frame top strut (D4–J1)',['upper'],1,upC(0),barSel('yoke4','ofoot')],
+ ['D4J2','Frame bottom strut (D4–J2)',['upper'],1,upC(1),barSel('yoke4','bracket')],
  ['J1J2','Frame end link (J1–J2)',['upper'],1,upC(2),barSel('ofoot','bracket')],
  ['D4','D4: upper keel pivot',['upper'],0,P=>new THREE.Vector3(0,rodY.y4_aft,0).applyMatrix4(body0('yoke4')(P)),pinSel(['pin_D4_aft','pin_D4_fore'],body0('yoke4'))],
  ['J1','J1: oleo joint',['oleo','upper'],0,()=>midOf('pin_P'),pinSel(['pin_P'],body0('ofoot'))],
@@ -692,7 +692,7 @@ view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);setHover(nul
 // ---- hover any part: glow it, name it, and light up its entry in the colour key
 for(const [k,m] of Object.entries(byName)){m.userData.key=k}
 const KIND_OF=m=>m.userData.kind||(m.material===tireMat||m.userData.base===tireMat?'wheel':Object.keys(mats).find(k=>mats[k]===m.userData.base));
-const LEG={part:'printed resin',crank:'driver rod',white:'wheel rims',metal:'aluminum tube',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',hinge:'hinge pin H',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
+const LEG={part:'printed resin',crank:'driver rod',white:'wheel rims',metal:'hollow aluminum rod',brass:'brass sheave',styrene:'styrene plates',lock:'lock pins',hinge:'hinge pin H',wheel:'tire',chrome:'sliding',fuselage:'round fuselage',well:'wheel well',plate:'backplane'};
 const legSpans=[...document.querySelectorAll('.legend span')];
 const legFor=kind=>{const t=LEG[kind];return t?legSpans.find(sp=>sp.textContent.startsWith(t)):null};
 function frontBack(m){if(!m)return'';if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();   // body frames turn about cad y only, so the part's cad y says front or back at any pose
@@ -824,7 +824,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   tag.textContent=label;tag.hidden=false;info.textContent='';for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;info.append(a,b)}}
  function drop(){sc.remove(grp);grp.traverse(o=>{if(o.material)o.material.dispose();if(o.isLineSegments)o.geometry.dispose()});grp=null;live=null}
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
- const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
+ const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or hollow rod',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
  // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
  const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)'};
  const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
