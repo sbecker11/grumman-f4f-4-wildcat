@@ -2,7 +2,9 @@
 
 **[▶ Try the interactive model](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)**
 
-![The gear retracts in a blueprint-style 3D view, then a photo of a built model snaps into place as the matched points converge](media/hero.gif)
+[![The landing gear folds up in a blueprint-style 3D view, the linked shafts turn, single parts light up with their names, and the view pulls back to the whole airplane with its wheels up](media/hero-showcase.webp)](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)
+
+Video: [full size, 1080×1080 (12.5 MB)](media/F4F-Wildcat-gear-showcase.mp4) · [half size, 540×540 (4.5 MB)](media/F4F-Wildcat-gear-showcase-540.mp4)
 
 A 1:32 plastic kit turned into a working retractable landing gear: the linkage comes from Leroy Grumman's 1930 patent, the parts are modeled in CadQuery, every step of the retraction is checked for collisions, and the model is matched to real photos by **estimating camera pose from approximated model structure**: the 3D landmarks come from the CAD model and the traced kit drawings, not from a survey of the real airplane, and a few clicks on a photo are enough to recover where its camera was.
 
@@ -40,7 +42,7 @@ The newest design, **Cutaway-matched**, is the one the 3D page opens with. Its p
 | `cad/` | Printed parts as ordered (STEP + STL, mm) for the 1:32 gear, the hardware list with drill sizes and wire lengths, and the CadQuery scripts that build and collision-check them. See `cad/README.md`. (`cad/assembly/` still shows the earlier patent-based gear.) |
 | `cad/photo_points/` | Photo matching: `landmarks.json` (21 named model points; gear points have a position for every gear step), `solve.js` (the camera-pose solver, tested by `node test.js`), `points.js` / `points.css` (the Match points panel). |
 | `scripts/deployment-status` | Reports which commit GitHub Pages has deployed, when it was committed and deployed, and whether it matches your local HEAD. `--watch` re-checks every 15 s until it does. |
-| `media/` | `hero.gif` for this README, and video clips of the animation (1080×1080, 14 s loop) for social posts. |
+| `media/` | `hero-showcase.webp`, the animation at the top of this README; `F4F-Wildcat-gear-showcase.mp4` (1080×1080, 24.5 s) and its half-size copy, the clips it comes from; and earlier clips and stills, including the previous `hero.gif`. |
 | `analysis/` | The Python scripts that fitted the linkage to the patent drawing, plus the animation template and its build script. |
 
 ## The mechanism and its history
