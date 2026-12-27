@@ -586,10 +586,27 @@ function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==
 let dnXY=[0,0];addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY]},{capture:true});
 addEventListener('click',e=>{const t=e.target;if(e.detail&&Math.hypot(e.clientX-dnXY[0],e.clientY-dnXY[1])>4)return;   // the end of a drag, such as selecting text to copy, is not a click
  if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
-function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id,h.side);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
+// A press on a part in the 3D view, on its label, or on its row in the parts list. One press selects it, or lets a selected part go again.
+// Two quick presses select it and bring the part viewer and its highlighted row on screen together. The second press always means the same
+// part as the first, so it works while the gear is moving; letting go waits a moment, in case a second press is coming.
+// h: {id,side} a labelled part, {o} any other part, null empty space
+let tapWas=null,tapOff=0;
+const tapOn=h=>h.id?nmOn.has(h.id)&&(nmSide===h.side||nmSide==='L'):!!h.row&&sel===h.o;
+function tapSet(h){if(!h){nmClear();setSel(null)}else if(h.id){setSel(h.o||null);if(!tapOn(h))nmToggle(h.id,h.side)}else{nmClear();setSel(h.o)}}
+function tapPart(e,hit){clearTimeout(tapOff);const w=tapWas,two=w&&e.timeStamp-w.t<500&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<8;
+  if(two){tapWas=null;tapSet(w.h);requestAnimationFrame(()=>requestAnimationFrame(showPartAndRow));return}   // the row is highlighted in the next frame
+  const h=hit();tapWas=h?{h,t:e.timeStamp,x:e.clientX,y:e.clientY}:null;
+  if(h&&tapOn(h))tapOff=setTimeout(()=>{if(!life.dead)tapSet(null)},350);else tapSet(h)}
+function showPartAndRow(){if(life.dead)return;const sec=$('partview'),l=$('plist'),b=l.querySelector('.plrow[aria-pressed="true"]'),M=8,H=innerHeight,head=30;if(!b)return;
+  const s=sec.getBoundingClientRect(),lr=l.getBoundingClientRect(),rowH=b.offsetHeight,off=lr.top-s.top;
+  let top=s.top<M||lr.top+Math.min(l.clientHeight,head+3*rowH)>H-M?M:s.top;                 // where the part viewer's top goes: leave it if all is on screen, else the top of the window
+  top=Math.min(top,H-M-off-head-rowH-4);                                                   // a short window: at least the row fits under the viewer
+  const seen=Math.min(l.clientHeight,H-M-top-off);                                          // how much of the list shows then: put the row in the middle of that
+  l.scrollTop=b.offsetTop-l.offsetTop-head-Math.max(0,(seen-head-rowH)/2);
+  if(Math.abs(s.top-top)>1)scrollBy({top:s.top-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
-for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
-  b.addEventListener('pointerdown',e=>{if(e.button===0)nmToggle(id)});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
+for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Click to select or unselect this part. Double-click to go to it in the part viewer and the parts list';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
+  b.addEventListener('pointerdown',e=>{if(e.button===0)tapPart(e,()=>({id,side:'R'}))});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
   b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmLbl=id});b.addEventListener('pointerleave',()=>{if(nmLbl===id)nmLbl=null});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))nmLbl=id});b.addEventListener('blur',()=>{if(nmLbl===id)nmLbl=null});
   $('view').appendChild(b);nmBtn[id]=b}
 function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
@@ -754,7 +771,7 @@ function pickAny(e){if(!modelOn||camOnly)return null;                           
 function setHover(o){hov=o}                                   // hover only glows the part; its name shows after a click
 let sel=null;
 function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
-  const el=$('hovline');if(!o){el.textContent='Click any part to see its name.';return}
+  const el=$('hovline');if(!o){el.textContent='Click any part to see its name. Double-click to go to it in the parts list.';return}
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
@@ -775,7 +792,7 @@ view.addEventListener('pointermove',e=>{
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
 view.addEventListener('pointerdown',e=>{downAt=camOnly?null:[e.clientX,e.clientY]},{capture:true});
-view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){const o=pickAny(e);setSel(o);nmClick(o,e)}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
+view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){tapPart(e,()=>{const o=pickAny(e),n=o&&nmElem(o,e.clientX,e.clientY);return n?{...n,o}:o?{o}:null})}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
 for(const id of ['posG','posF'])$(id).addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=KEYS()[id];update()});   // the other yellow diamonds: on ground, in flight
@@ -862,10 +879,10 @@ resize();setView('front');update();requestAnimationFrame(loop);
  {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['F.truss_pin',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
   const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
   const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
-  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));
+  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,e=>e.detail?tapPart(e,()=>({id,side:'R'})):nmToggle(id));
    b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmRow=id});b.addEventListener('pointerleave',()=>{if(nmRow===id)nmRow=null})};
   head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplane');rear.forEach(add)}
-  head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,()=>{const was=sel;nmClear();setSel(was===o?null:o)})}}
+  head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,e=>{const h={o,row:true};if(e.detail)tapPart(e,()=>h);else tapSet(tapOn(h)?null:h)})}}
  // ---- Center in 3D view: turn and slide the main camera so the part is in the middle, seen from its clearest side, and make its centre the
  // point the view orbits around (st.orbitPart). When nothing is selected any more, that point goes back to the default
  function partCentre(){const id=[...nmOn][0],bb=new THREE.Box3(),add=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix))};

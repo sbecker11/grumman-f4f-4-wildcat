@@ -80,6 +80,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .pcam[hidden]{display:none}
 .rcol h2{margin:0 0 4px}
 .rcol .ctl{margin-top:8px}
+.gdiv{flex:1 1 100%;height:1px;background:var(--line)} /* between the buttons that show parts and the ones that add markings */
 .rcol .cgrp{border-top:0;padding-top:0}
 .rcol .glab{flex:1 1 100%;margin-bottom:-2px}
 .rcol .rphoto .glab{display:none}
