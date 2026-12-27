@@ -36,6 +36,7 @@ A (16.000, -20.350), D4 (2.363, -45.259), D3 (3.594, -50.185). Drive rod 13.37, 
 - Two cross-pieces per leg between the fore and aft lower tubes.
 - **Belly flaps.** One per leg: a 0.35 mm panel shaped to the outside of the fuselage skin with the gear retracted, 9.7 mm fore and aft, closing the strut slot from near the keel to the tire's well (`flap_solid()` in `assy2.py`). Its outer edge is hollowed round the well, as on the real airplane. It has no hinge of its own: two lightened triangular ribs, in one piece with the lower tubes, carry it, so it turns with them about D3.
 - A fixed V-frame ahead of the tires, from the keel web up to the front ends of the sheave shafts.
+- **Keel web shape (Dec 27).** Its bottom edge runs parallel to the belly fairing's (kit part C36), 1.0 mm inside it: up the front cap, along the top of the strip, and into the hood. The front edge is stepped: the V-frame's post slides onto the straight part and stands on a toe that reaches into the cap (`keel_web()` in `assy2.py`). C36 needs sockets for the web and for the post's foot.
 
 The real lower and upper links also spread apart fore and aft toward the keel. Here they stay parallel, so they fit the belly slot.
 

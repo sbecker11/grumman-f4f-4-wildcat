@@ -176,8 +176,25 @@ def truss():
     s=fuse(*parts)
     for g in (1,-1): s=s.cut(cyl(SHAFT_D/2+0.01,(g*a[0],TR_Y-3,a[1]),(0,1,0),6))
     return s
+# The keel web's bottom edge runs parallel to the belly fairing's (kit part C36): inside its front cap, on top of its strip and inside its hood,
+# FAIR_IN above the fairing's own bottom edge. At the front it steps: a straight edge that the V-frame's post sits on, and a toe under the post.
+FAIR_IN,TOE,POST_GAP=1.0,1.9,0.05
+@lru_cache(None)
+def keel_web():
+    import sys,pathlib; r=str(pathlib.Path(__file__).resolve().parents[2]); sys.path.append(r) if r not in sys.path else None
+    import c36 as C
+    rt=lambda t:math.sqrt(max(1-(1-t)**2,0.02)); A1,G0=C.A_FRONT,C.A_GAP0
+    low=[(A1+C.CAP_L*t,C.BELLY-C.CAP_D*rt(t)) for t in [i/12 for i in range(13)]]+[(C.A_HOOD,C.BELLY-C.HOOD_D)]+[(C.A_HOOD+C.HOOD_L*t,C.BELLY-C.HOOD_D*(1-t**2.5)) for t in [i/24 for i in range(1,25)]]
+    pts=[(C.y_of(a),z+FAIR_IN) for a,z in low]; pts=[(pts[0][0]+3,pts[0][1])]+pts+[(pts[-1][0]-3,pts[-1][1])]
+    keep=to_gear(cq.Workplane('YZ').polyline(pts+[(pts[-1][0],-20),(pts[0][0],-20)]).close().extrude(20,both=True).val())
+    s=keel_e7(DRILL_D); b=s.BoundingBox(); web=box(-E7_T/2,E7_T/2,Y_AFT-E7_LEN-TOE,Y_AFT,w(D3)[1]-6,w(D4)[1]+1.0)
+    web=web.cut(box(-1,1,Y_AFT-E7_LEN-TOE-1,Y_AFT-E7_LEN,w(D3)[1]+0.4-0.6-POST_GAP,0))   # room for the V-frame's post above the toe
+    web=web.mirror('XZ').intersect(keep).mirror('XZ')
+    strip=to_gear(cq.Workplane('YZ').polyline([(C.y_of(a),z) for a,z in ((G0-1,C.BELLY-C.web_bot(G0-1)),(C.A_HOOD+1,C.BELLY-C.web_bot(C.A_HOOD+1)))]+[(C.y_of(C.A_HOOD+1),-70),(C.y_of(G0-1),-70)]).close().extrude(C.BAR_W/2+0.1,both=True).val()).mirror('XZ')
+    ears=s.cut(box(-E7_T/2,E7_T/2,-40,40,-80,0)).cut(strip)                                  # the ears straddle the strip
+    return ears.fuse(web).clean()
 def frame(lib,plate_solid):
-    o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_e7(DRILL_D)}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
+    o={'plate_aft':plate_solid.translate(V(0,Y_AFT,0)),'keel_e7':keel_web()}   # one round bulkhead aft of the wells; the keel web carries D3 and D4 (no spine web: shafts A run in the bulkhead)
     # (built on +y, then mirrored: the page's front view looks from +y, so aft of the wells is -y)
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-TR_Y-TR_R,-KN_T/2+SHAFT_L,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
