@@ -5,12 +5,12 @@
 #   docs/cad-animation.html       the page; ?gear=<id> picks a design
 # A design whose anim_data2.json is not here (it is large, and made by the sweep scripts) keeps the geometry it has.
 # To add a design: give its folder in cad/experiments/ a design.json, landmarks.json and anim_data2.json, and run this.
-import json, pathlib, re, subprocess, sys
+import base64, json, pathlib, re, subprocess, sys
 CAD=pathlib.Path(__file__).resolve().parent; DOCS=CAD.parent/'docs'; V=CAD/'viewer'; PP=CAD/'photo_points'; GD=DOCS/'gear-data'; GD.mkdir(exist_ok=True)
 js=lambda o:json.dumps(o,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 read=lambda p:p.read_text(encoding='utf-8')
 def write(p,s): p.write_text(s,encoding='utf-8'); print('wrote',p.relative_to(CAD.parent))
-s='\n'.join([read(PP/'solve.js'),read(PP/'points.js'),'const KIT_DATA='+js(json.loads(read(CAD/'kit_outline.json')))+';',read(V/'viewer.js'),read(V/'shell.js').replace('__MARKUP__',js(read(V/'viewer.html')))])
+s='\n'.join([read(PP/'solve.js'),read(PP/'points.js'),'const KIT_DATA='+js(json.loads(read(CAD/'kit_outline.json')))+';','const PLATE_PHOTO='+js(dict(json.loads(read(V/'plate-photo.json')),src='data:image/webp;base64,'+base64.b64encode((V/'plate-photo.webp').read_bytes()).decode()))+';',read(V/'viewer.js'),read(V/'shell.js').replace('__MARKUP__',js(read(V/'viewer.html')))])
 write(DOCS/'gear-viewer.js',s)
 write(DOCS/'gear-viewer.css',read(V/'viewer.css').replace('__PP_CSS__',read(PP/'points.css')))
 write(DOCS/'cad-animation.html',read(V/'page.html'))

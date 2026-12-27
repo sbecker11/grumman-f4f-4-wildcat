@@ -8,9 +8,9 @@ _,Wc,ad=wheel_solid(lib,g)
 GAP=25.4/32; RW=AM.TIRE_R+GAP; L=24.0   # fuselage section 48 mm long, room for the backplane 7.2 mm further aft
 inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0], Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])     # well floor centre
 # built in the gear's own frame: the fuselage is brought into it with to_gear(), and every result goes back with to_air()
-# oval cross-section centred on the centre line: 62 in deep (kit side view) and just wide enough to clear the kit backplate
-# (43.85 mm = 55.2 in, vs the real 55 in) inside the 0.35 mm skin
-SKIN=0.35; RZ=62*25.4/32/2; RX=1.7265*25.4/2+SKIN+0.05
+# oval cross-section centred on the centre line: 62 in deep (kit side view) and as wide as the kit is where its
+# backplate fits flush: 44.42 mm inside, plus the 1.12 mm wall on each side (both measured with calipers, Dec 26)
+SKIN=1.12; RZ=62*25.4/32/2; RX=44.42/2+SKIN
 # the section runs from 24 mm aft of the gear station to the back of the engine cowling (the kit side view's cowl-flap
 # trailing edge, 48.88 mm aft of the propeller hub tip), not past it
 import json as _j

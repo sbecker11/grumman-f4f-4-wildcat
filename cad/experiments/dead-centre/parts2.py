@@ -127,13 +127,13 @@ def bracket(hd, axle_hd):
 def plate(hd, wheel_cut=None):
     from shapely.geometry import MultiPoint
     pts=[w(p) for p in (A,)]; pts+=[(-x,z) for x,z in pts]
-    # bulkhead: the kit's backplate, 1.7265 x 1.8055 in (43.85 x 45.86 mm), sitting flush on the inside of the
+    # bulkhead: the kit's backplate, 44.42 x 45.79 mm (calipers, Dec 26), sitting flush on the inside of the
     # fuselage bottom (its lower edge on the skin), modelled as an ellipse of those sizes
     from shapely.geometry import Point
     from shapely import affinity
-    BP_W,BP_H,SKIN=1.7265*25.4,1.8055*25.4,0.35
+    BP_W,BP_H=44.42,45.79; BOT=ZC-62*25.4/32/2+1.12   # its bottom edge rests on the inside of the 1.12 mm skin
     poly=affinity.scale(Point(0,0).buffer(1.0,quad_segs=64),BP_W/2,BP_H/2).buffer(0)
-    poly=affinity.translate(poly,0,BELLY+SKIN+BP_H/2)
+    poly=affinity.translate(poly,0,BOT+BP_H/2)
     s=cq.Workplane('XZ').polyline(list(poly.exterior.coords)[:-1]).close().extrude(-PLATE_T).val()
     if wheel_cut is not None: s=s.cut(wheel_cut)
     return s                                              # the shaft holes are drilled in assy2.frame, at the gear's lean

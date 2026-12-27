@@ -32,6 +32,8 @@ The gear is designed to match the real airplane at rest. The reference is US Nav
 
 **Oval fuselage (Dec 21):** the fuselage shell is now an oval centred on the centre line: 62.0 in deep (the kit's side view) by 56.2 in wide, just wide enough to clear the kit backplate (55.3 in) inside the skin. The real fuselage is 55 in wide. The gear and the backplate are unchanged; only the shell, the wheel-well cut-outs and the belly slots were rebuilt (`RX`, `RZ` in `fus_mesh.py`). The top of the shell now reaches the fuselage top in the side and rear photos; the backplate's top stays about 4 in lower, as the kit's bulkhead does. The stowed tire sidewall stands at most 0.4 in proud of the narrower skin.
 
+**Fuselage width and wall measured on the kit (Dec 26):** calipers give the backplate 44.42 x 45.79 mm and the fuselage wall 1.12 mm, and the backplate fits flush inside the fuselage. So the shell is now 46.66 mm wide (58.8 in at full scale; it was 44.65 mm) with a 1.12 mm wall (it was 0.35 mm), in all designs (`RX`, `SKIN` in `fus_mesh.py`). The depth is still the side view's 49.21 mm. That leaves about 1.2 mm above the backplate, although the part itself fits flush, so the shell may be up to 1.2 mm too deep: check it at the dry fit. The backplate now rests on the inside of the belly skin, 0.25 mm higher than before, so heights measured from its bottom edge are 0.25 mm less. The older figures in the next paragraph and above are from before this.
+
 **Fuselage size check:** the official F4F-4 fuselage diameter is 4 ft 7 in (55 in). The kit's backplate measures 55.3 in wide by 57.8 in tall at full scale (56.1 × 58.7 in to the outside of the skin), so its width matches. The kit's side view shows the fuselage 61.9 in deep at the backplane station (it is taller than wide). The model's round fuselage, 60.7 in across, sits between the two: about right for depth and the centre line, 5.7 in wider than the real airplane.
 
 Measured on the 3840 px original at 0.1034 mm per pixel on the model. The scale is the average of the tire diameter and the 38 ft span, which agree within about 8%.
@@ -117,12 +119,14 @@ There is no spine web (removed Dec 20): the sheave shafts A turn in the round bu
 
 **Pin A, drive rod to shaft (Dec 25):** glue alone would have to hold about 13 N·mm on only 0.8 mm of contact, so each drive rod is also pinned to its shaft. A 1/32" steel wire goes through the shaft 1.25 mm from its front end, runs along the drive rod's back face and is bent forward through a 1/32" hole 4.0 mm from A. The shafts are 1/16" **brass rod**, because music wire is too hard to drill. Nothing is soldered: the gears are fixed with slow epoxy, where the glue is under about a third of that stress. In the CAD the pin clears every other part by at least 1.2 mm in all 116 positions. Drill guide, patterns and steps: `print/drive-rod-template.pdf`.
 
+**Kit backplate photo (Dec 26):** the 3D page can lay a photo of the kit's own backplate over the front of the modelled one (**Kit backplate photo** button), at the size of the real part: 44.42 mm wide (calipers, just below the side stubs) x 45.79 mm tall. The modelled plate has the same size. Green rings mark where the design's sheave shafts pass through. The kit's outer sprockets (yellow dots) are about 15.6 mm off centre and 25.7 mm above the bottom edge; in the cutaway-matched design the shafts are at 17.4 and 27.8 mm. Made by `cad/plate_photo.py`.
+
 **Lock pins (Dec 25):** the parked weight pushes both drive rods up, the way they fold, and the gears do not resist that because both legs move together. So each leg has a removable pin, a 0.039" wire pushed in from behind, parallel to the shafts, through the backplate and a #60 hole in the drive rod **15.0 mm from A**. A second pair of backplate holes takes the same two pins with the gear up, and serves as the up-stop.
 
 | Lock hole in the backplate | Either side of the centre line | Above the bottom edge, front / back face |
 |---|---|---|
-| Gear down | 14.43 mm | 18.9 / 18.8 mm |
-| Gear up | 3.55 mm | 42.3 / 42.2 mm |
+| Gear down | 14.43 mm | 18.7 / 18.5 mm |
+| Gear up | 3.55 mm | 42.0 / 41.9 mm |
 
 With the pins in, the shafts and gears carry no twist from the weight, and the drive rod's peak bending is about 84% lower. Each pin takes about 0.9 N and bends about 0.02 mm. A pad (three layers of 0.030" styrene, 13.1 x 5.3 mm, shared by both pins) lengthens the two gear-up holes so the pins cannot tilt. The gear-down holes have no pads since Dec 26, so there the pins are guided only by the backplate and the drive rods. Mark the backplate holes through the drive rods in the dry fit instead of by measurement, so they match the gear as built. Checked in the CAD: with the gear down the pins clear everything else by 1.6 mm; gear up, 0.7 mm (oleo cylinder). They must be reachable from behind the backplate after the fuselage is closed.
 
@@ -133,15 +137,15 @@ With the pins in, the shafts and gears carry no twist from the weight, and the d
 | Position on the kit backplate | |
 |---|---|
 | Plate, side to side | centred on the vertical centre line |
-| Plate's bottom edge above the backplate's bottom edge | 22.5 mm, TOP edge up |
-| Shaft plate's centre above the backplate's centre | 4.17 mm (3.36 mm above the blue dot on the 3D page, which marks the fuselage centre line, 0.81 mm above the backplate's centre) |
+| Plate's bottom edge above the backplate's bottom edge | 22.2 mm, TOP edge up |
+| Shaft plate's centre above the backplate's centre | 3.95 mm (3.36 mm above the blue dot on the 3D page, which marks the fuselage centre line, 0.59 mm above the backplate's centre) |
 | Shaft holes, either side of the centre line | 2.00 mm (4.00 mm between hole centres) |
-| Shaft holes above the backplate's bottom edge | 27.3 mm on the front face, 27.2 mm on the back |
+| Shaft holes above the backplate's bottom edge | 27.1 mm on the front face, 26.9 mm on the back |
 | Drill | **#52** (0.0635 in, 1.61 mm), 6° off square, sloping down toward the tail |
 
 Drill from the **back**, through the shaft plate's holes, with the front pressed against scrap wood. The holes come out through raised detail around the kit's upper chain. The two molded sprockets 7 mm lower are also 4 mm apart, but they are not the drill points. The bench sheet shows the back face.
 
-The heights assume the kit part is 45.86 mm (1.8055 in) tall with its bottom edge on the inside of the fuselage skin, so check that on the part first.
+The heights assume the backplate (45.79 mm tall) rests on the inside of the belly skin. They are 0.25 mm less than on the printed bench sheet and in `print/shaft-plate-template.pdf`, which were made before the kit was measured. Settle the height at the dry fit, before drilling.
 
 **Shaft plate from sheet styrene (the plan, Dec 25):** three layers of 0.030" styrene glued together (2.29 mm) replace the printed wedge. The plate is flat, so the 6° lean comes from drilling it tilted. `print/shaft-plate-template.pdf` has three full-size drilling templates and the steps. Each gear needs a washer cut from the same sheet (0.76 mm), so the short sheave shaft is 15.7 mm instead of 15.2 mm. Checked in the CAD: the shafts pass through cleanly, the gears clear the plate by at least 0.7 mm, and 0.5 mm of shaft is left behind them. The 3D page shows this plate in white, and the brass shafts and gears in gold. The printed wedge (`shaft_plate()`) is only the alternative.
 
@@ -203,8 +207,8 @@ Tools: #60, #52, 1/16" and 1/32" drill bits, a pin vise, 400–600 grit sandpape
 
 More adjustments are expected once the built gear is fitted into the Trumpeter fuselage. Noted so far:
 
-- **Stowed tire should sit slightly proud.** The goal is both rim edges of the tire's outer face flush with the fuselage skin, or up to 1/32 in (0.79 mm) outside it. In the ordered set the top edge is 0.87 mm and the bottom edge 1.56 mm outside, with the face's centre 0.71 mm inside. Moving the crank's stop can't make both edges equal, because it only moves the wheel along its path; that takes a refit of the hidden pivots, keeping the photo-matched down pose, and a new sweep. Measure the real parts in the kit first.
-- **Kit backplate geometry.** The bulkhead now matches the kit's backplate size (1.7265 x 1.8055 in). The kit puts each leg's chain-driven sheave about 15.5 mm off centre and about 5 mm above the middle, but the fitted crank pivot A is 2.00 mm off centre and 4.4 mm above the middle. This is kept deliberately for now; revisit if the drive has to use the kit's chain layout.
+- **Stowed tire should sit slightly proud.** The goal is both rim edges of the tire's outer face flush with the fuselage skin, or up to 1/32 in (0.79 mm) outside it. With the fuselage as measured on Dec 26, the ordered set's top edge is 0.2 mm inside and its bottom edge 1.1 mm outside, with the face's centre 1.5 mm inside. Moving the crank's stop can't make both edges equal, because it only moves the wheel along its path; that takes a refit of the hidden pivots, keeping the photo-matched down pose, and a new sweep. Measure the real parts in the kit first.
+- **Kit backplate geometry.** The bulkhead now matches the kit's backplate size (44.42 x 45.79 mm). The kit puts each leg's chain-driven sheave about 15.5 mm off centre and about 5 mm above the middle, but the fitted crank pivot A is 2.00 mm off centre and 4.4 mm above the middle. This is kept deliberately for now; revisit if the drive has to use the kit's chain layout.
 
 ## Not done yet
 

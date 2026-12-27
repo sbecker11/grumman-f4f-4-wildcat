@@ -26,11 +26,12 @@ def library(hd,axle_hd):
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 import struts as ST
 RUNG_T=(0.18,0.40); RUNG_R=25.4/64          # cross-pieces of the lower frame: 1/32 wire, at these fractions of D3-J3
+RUNG_OFF=-0.4                               # and this far below the tubes' centre line, still inside their width: clears the upper frame when fully extended
 GUSSET=ST.gusset()[1]; GUS_T=0.5
 from functools import lru_cache
 # The belly flap: the piece of fuselage skin that closes the strut slot when the gear is up. It is cut from the skin itself with the gear
 # retracted, then rides on the lower frame, so it hangs down when the gear is out. Its outer end is hollowed round the tire.
-FL_RX,FL_RZ,FL_SKIN=22.32655,24.60625,0.35
+FL_RX,FL_RZ,FL_SKIN=23.33,24.60625,0.35
 FL_Y,FL_A0,FL_A1,FL_GAP=4.85,50.0,81.5,0.15     # half width (inside the keel web's ears), arc from horizontal, gap to the well's rim
 @lru_cache(None)
 def _skin(inset): return to_gear(cq.Workplane('XZ').center(0,ZC).ellipse(FL_RX-inset,FL_RZ-inset).extrude(40,both=True).val())
@@ -121,7 +122,8 @@ def leg(lib,g,side=1):
     o['oleo_cap']=place(lib['ocap'],T,0,sub(T,P),flip=True)   # flipped: its ears go on the same side as the rod's
     o['oleo_foot']=place(lib['ofoot'],P,0,sub(T,P))
     o['flap']=place(flap_solid(),D3w,0,sub(Q,D3w))
-    for i,t in enumerate(RUNG_T): o[f'rung_{i+1}']=ypin((D3w[0]+(Q[0]-D3w[0])*t,D3w[1]+(Q[1]-D3w[1])*t),-(Y_L3-TL/2),Y_L3-TL/2,r=RUNG_R)
+    dx,dz=(Q[0]-D3w[0])/(Y3*K),(Q[1]-D3w[1])/(Y3*K)
+    for i,t in enumerate(RUNG_T): o[f'rung_{i+1}']=ypin((D3w[0]+(Q[0]-D3w[0])*t-RUNG_OFF*dz,D3w[1]+(Q[1]-D3w[1])*t+RUNG_OFF*dx),-(Y_L3-TL/2),Y_L3-TL/2,r=RUNG_R)
     d=sub(P,T); L=math.hypot(*d); u=(d[0]/L,d[1]/L)
     o['oleo_tube']=cyl(T332/2,(T[0]+u[0]*CAP_T,0,T[1]+u[1]*CAP_T),(u[0],0,u[1]),OLEO_CYL).cut(cyl(ID332/2,(T[0],0,T[1]),(u[0],0,u[1]),L))   # 3/32 cylinder, fixed to the oleo's top block
     pu=lambda t:(P[0]-u[0]*t,0,P[1]-u[1]*t)                          # t mm up from pin J1

@@ -104,6 +104,16 @@ for(const [n,p] of Object.entries(D.fixed)){
 }
 for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m)wells.push(m)}   // fuselage shell and wells, for the Fuselage button
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
+// photo of the kit's own backplate (cad/plate_photo.py) laid on the backplane's front face at its measured size, with a green ring where each sheave shaft passes through
+const plateArt=new THREE.Group();plateArt.name='kit_plate_photo';
+{const bh=byName['F.plate_aft'];if(bh){const bb=new THREE.Box3().setFromObject(bh),zf=bb.max.z+0.04,{x,z,src}=PLATE_PHOTO,tx=new THREE.Texture(),im=new Image();
+  im.onload=()=>{tx.image=im;tx.anisotropy=8;tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;q.visible=true};
+  const q=new THREE.Mesh(new THREE.PlaneGeometry(x[1]-x[0],z[1]-z[0]),new THREE.MeshBasicMaterial({map:tx,alphaTest:0.5,side:THREE.DoubleSide}));q.visible=false;
+  q.position.set((x[0]+x[1])/2,bb.min.y+(z[0]+z[1])/2,zf);q.raycast=()=>{};plateArt.add(q);im.src=src;
+  for(const n in byName)if(/^F\.shaft_A_/.test(n)){const m=byName[n];m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,c=b.getCenter(new THREE.Vector3()),
+    p=new THREE.Vector3(c.x,b.min.y,c.z).applyMatrix4(m.matrix),d=new THREE.Vector3(c.x,b.max.y,c.z).applyMatrix4(m.matrix).sub(p);p.addScaledVector(d,(zf-p.z)/d.z);
+    const r=new THREE.Mesh(new THREE.RingGeometry(1.0,1.45,40),new THREE.MeshBasicMaterial({color:0x2ee65a,side:THREE.DoubleSide}));r.position.set(p.x,p.y,zf+0.03);r.raycast=()=>{};plateArt.add(r)}
+  scene.add(plateArt)}}
 // centre line: through the round backplane's centre, along the airplane's centre line, front and back (an arrowhead marks the front)
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);
   const z0=(bb.min.z+bb.max.z)/2,C=new THREE.Vector3(0,D.fus.ZC,z0),GA=D.gear_aft||0,LF=79.1+GA,LB=265.18-79.1-GA,col=0x00e5ff;window.BPC=C.clone();   // from the propeller hub tip (front-most point) to where the kit's side profile crosses the centre line at the tail, 265.18 mm aft of the hub tip
@@ -153,7 +163,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
+let st={kitplate:true,photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 const BOD={crank_aft:'crank',crank_fore:'crank',oleo_cap:'oleo',oleo_foot:'oleo',oleo_tube:'oleo',bracket:'bracket',wheel:'bracket',y4_aft:'yoke4',y4_fore:'yoke4',y3_aft:'yoke3',y3_fore:'yoke3'};
 const ADJ=new Set(['crank|oleo','bracket|oleo','bracket|yoke4','oleo|yoke4','bracket|yoke3']);
@@ -422,12 +432,13 @@ function initPhotoCam(){
   {const b=$('pc_auto'),set=v=>{autoOn=v;b.setAttribute('aria-pressed',v);try{localStorage.setItem('f4fAutoSave',v?'1':'0')}catch(_){}};set(autoOn);
    b.addEventListener('click',()=>{set(!autoOn);if(autoOn&&curPhoto>=0){autoBusy=true;saveView(curPhoto,true).finally(()=>autoBusy=false)}else if(!autoOn){clearTimeout(autoT);status('Auto-save is off.')}})}   // turning it on saves now (this click can grant the docs folder)
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
+function plateShow(){plateArt.visible=st.kitplate&&curPhoto<0;$('kitplate').setAttribute('aria-pressed',st.kitplate);$('kitplate').disabled=curPhoto>=0}   // not over a photo being matched
 function setView(v){
   st.view=v;st.orbitPart=false;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
-  $('fitmodel').disabled=false;if(fitOn){fitPrev=camState();fitModel()}
+  $('fitmodel').disabled=false;plateShow();if(fitOn){fitPrev=camState();fitModel()}
 }
 // Fit model: keep the viewing direction, and zoom and centre the (orthographic) camera on everything that is shown. The gear
 // counts at several positions, so it stays in view while it moves. Not for photo views, whose camera is matched to the photo.
@@ -645,6 +656,7 @@ function update(){
 $('well').setAttribute('aria-pressed',st.well);
   PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
+  plateShow();
   $('plates').setAttribute('aria-pressed',st.plates);$('keel').setAttribute('aria-pressed',st.keel);
 }
 function spdLabel(){$('spdv').textContent=`${Math.round(st.speed*100)}% · ${(FULL_MS/1000/st.speed).toFixed(1)} s`}
@@ -743,6 +755,7 @@ const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + 
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=true;update()});$('pause').addEventListener('click',()=>{st.play=false;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
+$('kitplate').addEventListener('click',()=>{st.kitplate=!st.kitplate;update()});
 $('keel').addEventListener('click',()=>{st.keel=!st.keel;update()});
 
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
@@ -855,7 +868,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
-function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#keel,#kiton,#gearon,#photo')]}
+function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
   return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,

@@ -10,7 +10,7 @@ from parts2 import cyl, box, plate, SHAFT_DRILL
 ZC,Y_L3,TL=AM.ZC,AM.Y_L3,AM.TL
 D=json.load(open(here/'anim_data_upright.json')); M=json.load(open(CAD/'anim_data2.json'))
 c0,a0=D['stowed']['center'],D['stowed']['axis']; Wc=(c0[0],c0[2]); ad=(a0[0],a0[2])
-F=M['fus']; RX,RZ,RW,SKIN=F['RX'],F['RZ'],F['RW'],0.35; GAP=25.4/32
+F=M['fus']; RX,RZ,RW,SKIN=F['RX'],F['RZ'],F['RW'],1.12; GAP=25.4/32
 inner=(Wc[0]-(AM.TIRE_W/2+GAP)*ad[0],Wc[1]-(AM.TIRE_W/2+GAP)*ad[1])
 A_COWL=json.load(open(CAD/'kit_outline.json'))['cowl'][1][0]; YF=-(AM.Y_AFT+AM.PLATE_T/2)-AM.GEAR_AFT+(79.1+AM.GEAR_AFT)-A_COWL; YB=-24.0
 oval=lambda rx,rz:cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude((YF-YB)/2,both=True).val().translate(V(0,(YF+YB)/2,0))

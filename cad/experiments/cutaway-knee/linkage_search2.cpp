@@ -4,7 +4,7 @@ struct P{D x,z;}; P operator+(P a,P b){return{a.x+b.x,a.z+b.z};} P operator-(P a
 D dot(P a,P b){return a.x*b.x+a.z*b.z;} D cr(P a,P b){return a.x*b.z-a.z*b.x;} D len(P a){return hypot(a.x,a.z);} P rot(P v,D c,D s){return{v.x*c-v.z*s,v.x*s+v.z*c};}
 D pseg(P p,P a,P b){P d=b-a;D t=dot(p-a,d)/max(1e-12,dot(d,d));t=min(1.,max(0.,t));return len(p-(a+d*t));}
 D sseg(P a,P b,P c,P d){D o1=cr(b-a,c-a),o2=cr(b-a,d-a),o3=cr(d-c,a-c),o4=cr(d-c,b-c); if(o1*o2<0&&o3*o4<0)return 0; return min(min(pseg(a,c,d),pseg(b,c,d)),min(pseg(c,a,b),pseg(d,a,b)));}
-const D ZC=-24.0903125,RW=10.715625,TR=9.921875,TW=5.08,RX=22.32555,RZ=24.60625,SK=.35,AFT=7.2;
+const D ZC=-24.0903125,RW=10.715625,TR=9.921875,TW=5.08,RX=23.33,RZ=24.60625,SK=1.12,AFT=7.2;
 const D ct=cos(6*M_PI/180),st=sin(6*M_PI/180);
 P W0={31.05600851389919,-67.64940442761902},a0={0.9999997745862655,0.0006714368310584698},W1={17.07233283016972,-33.61631629150453},a1={0.9275765972976691,-0.3736330501249561};
 P lw(P W,P a,P p){return W+rot(p,a.x,a.z);} P inv(P v,P a){return rot(v,a.x,-a.z);}
@@ -105,7 +105,7 @@ D viol(const Geo&g,Res&r,int NT){ D v=0; auto pen=[&](D d){if(d>0)v+=d+.05;};
   P s=g.A-g.J1; D lean=atan2(-s.x,s.z)*180/M_PI; pen(fabs(lean-9.2)-LEANMAX>0?(fabs(lean-9.2)-LEANMAX)*.3:-1);
   D L=len(s)-g.R+g.T; pen(2.464*g.T+8.11+OV-L); pen(g.T-6.2); 
   // shaft inside kit backplate, 3 mm from its edge
-  {D cz=ZC-24.0903125+.35+22.93; D u=g.A.x/(21.93-3.2),q=(g.A.z-1.2-cz)/(22.93-3.2); pen((sqrt(u*u+q*q)-1)*20);} 
+  {D cz=ZC-24.60625+1.12+22.895; D u=g.A.x/(22.21-3.2),q=(g.A.z-1.2-cz)/(22.895-3.2); pen((sqrt(u*u+q*q)-1)*20);} 
   if(v>3)return 50+v; eval(g,r,NT); if(!r.ok)return 20+v-min(r.n,0); for(int i=0;i<LAST;i++){if(NOWELL&&i==WELL)continue;pen(lim[i]-r.c[i]);} return v;}
 void show(const Geo&g){Res r;TRJ.clear();eval(g,r,500,true);P J2=lw(W0,a0,g.p2),J3=lw(W0,a0,g.p3);
  printf("phi %.2f stowed wheel (%.4f,%.4f) lift lever max %.2f min %.2f overlap %.2f\n",g.phi*180/M_PI,W1.x,W1.z,r.lift,r.drp,r.L-2.464*g.T-8.11);printf("ok %d T %.3f A(%.3f,%.3f) R %.3f L %.3f lean %.2f Y4 %.3f J2arm %.3f J1J2 %.3f Y3 %.3f AX %.3f D4(%.3f,%.3f) D3(%.3f,%.3f) crank %.1f\n J1 %.4f %.4f shift %.2f  J2 %.4f %.4f shift %.2f  J3 %.4f %.4f shift %.2f p2 %.5f %.5f p3 %.5f %.5f\n",r.ok,g.T,g.A.x,g.A.z,g.R,r.L,atan2(g.J1.x-g.A.x,g.A.z-g.J1.z)*180/M_PI,len(g.J1-g.D4),len(J2-g.D4),len(J2-g.J1),len(J3-g.D3),len(J3-J2),g.D4.x,g.D4.z,g.D3.x,g.D3.z,r.Tr,g.J1.x,g.J1.z,len(g.J1-J1r),J2.x,J2.z,len(J2-J20r),J3.x,J3.z,len(J3-J30r),g.p2.x,g.p2.z,g.p3.x,g.p3.z);

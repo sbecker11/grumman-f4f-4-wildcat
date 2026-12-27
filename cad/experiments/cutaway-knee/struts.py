@@ -6,7 +6,7 @@ import math, json, numpy as np
 from shapely.geometry import Polygon, Point, LineString, box
 from shapely.ops import unary_union
 import geom as G
-RX,RZ,SLOT=22.32555,24.60625,(50.0,83.0); TR,TW=9.921875,5.08
+RX,RZ,SLOT=23.33,24.60625,(50.0,83.0); TR,TW=9.921875,5.08
 def _poses(): return [G.loaded(G.LOAD*(1-j/8)) for j in range(8)]+G.poses(1000)[::4]
 def _pts(g): return {k:np.array(G.w(g[k])) for k in ('P','J2','Q','T','H','CE')}
 def wheel_c(p):
@@ -15,7 +15,7 @@ D3=np.array(G.w(G.D3)); D4=np.array(G.w(G.D4))
 def local(p):                                   # world -> lower tube's frame (x from D3 to J3, z to its left)
     u=(p['Q']-D3)/np.linalg.norm(p['Q']-D3); return lambda q:(float(np.dot(np.asarray(q)-D3,u)),float(np.dot(np.asarray(q)-D3,[-u[1],u[0]])))
 def oval(d): return Polygon([((RX-d)*math.cos(t),G.ZC+(RZ-d)/math.cos(math.radians(6))*math.sin(t)) for t in np.linspace(0,2*math.pi,241)[:-1]])
-SKIN=oval(-0.25).difference(oval(0.6)).difference(Polygon([(0,G.ZC)]+[(40*math.cos(math.radians(-a)),G.ZC+40*math.sin(math.radians(-a))) for a in np.linspace(SLOT[0]+.6,SLOT[1]-.6,13)]))
+SKIN=oval(-0.25).difference(oval(1.37)).difference(Polygon([(0,G.ZC)]+[(40*math.cos(math.radians(-a)),G.ZC+40*math.sin(math.radians(-a))) for a in np.linspace(SLOT[0]+.6,SLOT[1]-.6,13)]))
 def wheel(p,y,m):
     c,a=wheel_c(p); h=math.sqrt(max(0,TR**2-y*y))+m; t=np.array([-a[1],a[0]]); w=TW/2+m; return [c+s*w*a+q*h*t for s,q in ((-1,-1),(1,-1),(1,1),(-1,1))]
 def forbid(y,m,extra=()):

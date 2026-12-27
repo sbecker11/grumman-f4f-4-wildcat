@@ -1,29 +1,29 @@
-best f -2.9418 viol 0.4087 stage 2
-x 17.885725 -18.905084 15.509016 4.494446 -5.354876 -3.840034 20.767806 -50.573264 3.073036 -44.250233 5.129514 -48.467464 0.407144
-phi 23.33 stowed wheel (16.0570,-32.8242) lift lever max 30.58 min -3.59 overlap 1.60
-ok 1 T 4.494 A(17.886,-18.905) R 15.509 L 20.784 lean 5.20 Y4 18.791 J2arm 26.099 J1J2 8.312 Y3 25.375 AX 4.000 D4(3.073,-44.250) D3(5.130,-48.467) crank 156.8
- J1 20.7678 -50.5733 shift 1.45  J2 25.6942 -57.2675 shift 1.92  J3 27.2115 -60.9686 shift 0.85 p2 -5.35488 10.38549 p3 -3.84003 6.68334
-  oleo x-min                   0.598 @212
-  rod/hinge x-min              1.311 @203
-  upper frame x-min            7.643 @322
-  well opening clearance       0.165 @279 F
-  belly-slot end clearance     0.313 @281
-  rod/oleo top to skin         0.250 @322
-  wheel to skin/wall           0.278 @317
-  wheel-lower tube             0.200 @322
-  wheel-upper frame            1.872 @22
-  wheel-oleo                   5.565 @322
-  wheel-keel ear               6.563 @322
-  oleo-knuckle web             2.804 @322
-  oleo-pin J2                  5.017 @322
-  rod-pin J2                   1.910 @318
-  J3 boss-upper frame          0.150 @322
-  lower tube-D4 boss           1.908 @322
-  pin J1-knuckle plate         4.940 @322
-  pin J1-knuckle web           3.877 @322
-  J1 foot-rod                  8.616 @292
-  A hub-oleo                   5.524 @292
-  rod-knuckle web              4.772 @322
-  rod-wheel                    2.960 @322
-  knee end leverage            0.461 @254
-  end toggle (sin)             0.250 @322
+best f -3.3224 viol 0.2934 stage 2
+x 17.399952 -18.636330 14.916351 4.692881 -5.504900 -3.840104 20.254606 -50.003573 3.304033 -44.232889 5.143924 -48.644612 0.443673
+phi 25.42 stowed wheel (16.7486,-33.1790) lift lever max 28.76 min -1.67 overlap 1.60
+ok 1 T 4.693 A(17.400,-18.636) R 14.916 L 21.273 lean 5.20 Y4 17.906 J2arm 25.924 J1J2 9.218 Y3 25.393 AX 4.017 D4(3.304,-44.233) D3(5.144,-48.645) crank 156.3
+ J1 20.2546 -50.0036 shift 0.92  J2 25.5443 -57.5531 shift 2.20  J3 27.2116 -61.2082 shift 0.77 p2 -5.50490 10.10002 p3 -3.84010 6.44376
+  oleo x-min                   0.597 @211
+  rod/hinge x-min              1.413 @204
+  upper frame x-min            7.586 @321
+  well opening clearance       0.158 @285 F
+  belly-slot end clearance     0.150 @321
+  rod/oleo top to skin         0.250 @321
+  wheel to skin/wall           0.302 @316
+  wheel-lower tube             0.200 @59
+  wheel-upper frame            1.939 @59
+  wheel-oleo                   6.148 @321
+  wheel-keel ear               6.663 @321
+  oleo-knuckle web             2.788 @321
+  oleo-pin J2                  6.004 @321
+  rod-pin J2                   1.968 @321
+  J3 boss-upper frame          0.277 @321
+  lower tube-D4 boss           1.906 @321
+  pin J1-knuckle plate         5.901 @321
+  pin J1-knuckle web           4.414 @321
+  J1 foot-rod                  9.365 @296
+  A hub-oleo                   5.536 @296
+  rod-knuckle web              5.153 @321
+  rod-wheel                    3.829 @321
+  knee end leverage            0.493 @255
+  end toggle (sin)             0.262 @321

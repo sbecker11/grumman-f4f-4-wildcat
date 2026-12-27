@@ -47,7 +47,7 @@
   },
   "OP": {
    "material": "1/16 in tube on a 1/32 in steel wire core, printed resin foot",
-   "note": "The foot is the ordered part; the spring must be cut to 7.1 mm"
+   "note": "The foot is the ordered part; the spring must be cut to 7.4 mm"
   },
   "D4J1": {
    "material": "New printed resin part (not ordered)",
@@ -119,7 +119,7 @@
    "material": "Steel music wire, 1/32 in"
   },
   "FL": {
-   "material": "Cut from the kit’s belly skin, or 0.35 mm sheet",
+   "material": "0.35 mm sheet, curved to the belly",
    "note": "A piece of the fuselage skin that rides on the lower tubes: it closes the belly slot when the gear is up. Its hollow edge follows the tire’s well"
   },
   "GS": {
