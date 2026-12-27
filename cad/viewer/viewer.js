@@ -468,7 +468,7 @@ function stanceDraw(){const on=stT>0&&curPhoto<0;stGround.visible=on&&gndOn;grou
   const k=Math.round(st.k),s=stancePitch(k),e=stT*stT*(3-2*stT),q=s.q*e,u=s.up(q),D0=D.ground_k,n=D0.length,gNL=D0[n-1]+(D0[n-1]-D0[n-2])*(D.NL-n+1),h=s.main(q)+(k>D.NL?ground.position.y-gNL:0);   // the ground stays under the main wheels while the tail comes down
   setRoll(0,q*180/Math.PI);const zt=-83;stGround.position.set(0,(h-zt*u.z)/u.y,zt);stGround.rotation.x=q;gline.rotation.x=q;gline.position.y=h/u.y}
 function setView(v){
-  st.view=v;st.orbitPart=false;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
+  st.view=v;st.orbitPart=false;st.home=null;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
   cam.position.set(...P);cam.up.set(0,1,0);cam.zoom=1;cam.updateProjectionMatrix();ctl.target.set(0,CY,0);ctl.update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
@@ -510,6 +510,7 @@ document.querySelector('[data-rod=slider]').hidden=!sliderBar;
 // ---- name labels: every rod and pivot, the wheel and its hub, in a column beside the right wheel. Labels and model parts work as pairs:
 // point at either one and both light up; click either one and both are selected (orange), click again to unselect. Only one is selected at a time.
 let rodNames=true;const nmOn=new Set(),nmBtn={};let nmSide='R';   // the selected part and the leg it was picked on: 'R' (CAD +x) is the model's left, the leg with the labels; one picked on the right leg ('L') takes its left twin and label with it
+let nmSolo=null;   // the double-clicked part: only its label shows, until it is let go or another part is picked
 let nmLbl=null,nmRow=null,nmHov=null;const plRow={};   // nmRow: the parts-list row under the mouse; plRow: each part's row
 const nmXY=[0,0];rodOn.knuckle=rodOn.wheel=true;   // always shown
 
@@ -585,39 +586,41 @@ function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',fa
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
 let dnXY=[0,0];addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY]},{capture:true});
 addEventListener('click',e=>{const t=e.target;if(e.detail&&Math.hypot(e.clientX-dnXY[0],e.clientY-dnXY[1])>4)return;   // the end of a drag, such as selecting text to copy, is not a click
- if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
+ if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page, outside the model
 // A press on a part in the 3D view, on its label, or on its row in the parts list. One press selects it, or lets a selected part go again.
-// Two quick presses select it and bring the part viewer and its highlighted row on screen together. The second press always means the same
-// part as the first, so it works while the gear is moving; letting go waits a moment, in case a second press is coming.
+// Two quick presses select it, hide every other label (nmSolo) and go to it: from the 3D view to the part viewer, with its row at the top of the
+// parts list; from the parts list or the part viewer to a close-up in the 3D view. The second press always means the same part as the first, so it works while the gear is moving; letting go waits a moment, in case a second press is coming.
 // h: {id,side} a labelled part, {o} any other part, null empty space
-let tapWas=null,tapOff=0;
+let tapWas=null,tapOff=0,closeUp=()=>{};   // closeUp: set below, with the part viewer
 const tapOn=h=>h.id?nmOn.has(h.id)&&(nmSide===h.side||nmSide==='L'):!!h.row&&sel===h.o;
 function tapSet(h){if(!h){nmClear();setSel(null)}else if(h.id){setSel(h.o||null);if(!tapOn(h))nmToggle(h.id,h.side)}else{nmClear();setSel(h.o)}}
-function tapPart(e,hit){clearTimeout(tapOff);const w=tapWas,two=w&&e.timeStamp-w.t<500&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<8;
-  if(two){tapWas=null;tapSet(w.h);requestAnimationFrame(()=>requestAnimationFrame(showPartAndRow));return}   // the row is highlighted in the next frame
+const partKey=()=>[...nmOn][0]||(sel&&sel.geometry?'~'+(sel.userData.key||sel.name):'');
+function goPart(go){nmSolo=partKey()||null;requestAnimationFrame(()=>requestAnimationFrame(go))}   // the row is highlighted in the next frame
+function tapPart(e,hit,go=showPartAndRow){clearTimeout(tapOff);const w=tapWas,two=w&&e.timeStamp-w.t<500&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<8;
+  if(two){tapWas=null;tapSet(w.h);goPart(go);return}
   const h=hit();tapWas=h?{h,t:e.timeStamp,x:e.clientX,y:e.clientY}:null;
   if(h&&tapOn(h))tapOff=setTimeout(()=>{if(!life.dead)tapSet(null)},350);else tapSet(h)}
-function showPartAndRow(){if(life.dead)return;const sec=$('partview'),l=$('plist'),b=l.querySelector('.plrow[aria-pressed="true"]'),M=8,H=innerHeight,head=30;if(!b)return;
+function showPartAndRow(){if(life.dead)return;const sec=$('partview'),l=$('plist'),b=l.querySelector('.plrow[aria-pressed="true"]'),M=8,H=innerHeight,head=l.querySelector('.plg').offsetHeight,end=l.querySelector('.plend');if(!b)return;
   const s=sec.getBoundingClientRect(),lr=l.getBoundingClientRect(),rowH=b.offsetHeight,off=lr.top-s.top;
-  let top=s.top<M||lr.top+Math.min(l.clientHeight,head+3*rowH)>H-M?M:s.top;                 // where the part viewer's top goes: leave it if all is on screen, else the top of the window
+  let top=s.top<M||lr.bottom>H-M?M:s.top;                                                   // where the part viewer's top goes: leave it if all is on screen, else the top of the window
   top=Math.min(top,H-M-off-head-rowH-4);                                                   // a short window: at least the row fits under the viewer
-  const seen=Math.min(l.clientHeight,H-M-top-off);                                          // how much of the list shows then: put the row in the middle of that
-  l.scrollTop=b.offsetTop-l.offsetTop-head-Math.max(0,(seen-head-rowH)/2);
+  end.style.height='0';const y=b.offsetTop-l.offsetTop-head;end.style.height=Math.max(0,y+l.clientHeight-l.scrollHeight)+'px';   // room below the last rows, so they can reach the top too
+  l.scrollTop=y;                                                                            // the row goes first in the list, just under the group heading
   if(Math.abs(s.top-top)>1)scrollBy({top:s.top-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
-for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Click to select or unselect this part. Double-click to go to it in the part viewer and the parts list';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
+for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Click to select or unselect this part. Double-click to go to it in the part viewer and the parts list, and hide the other labels';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
   b.addEventListener('pointerdown',e=>{if(e.button===0)tapPart(e,()=>({id,side:'R'}))});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
   b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmLbl=id});b.addEventListener('pointerleave',()=>{if(nmLbl===id)nmLbl=null});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))nmLbl=id});b.addEventListener('blur',()=>{if(nmLbl===id)nmLbl=null});
   $('view').appendChild(b);nmBtn[id]=b}
 function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[Math.round(st.k)],c=rodCentres(P).filter(r=>r[1]!=='L'),L=[];
-  if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;
+  if(nmLbl&&nmBtn[nmLbl].hidden)nmLbl=null;if(nmSolo&&nmSolo!==partKey())nmSolo=null;
   nmHov=nmLbl||nmRow?{id:nmLbl||nmRow,side:'R'}:hov&&modelOn&&!drag?nmElem(hov,nmXY[0],nmXY[1]):null;
   const vw=$('view'),W=vw.clientWidth,H=vw.clientHeight,px=v=>{const q=v.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
   for(const n of NM){const [id,,,rod,pos,sel]=n,show=nmVis(n);
     for(const s of ['R','L']){const hv=!!nmHov&&nmHov.id===id&&(s==='R'||nmHov.side==='L'),on=nmOn.has(id)&&(s==='R'||nmSide==='L'),v=show&&(on||hv);   // a right-leg part ('L') lights up with its left twin; a left-leg part lights up alone
      for(const m of sel[s].ms){m.visible=v;m.material=on?(hv?selHovMat:selMat):nmHovMat}if(v)sel[s].put(P,s)}
     nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);if(plRow[id])plRow[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
-    if(rodNames&&modelOn&&show){const v=pos(P,c),p=px(v);if(p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8)L.push({id,rod,v,p})}}   // parts out of the window need no label
+    if((nmSolo?nmSolo===id:rodNames)&&modelOn&&show){const v=pos(P,c),p=px(v);if(p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8)L.push({id,rod,v,p})}}   // parts out of the window need no label
   const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
   if(L.length){const GAP=Math.min(20,(H-40)/L.length);
     for(const l of L){const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
@@ -625,10 +628,11 @@ function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[M
     const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
     const wr=wv.clone();wr.x=-wr.x;const flip=px(wv)[0]<px(wr)[0]-20,X=[px(wv.clone().addScaledVector(r,flip?-1:1))[0],...L.map(l=>l.p[0])];   // seen from behind, the model's left leg is on the left of the screen, and so are its labels
     const x0=flip?Math.min(...X)-26:Math.max(...X)+26;for(const l of L)l.x=Math.round(Math.max(8,Math.min(flip?x0-l.w:x0,W-l.w-8)));   // beside the wheel; when zoomed in, against the window's right edge
+    if(nmSolo)for(const l of L){const right=l.p[0]+70+l.w<W-8;l.x=Math.round(right?l.p[0]+70:Math.max(8,l.p[0]-70-l.w));l.left=!right}   // a label on its own sits next to its part
     L.forEach((l,i)=>l.y=i?Math.max(l.p[1],L[i-1].y+GAP):l.p[1]);                          // spread down, then centre the column on the parts
     let s=L.reduce((a,l)=>a+l.y-l.p[1],0)/L.length;s=Math.max(s,L[L.length-1].y-(H-34));for(const l of L)l.y-=s;
     L.forEach((l,i)=>l.y=Math.max(l.y,14+i*GAP));for(let i=L.length-1,lim=H-14;i>=0;i--,lim-=GAP)L[i].y=Math.min(L[i].y,lim);   // keep every label inside the window
-    for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x+(flip?l.w:0),bx=l.x,b=nmBtn[l.id],tf=`translate(${bx}px,${(l.y-9).toFixed(1)}px)`;
+    for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x+((nmSolo?l.left:flip)?l.w:0),bx=l.x,b=nmBtn[l.id],tf=`translate(${bx}px,${(l.y-9).toFixed(1)}px)`;
       if(b._t!==tf)b.style.transform=b._t=tf;
       h+=`<path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="#06203f" stroke-width="${on||hv?4:3}" opacity=".6"/><path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${col}" stroke-width="${on||hv?2.2:1.2}"/>`+(l.rod?'':`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#fff" stroke="#06203f" stroke-width="1.5"/>`)}}
   if(nmSvg.dataset.h!==h){nmSvg.innerHTML=h;nmSvg.dataset.h=h}}
@@ -651,7 +655,7 @@ $('rodctr').addEventListener('click',()=>{rodCtr=!rodCtr;$('rodctr').setAttribut
 const camState=()=>({p:cam.position.clone(),t:ctl.target.clone(),z:cam.zoom});
 function setFit(on){fitOn=on;$('fitmodel').setAttribute('aria-pressed',on)}
 function fitModel(){
-  if(cam!==ocam)return;st.orbitPart=false;
+  if(cam!==ocam)return;st.orbitPart=false;st.home=null;
   scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);
   const R=new THREE.Vector3(),U=new THREE.Vector3(),F=new THREE.Vector3(),v=new THREE.Vector3(),M=new THREE.Matrix4();cam.matrixWorld.extractBasis(R,U,F);
   let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0,d0=1/0,d1=-1/0;
@@ -826,8 +830,9 @@ let dir=1,last=0,hold=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
   if(st.play){if(hold>0)hold-=dt;else{st.k+=dir*dt*(D.N/FULL_MS)*st.speed;if(st.k>=D.N){st.k=D.N;dir=-1;hold=900}if(st.k<=0){st.k=0;dir=1;hold=2200}}update()}
   ctl.update();
-  const glow=[...new Set([nmLbl?null:hov,sel].filter(o=>o&&!nmBase(o)))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=hovMat(o.material));   // hover and selection glow, this frame only
-  alignBg();scene.visible=modelOn;renderer.render(scene,cam);try{drawLM();updUndoUI()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
+  const glow=[...new Set([nmLbl?null:hov,sel].filter(o=>o&&!nmBase(o)))],hm=glow.map(o=>o.material);glow.forEach(o=>o.material=nmSolo&&o===sel?selMat:hovMat(o.material));   // hover and selection glow, this frame only
+  alignBg();scene.visible=modelOn;const kv=kitGrp.visible,pv=plateArt.visible;if(st.home)kitGrp.visible=plateArt.visible=false;renderer.render(scene,cam);kitGrp.visible=kv;plateArt.visible=pv;   // a close-up leaves out the kit outline and backplate photo, which would cover the part
+ try{drawLM();updUndoUI()}catch(e){console.error(e)}glow.forEach((o,i)=>o.material=hm[i]);requestAnimationFrame(loop)}
 for(const e of document.querySelectorAll('[data-needs]'))e.hidden=!Object.values(D.fixed).some(p=>p.kind===e.dataset.needs);
 update.hits=hitDs;$('pos').max=D.N;
 for(const [id,kk] of Object.entries(KEYS()))$(id).style.left=`calc(9px + (100% - 18px) * ${kk/D.N})`;   /* thumb ~18 px wide */
@@ -878,36 +883,54 @@ resize();setView('front');update();requestAnimationFrame(loop);
  const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
  {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['F.truss_pin',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
   const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
-  const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
-  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,e=>e.detail?tapPart(e,()=>({id,side:'R'})):nmToggle(id));
+  const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.title='Double-click to see it close up in the 3D view';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
+  const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,e=>e.detail?tapPart(e,()=>({id,side:'R'}),()=>closeUp()):nmToggle(id));
    b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')nmRow=id});b.addEventListener('pointerleave',()=>{if(nmRow===id)nmRow=null})};
   head('Gear legs');legs.forEach(add);if(rear.length){head('Behind the backplane');rear.forEach(add)}
-  head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,e=>{const h={o,row:true};if(e.detail)tapPart(e,()=>h);else tapSet(tapOn(h)?null:h)})}}
+  head('Other parts');for(const [k,q] of fixed){const o=byName[k];row('~'+k.slice(2),OTHER[k.slice(2)],matOf(k.slice(2),o),q,e=>{const h={o,row:true};if(e.detail)tapPart(e,()=>h,()=>closeUp());else tapSet(tapOn(h)?null:h)})}
+  const end=document.createElement('div');end.className='plend';list.append(end)}
  // ---- Center in 3D view: turn and slide the main camera so the part is in the middle, seen from its clearest side, and make its centre the
  // point the view orbits around (st.orbitPart). When nothing is selected any more, that point goes back to the default
- function partCentre(){const id=[...nmOn][0],bb=new THREE.Box3(),add=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix))};
+ function partCentre(){const id=[...nmOn][0],bb=new THREE.Box3(),add=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(M.multiplyMatrices(scene.matrixWorld,m.matrix)))},M=new THREE.Matrix4();   // the scene itself is tilted when the airplane stands on all three wheels
   if(id){const h=NM.find(n=>n[0]===id)[5],s=h[nmSide].ms.length?nmSide:'R';h[s].put(D.poses[Math.round(st.k)],s);h[s].ms.forEach(add)}   // on the leg it was picked on
-  else if(sel&&sel.geometry)add(sel);return bb.isEmpty()?null:bb.getCenter(new THREE.Vector3())}
+  else if(sel&&sel.geometry)add(sel);if(bb.isEmpty())return null;const c=bb.getCenter(new THREE.Vector3());c.r=bb.getSize(new THREE.Vector3()).length()/2;return c}
  let glide=0;ctl.addEventListener('start',()=>glide++);          // taking hold of the camera stops the slide
- function clearestDir(c,now){                                  // of 37 directions: the part unhidden, seen broadside, and not far from the current angle
+ function clearestDir(c,now,keep=.4){                                  // of 37 directions: the part unhidden, seen broadside, and not far from the current angle
   const id=[...nmOn][0],pts=[],v=new THREE.Vector3(),names=id&&!NM.find(n=>n[0]===id)[6]?PIECES[id].flatMap(n=>nmSide==='L'?[n,n.replace(/^R\./,'L.').replace(/_1$/,'_-1').replace(/_R$/,'_L')]:[n]):[];
   const n=id&&NM.find(x=>x[0]===id),side=n&&n[5][nmSide].ms.length?nmSide:'R',ms=n?n[5][side].ms:[sel],own=new Set([sel,...names.map(k=>byName[k]),...(n&&n[6]?[...n[5].R.src,...n[5].L.src]:[])]);
-  for(const m of ms){const a=m.geometry.attributes.position,q=Math.max(1,Math.floor(a.count/Math.ceil(10/ms.length)));for(let i=0;i<a.count;i+=q)pts.push(v.fromBufferAttribute(a,i).clone().applyMatrix4(m.matrix))}
+  for(const m of ms){const a=m.geometry.attributes.position,q=Math.max(1,Math.floor(a.count/Math.ceil(10/ms.length)));for(let i=0;i<a.count;i+=q)pts.push(v.fromBufferAttribute(a,i).clone().applyMatrix4(m.matrix).applyMatrix4(scene.matrixWorld))}
   const others=[...new Set([...bodies,...Object.values(byName)])].filter(o=>o.visible&&!own.has(o)&&!SHELL.includes(o.userData.key)),rc=new THREE.Raycaster(),all=pts.reduce((a,q)=>a+q.distanceToSquared(c),0)||1,dirs=[now.clone()];
   for(const e of [-15,15,40])for(let a=0;a<360;a+=30){const r=e*Math.PI/180,t=a*Math.PI/180;dirs.push(new THREE.Vector3(Math.cos(r)*Math.sin(t),Math.sin(r),Math.cos(r)*Math.cos(t)))}
   let best=now,bs=-1/0;for(const d of dirs){let seen=0,wide=0;for(const q of pts){rc.set(q.clone().addScaledVector(d,.03),d);if(!rc.intersectObjects(others,false).length)seen++;const o=q.clone().sub(c),along=o.dot(d);wide+=o.lengthSq()-along*along}
-   const score=1.5*seen/pts.length+.6*wide/all+.4*d.dot(now);if(score>bs+1e-6){bs=score;best=d}}
+   const score=1.5*seen/pts.length+.6*wide/all+keep*d.dot(now);if(score>bs+1e-6){bs=score;best=d}}
   return best}
- function glideTo(c,dir){                                      // move the orbit point to c, turning the camera to look from dir (or keeping its angle)
-  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=ctl.target.clone(),a=new THREE.Spherical().setFromVector3(cam.position.clone().sub(t0)),b=dir?new THREE.Spherical().setFromVector3(dir.clone().multiplyScalar(a.radius)):a.clone(),n=++glide,T=calm?0:dir?600:350;let t1=null;
+ function glideTo(c,dir,zoom){                                      // move the orbit point to c, turning the camera to look from dir (or keeping its angle)
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=ctl.target.clone(),a=new THREE.Spherical().setFromVector3(cam.position.clone().sub(t0)),b=dir?new THREE.Spherical().setFromVector3(dir.clone().multiplyScalar(a.radius)):a.clone(),n=++glide,T=calm?0:zoom?900:dir?600:350,z0=cam.zoom;let t1=null;
   const turn=((b.theta-a.theta+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-  const step=ts=>{if(n!==glide)return;if(t1===null)t1=ts;const u=T?Math.min(1,(ts-t1)/T):1,e=u*u*(3-2*u);ctl.target.lerpVectors(t0,c,e);cam.position.setFromSphericalCoords(a.radius,a.phi+(b.phi-a.phi)*e,a.theta+turn*e).add(ctl.target);if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
- $('pvcenter').addEventListener('click',()=>{const c=partCentre();if(!c)return;
+  const step=ts=>{if(n!==glide)return;if(t1===null)t1=ts;const u=T?Math.min(1,(ts-t1)/T):1,e=u*u*(3-2*u);ctl.target.lerpVectors(t0,c,e);cam.position.setFromSphericalCoords(a.radius,a.phi+(b.phi-a.phi)*e,a.theta+turn*e).add(ctl.target);if(zoom){cam.zoom=z0*Math.pow(zoom/z0,e);cam.updateProjectionMatrix()}if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ function centrePart(near){scene.updateMatrixWorld(true);const c=partCentre();if(!c)return;
   if(cam!==ocam){const d=cam.position.clone().sub(ctl.target).normalize();$('photosel').value='';setView('front');cam.position.copy(ctl.target).addScaledVector(d,120);ctl.update()}   // a matched photo fixes the camera, so leave it, starting from about the same angle
+  if(near&&!st.home)st.home={zoom:cam.zoom,target:st.orbitPart?[0,CY,0]:ctl.target.toArray(),fit:fitOn};      // where to go back to when the part is let go
   if(fitOn)setFit(false);for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
-  scene.updateMatrixWorld(true);glideTo(c,clearestDir(c,cam.position.clone().sub(ctl.target).normalize()));st.orbitPart=true;
-  $('view').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
- function orbitHome(){if(!st.orbitPart)return;st.orbitPart=false;if(cam===ocam&&!fitOn)glideTo(new THREE.Vector3(0,CY,0))}
+  glideTo(c,clearestDir(c,cam.position.clone().sub(ctl.target).normalize(),near?.1:.4),near?Math.min(cam.right,cam.top)/(1.6*Math.max(c.r,2)):0);st.orbitPart=true;
+  $('view').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ $('pvcenter').addEventListener('click',()=>centrePart(false));
+ // ---- the close-up: a double-click on a row of the parts list, or on the part in the part viewer
+ const shownNow=()=>{const id=[...nmOn][0];if(!id)return!!sel&&sel.visible;const n=NM.find(x=>x[0]===id);return nmVis(n)&&(n[6]?!!n[6]():pieces(id).some(m=>m.visible))};
+ let opened=[];const press=b=>{b.click();opened.push([b,b.getAttribute('aria-pressed')])},unpress=()=>{for(const [b,v] of opened)if(b.getAttribute('aria-pressed')===v)b.click();opened=[]};   // buttons switched on to show a part go off again afterwards
+ closeUp=()=>{if(life.dead||!partKey())return;unpress();if(!modelOn)$('modelon').click();
+  if(st.play){st.play=false;update()}                         // a moving part would swing out of a close-up
+  const id=[...nmOn][0],n=id&&NM.find(x=>x[0]===id);
+  if(n)for(const k of n[2])if(!rodOn[k]){const b=document.querySelector(`[data-rod="${k}"]`);if(b)press(b)}   // show what is switched off
+  const lock=n&&n[6]&&!shownNow()&&n[5].R.src[0]&&n[5].R.src[0].userData.vis;if(lock){st.k=Math.max(lock[0],Math.min(lock[1],st.k));update()}
+  for(const b of ['keel','plates','well'])if(!shownNow()){press($(b));if(!shownNow()){$(b).click();opened.pop()}}
+  centrePart(true)};
+ {let d=null,was=null;cv.addEventListener('pointerdown',e=>{d=e.button===0?[e.clientX,e.clientY]:null});
+  cv.addEventListener('pointerup',e=>{const still=d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<5;d=null;if(!still||!partKey()){was=null;return}   // a turn of the part is not a click
+   if(was&&e.timeStamp-was.t<500&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<8){was=null;goPart(()=>closeUp())}else was={t:e.timeStamp,x:e.clientX,y:e.clientY}})}
+ function orbitHome(){const h=st.home;st.home=null;unpress();if(!st.orbitPart)return;st.orbitPart=false;if(cam!==ocam||fitOn)return;
+  if(!h){glideTo(new THREE.Vector3(0,CY,0));return}
+  glideTo(new THREE.Vector3().fromArray(h.target),null,h.zoom);if(h.fit){const n=glide;setTimeout(()=>{if(n===glide&&!life.dead&&!fitOn&&cam===ocam)$('fitmodel').click()},950)}}   // back out to the whole gear, keeping the angle
  function markRow(key){const b=plRow[rowKey(key)]||null;if(b===rowNow)return;if(rowNow)rowNow.setAttribute('aria-pressed','false');rowNow=b;if(!b)return;b.setAttribute('aria-pressed','true');
   const l=$('plist'),t=b.offsetTop-l.offsetTop;if(t<l.scrollTop+30)l.scrollTop=t-34;else if(t+b.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=t+b.offsetHeight-l.clientHeight+6}   // scrolls only the list, never the page
  let lastK=-1;shownKey=null;
@@ -922,21 +945,21 @@ resize();setView('front');update();requestAnimationFrame(loop);
 // ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
 // localStorage 'f4fViewer' holds one readable JSON object:
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
-//    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part}, buttons: {<button id>: true|false}}
+//    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part, home: the zoom, target and fit from before a close-up}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
 function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#stance,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
   return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
-   camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn,orbitPart:!!st.orbitPart}:old&&old.camera||null,
+   camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn,orbitPart:!!st.orbitPart,home:st.home||null}:old&&old.camera||null,
    buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
 function applyState(s){
   const ph=s.photo?PHOTOS.findIndex(p=>p.u===s.photo):-1;if(ph>=0){$('photosel').value=String(ph);$('photosel').dispatchEvent(new Event('change'))}
   for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&(k==='modelon'||k==='gearon'))continue;   // these belong to the photo's saved view
     if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
   const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
-    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart}
-  nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');
+    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart;st.home=c.home||null}
+  nmClear();if(s.selected&&nmBtn[s.selected]){nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');if(st.home)nmSolo=s.selected}
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;stAir=Math.round(st.k)>D.NL;st.stance=!!(s.buttons||{}).stance&&!stAir;stT=st.stance?1:0;update()}
 let stateLast=readState();
