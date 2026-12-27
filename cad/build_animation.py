@@ -14,13 +14,18 @@ s='\n'.join([read(PP/'solve.js'),read(PP/'points.js'),'const KIT_DATA='+js(json.
 write(DOCS/'gear-viewer.js',s)
 write(DOCS/'gear-viewer.css',read(V/'viewer.css').replace('__PP_CSS__',read(PP/'points.css')))
 write(DOCS/'cad-animation.html',read(V/'page.html'))
-def limit(g,data):                                        # design.json's "up_stop": the gear position slider ends at this fraction of the retraction
-    n=data['NL']+round((data['N']-data['NL'])*g.get('up_stop',1))
-    return dict(data,N=n,poses=data['poses'][:n+1],sweep=data['sweep'][:n+1])
+def limit(g,data,lm):                                     # design.json's "up_stop": the gear position slider ends at this fraction of the retraction
+    e=data['NL']+(data['N']-data['NL'])*g.get('up_stop',1); n=int(e+1e-9); f=round(e-n,6); P,S=data['poses'][:n+1],data['sweep'][:n+1]
+    if f:                                                 # it ends between two checked positions: add one there, in proportion (they are 1% of the travel apart)
+        mix=lambda a,b:{k:mix(a[k],b[k]) for k in a} if isinstance(a,dict) else [mix(x,y) for x,y in zip(a,b)] if isinstance(a,list) else round(a+(b-a)*f,5)
+        P.append(mix(data['poses'][n],data['poses'][n+1])); S.append(dict(min(data['sweep'][n:n+2],key=lambda r:r['minclr']),k=n+1))
+        for l in lm['landmarks']:
+            if 'worldK' in l: l['worldK'][n+1]=mix(l['worldK'][n],l['worldK'][n+1])
+    return dict(data,N=len(P)-1,poses=P,sweep=S)
 for d in [CAD]+sorted((CAD/'experiments').iterdir()):
     if not (d/'design.json').exists(): continue
     g=json.loads(read(d/'design.json')); data=d/'anim_data2.json'; lm=d/'landmarks.json' if d!=CAD else PP/'landmarks.json'
-    if data.exists(): write(GD/(g['id']+'.js'),'// Gear geometry: '+g['name']+'. Made by cad/build_animation.py from '+str(d.relative_to(CAD.parent))+'/\nvar GEAR='+js(dict(g,data=limit(g,json.loads(read(data))),landmarks=json.loads(read(lm))))+';\n')
+    if data.exists(): write(GD/(g['id']+'.js'),'// Gear geometry: '+g['name']+'. Made by cad/build_animation.py from '+str(d.relative_to(CAD.parent))+'/\nvar GEAR='+js(dict(g,landmarks=(L:=json.loads(read(lm))),data=limit(g,json.loads(read(data)),L)))+';\n')
     elif (GD/(g['id']+'.js')).exists():                   # keep its geometry, but take any new wording from design.json
         t=read(GD/(g['id']+'.js')); i=t.index('var GEAR=')+9; old=json.JSONDecoder().raw_decode(t[i:])[0]; write(GD/(g['id']+'.js'),t[:i]+js(dict(g,data=old['data'],landmarks=old['landmarks']))+';\n')
 def head(p):                                              # the description at the front of a geometry file
