@@ -536,7 +536,9 @@ function nmElem(o,x,y){const b=nmBase(o);if(!b)return null;
   return{id:b.slides?'OP':NM_ROD[E[0][0]+'_'+E[1][0]],side:b.side}}
 function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',false);nmOn.clear()}
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
-addEventListener('click',e=>{const t=e.target;if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
+let dnXY=[0,0];addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY]},{capture:true});
+addEventListener('click',e=>{const t=e.target;if(e.detail&&Math.hypot(e.clientX-dnXY[0],e.clientY-dnXY[1])>4)return;   // the end of a drag, such as selecting text to copy, is not a click
+ if(t.closest&&!t.closest('#view,#partview,button,a,input,select,label,textarea,summary')){nmClear();setSel(null)}});   // a click on an empty part of the page
 function nmClick(o,e){const h=nmElem(o,e.clientX,e.clientY);if(h)nmToggle(h.id,h.side);else nmClear()}   // any other part, or empty space: nothing labelled stays selected
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Select or unselect this part';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
