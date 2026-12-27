@@ -4,7 +4,7 @@
 
 [![The landing gear folds up in a blueprint-style 3D view, the linked shafts turn, single parts light up with their names, and the view pulls back to the whole airplane with its wheels up](media/hero-showcase.webp)](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)
 
-Video: [full size, 1080×1080 (12.5 MB)](media/F4F-Wildcat-gear-showcase.mp4) · [half size, 540×540 (4.5 MB)](media/F4F-Wildcat-gear-showcase-540.mp4)
+Video: [full size, 1080×1080 (12.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html) · [half size, 540×540 (4.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html?size=540)
 
 A 1:32 plastic kit turned into a working retractable landing gear: the linkage comes from Leroy Grumman's 1930 patent, the parts are modeled in CadQuery, every step of the retraction is checked for collisions, and the model is matched to real photos by **estimating camera pose from approximated model structure**: the 3D landmarks come from the CAD model and the traced kit drawings, not from a survey of the real airplane, and a few clicks on a photo are enough to recover where its camera was.
 
