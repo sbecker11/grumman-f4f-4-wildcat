@@ -1,7 +1,7 @@
 {
  "id": "cutaway-knee",
  "order": 4,
- "up_stop": 0.965,
+ "up_stop": 0.9975,
  "name": "Straight knee, matched to the cutaway (experiment)",
  "title": "Straight knee, matched to the real mechanism",
  "subtitle": "experiment: matched to the cutaway drawing",
