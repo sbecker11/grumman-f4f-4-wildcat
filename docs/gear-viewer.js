@@ -618,10 +618,16 @@ const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-40,-20,-
 // Blueprint style: translucent blue fills, white or cyan line work on every edge (EDGE), the crank in magenta
 const COLORS={oleo:0xe6f2ff,oleorod:0xffffff,crank:0xff4fd8,white:0xdcecff,fuselage:0x6aa8ff,well:0x6aa8ff,chrome:0xcfe6ff,part:0x2f78d0,metal:0x9cc8ff,wheel:0x0f3360,plate:0x7fb2ff,fairing:0x4a90e8,styrene:0xffffff,brass:0xe3b341,lock:0xff4b3a,hinge:0x2ee6a8};
 const OLEO={oleo_tube:'oleo',oleo_piston:'oleorod',pin_H:'hinge'};   // and hinge pin H its own colour;   // the oleo strut gets its own bright chrome look
-const EDGE={oleo:0x00e5ff,oleorod:0x00e5ff,crank:0xffd1f6,fuselage:0x8fd0ff,well:0x8fd0ff,plate:0x8fd0ff,fairing:0xbfe3ff};   // others: white
+const EDGE={oleo:0x00e5ff,oleorod:0x3d4a57,crank:0xffd1f6,fuselage:0x8fd0ff,well:0x8fd0ff,plate:0x8fd0ff,fairing:0xbfe3ff};   // others: white
 const FILL_OPACITY={oleo:0.95,oleorod:1,part:0.55,crank:0.75,metal:0.7,chrome:0.6,white:0.5,wheel:0.85,fuselage:0.07,well:0.14,plate:0.14,fairing:0.3,styrene:0.88,brass:0.95,lock:1,hinge:1};
 const mats={};
-function mat(kind){if(!mats[kind]){const m=new THREE.MeshLambertMaterial({color:COLORS[kind],side:THREE.DoubleSide,transparent:true,opacity:FILL_OPACITY[kind]??0.55,depthWrite:!['fuselage','well','plate','fairing'].includes(kind)});if(kind==='oleo'||kind==='oleorod')m.emissive=new THREE.Color(kind==='oleo'?0x3a6a9a:0x6a9ac8);mats[kind]=m}return mats[kind]}
+// polished chrome for the oleo piston: a painted reflection (bright sky, dark horizon, light ground) looked up by the way the surface faces the viewer
+function chromeMat(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),
+  K=[[-1,40,48,58],[-.82,120,132,146],[-.62,236,241,246],[-.40,255,255,255],[-.22,196,206,216],[-.08,92,104,118],[.02,34,40,50],[.12,58,66,78],[.30,150,160,172],[.52,232,237,242],[.68,255,255,255],[.84,140,150,162],[1,44,52,62]];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,v=1-(j+.5)/n*2,t=Math.max(-1,Math.min(1,u*.96+v*.45));let k=1;while(k<K.length-1&&K[k][0]<t)k++;
+    const a=K[k-1],b=K[k],f=(t-a[0])/(b[0]-a[0]),q=4*(j*n+i);for(let e=0;e<3;e++)im.data[q+e]=a[e+1]+(b[e+1]-a[e+1])*f;im.data[q+3]=255}
+  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);return new THREE.MeshMatcapMaterial({matcap:t,side:THREE.DoubleSide})}
+function mat(kind){if(!mats[kind]){if(kind==='oleorod')return mats[kind]=chromeMat();const m=new THREE.MeshLambertMaterial({color:COLORS[kind],side:THREE.DoubleSide,transparent:true,opacity:FILL_OPACITY[kind]??0.55,depthWrite:!['fuselage','well','plate','fairing'].includes(kind)});if(kind==='oleo')m.emissive=new THREE.Color(0x3a6a9a);mats[kind]=m}return mats[kind]}
 const HL=new THREE.MeshLambertMaterial({color:0xffa31a,side:THREE.DoubleSide,emissive:0x663300});   // closest pair: amber on the blueprint
 function geo(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(dec(p.t,Uint32Array),1));g.computeVertexNormals();return g}
 const byName={}; const bodies=[]; const plates=[];
