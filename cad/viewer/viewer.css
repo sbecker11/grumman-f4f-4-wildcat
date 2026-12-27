@@ -2,7 +2,8 @@
 html.dark{--bg:#10151f;--ink:#e8ecf3;--mute:#98a2b5;--card:#171e2c;--line:#2a3448;--ok:#4cc985;--bad:#ff6b6b;--acc:#79b0ff;color-scheme:only dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1240px;margin:0 auto;padding:18px 16px 36px}
+/* --gut: empty strips beside the 3D views. The mouse wheel or a finger there scrolls the page instead of zooming or turning the model */
+main{--gut:56px;max-width:1352px;margin:0 auto;padding:18px 16px 36px}
 h1{font-size:clamp(21px,2.6vw,28px);margin:0 0 4px;line-height:1.2}
 h1.big{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.01em}
 h1.big span{display:block;font-size:.55em;font-weight:600;color:var(--mute);margin-top:6px}
@@ -11,7 +12,8 @@ h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:14px}
 @media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-#view{position:relative;height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
+@media(max-width:620px){main{--gut:32px}}
+#view{position:relative;margin:0 var(--gut);height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
 #lmov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 #lmov[hidden]{display:none}
 #lmov circle{pointer-events:all;cursor:pointer}
@@ -154,8 +156,8 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#e5262b;opacity:.75;pointer-events:none}
 /* the selected part on its own */
 .partview{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.partview h2{font-size:15px;margin:0 0 8px}
-.pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}}
-.pvstage{position:relative;height:260px;border-radius:12px;overflow:hidden;background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.13) 1px,transparent 1px);background-size:20px 20px}
+.pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}.pvbox .pvstage{margin-right:var(--gut)}}
+.pvstage{position:relative;margin-left:var(--gut);height:260px;border-radius:12px;overflow:hidden;background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.13) 1px,transparent 1px);background-size:20px 20px}
 #pvcv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .pvtag{position:absolute;left:10px;top:10px;padding:2px 9px;border:1px solid #fff;border-radius:5px;background:#ff9a1f;color:#1a0f00;font-weight:600;font-size:13px;cursor:text;user-select:text;-webkit-user-select:text}.pvtag::selection{background:#0b3a6f;color:#fff}.pvtag[hidden]{display:none}
 .pvside{align-self:center}#pvinfo{margin:0;font-size:14px;cursor:text;user-select:text;-webkit-user-select:text}#pvinfo dt{font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}#pvinfo dd{margin:1px 0 10px}
