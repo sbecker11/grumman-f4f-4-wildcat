@@ -441,18 +441,32 @@ function initPhotoCam(){
    b.addEventListener('click',()=>{set(!autoOn);if(autoOn&&curPhoto>=0){autoBusy=true;saveView(curPhoto,true).finally(()=>autoBusy=false)}else if(!autoOn){clearTimeout(autoT);status('Auto-save is off.')}})}   // turning it on saves now (this click can grant the docs folder)
   $('pc_copyname').addEventListener('click',async()=>{const t=$('pc_name').textContent;try{await navigator.clipboard.writeText(t);$('pc_copyname').textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('pc_name'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('pc_copyname').textContent='Press ⌘C'}setTimeout(()=>$('pc_copyname').textContent='Copy',1500)});}
 function plateShow(){plateArt.visible=st.kitplate&&curPhoto<0;$('kitplate').setAttribute('aria-pressed',st.kitplate);$('kitplate').disabled=curPhoto>=0}   // not over a photo being matched
-// "On all three wheels": the model is pitched nose up until the main tires and the tail wheel rest on one level ground. Follows the oleo's stroke;
-// once the wheels are off the ground the attitude at liftoff is kept
+// "On all three wheels": the model is pitched nose up until the main tires and the tail wheel rest on one level ground. Follows the oleo's stroke.
+// It goes with the gear position: when the main wheels touch down it switches itself on and the tail settles, and when they leave the ground it
+// switches off, back to level, and stays disabled in the air. The button overrides it while on the ground
 const stGround=new THREE.GridHelper(260,52,0xffffff,0xa8d0ff);stGround.material=ground.material;stGround.raycast=()=>{};stGround.visible=false;scene.add(stGround);
-function stancePitch(k){const tw=LANDMARKS.landmarks.find(l=>l.id==='tw_axle'),t=D.poses[Math.min(k,D.NL)].bracket,M=bodyMatrix([t[0],t[1]],t[2],'R').multiply(WLOC),o=new THREE.Vector3().setFromMatrixPosition(M),a=new THREE.Vector3().setFromMatrixColumn(M,1).normalize(),tc=new THREE.Vector3(...tw.world);
-  const up=q=>new THREE.Vector3(0,Math.cos(q),Math.sin(q)),main=q=>{const u=up(q),s=a.dot(u),c=Math.sqrt(1-s*s);return o.dot(u)+Math.min(...D.wheel.profile.map(([r,y])=>y*s-r*c))},tail=q=>tc.dot(up(q))-0.15*25.4;   // lowest point of each tire, for nose-up angle q
-  let lo=0,hi=.6;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(tail(m)>main(m))lo=m;else hi=m}return{q:lo,h:main(lo),up:up(lo)}}
-let gndOn=true;
-function stanceShow(fresh){if(fresh)gndOn=ground.visible;const k=Math.round(st.k),on=st.stance&&curPhoto<0;$('stance').setAttribute('aria-pressed',st.stance);$('stance').disabled=curPhoto>=0;stGround.visible=on&&gndOn;ground.visible=!on&&gndOn;
-  if(!on){ground.rotation.x=gline.rotation.x=0;return}
-  const s=stancePitch(k),D0=D.ground_k,n=D0.length,gNL=D0[n-1]+(D0[n-1]-D0[n-2])*(D.NL-n+1),h=s.h+(k>D.NL?ground.position.y-gNL:0);   // with the gear going up, the ground falls away as it does in level flight
-  setRoll(0,s.q*180/Math.PI);const zt=-83,y=(h-zt*s.up.z)/s.up.y;stGround.position.set(0,y,zt);stGround.rotation.x=s.q;
-  gline.rotation.x=s.q;gline.position.y=h/s.up.y}
+const stTail=new THREE.Vector3(...LANDMARKS.landmarks.find(l=>l.id==='tw_axle').world);
+function stancePitch(k){const t=D.poses[Math.min(k,D.NL)].bracket,M=bodyMatrix([t[0],t[1]],t[2],'R').multiply(WLOC),o=new THREE.Vector3().setFromMatrixPosition(M),a=new THREE.Vector3().setFromMatrixColumn(M,1).normalize();
+  const up=q=>new THREE.Vector3(0,Math.cos(q),Math.sin(q)),main=q=>{const u=up(q),s=a.dot(u),c=Math.sqrt(1-s*s);return o.dot(u)+Math.min(...D.wheel.profile.map(([r,y])=>y*s-r*c))},tail=q=>stTail.dot(up(q))-0.15*25.4;   // lowest point of each tire, for nose-up angle q
+  let lo=0,hi=.6;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(tail(m)>main(m))lo=m;else hi=m}return{q:lo,main,up}}
+let gndOn=true,stAir=null,stT=0,stRun=0,stCam=null;   // stT: 0 level .. 1 tail wheel down; stCam: the camera's own glide after a click, in step with the tilt
+function stanceEase(now){if(life.dead)return;const to=st.stance&&curPhoto<0?1:0,dt=stRun?Math.min(50,now-stRun):16,ms=stCam?800:450;stRun=now;stT=to>stT?Math.min(1,stT+dt/ms):Math.max(0,stT-dt/ms);stanceDraw();
+  if(stCam){const c=stCam,f=c.t0===to?1:(stT-c.t0)/(to-c.t0),e=f*f*(3-2*f),off=cam.position.clone().sub(ctl.target);if(cam!==ocam||c.to!==to)stCam=null;
+    else{ctl.target.lerpVectors(c.a,c.b,e);cam.position.copy(ctl.target).add(off);cam.zoom=c.za*Math.pow(c.zb/c.za,e);cam.updateProjectionMatrix();ctl.update()}}
+  if(stT!==to)requestAnimationFrame(stanceEase);else{stRun=0;stCam=null}}
+// after a click: where the camera should end up to show the whole airplane in its new attitude, worked out in advance so it can glide there
+function stanceGlide(){const to=st.stance?1:0,t0=stT,a=ctl.target.clone(),za=cam.zoom,off=cam.position.clone().sub(a);if(!fitOn){fitPrev=camState();setFit(true)}
+  stT=to;stanceDraw();fitModel();const b=ctl.target.clone(),zb=cam.zoom;stT=t0;stanceDraw();ctl.target.copy(a);cam.position.copy(a).add(off);cam.zoom=za;cam.updateProjectionMatrix();ctl.update();stCam={a,b,za,zb,t0,to}}
+ctl.addEventListener('start',()=>{stCam=null});   // taking hold of the view stops the glide
+function stanceShow(fresh){if(fresh)gndOn=ground.visible;const air=Math.round(st.k)>D.NL;
+  if(stAir!==null&&air!==stAir)st.stance=!air;stAir=air;if(air)st.stance=false;
+  $('stance').setAttribute('aria-pressed',st.stance);$('stance').disabled=curPhoto>=0||air;
+  const to=st.stance&&curPhoto<0?1:0;if(curPhoto>=0||matchMedia('(prefers-reduced-motion: reduce)').matches)stT=to;else if(stT!==to&&!stRun){stRun=performance.now();requestAnimationFrame(stanceEase)}
+  stanceDraw()}
+function stanceDraw(){const on=stT>0&&curPhoto<0;stGround.visible=on&&gndOn;ground.visible=!on&&gndOn;
+  if(!on){ground.rotation.x=gline.rotation.x=0;gline.position.y=ground.position.y;if(curPhoto<0)setRoll(0);return}
+  const k=Math.round(st.k),s=stancePitch(k),e=stT*stT*(3-2*stT),q=s.q*e,u=s.up(q),D0=D.ground_k,n=D0.length,gNL=D0[n-1]+(D0[n-1]-D0[n-2])*(D.NL-n+1),h=s.main(q)+(k>D.NL?ground.position.y-gNL:0);   // the ground stays under the main wheels while the tail comes down
+  setRoll(0,q*180/Math.PI);const zt=-83;stGround.position.set(0,(h-zt*u.z)/u.y,zt);stGround.rotation.x=q;gline.rotation.x=q;gline.position.y=h/u.y}
 function setView(v){
   st.view=v;st.orbitPart=false;const d=120;curPhoto=-1;setRoll(0);$('pcam').hidden=true;loadBg();cam=ocam;ctl.object=cam;$('photosel').value='';$('photolink').hidden=true;
   const P={front:[0,CY,d],side:[d,CY,0.01],iso:[d/Math.sqrt(3),CY+d/Math.sqrt(3),d/Math.sqrt(3)],top:[0,CY+d,0.01]}[v];
@@ -777,8 +791,9 @@ const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + 
 $('pos').addEventListener('input',e=>{st.play=false;let v=+e.target.value;for(const kk of Object.values(KEYS()))if(Math.abs(v-kk)<=Math.max(1,Math.round(D.N*0.025))){v=kk;break}st.k=v;update()});   // snaps to the diamonds
 $('play').addEventListener('click',()=>{st.play=true;update()});$('pause').addEventListener('click',()=>{st.play=false;update()});
 $('plates').addEventListener('click',()=>{st.plates=!st.plates;update()});
-$('stance').addEventListener('click',e=>{if(cam!==ocam)return;st.stance=!st.stance;if(!st.stance)setRoll(0);update();   // the camera keeps its angle; the whole airplane is brought into view
-  if(e.isTrusted&&(fitOn?!0:st.stance))requestAnimationFrame(()=>{if(!fitOn)$('fitmodel').click();else fitModel()})});
+$('stance').addEventListener('click',e=>{if(cam!==ocam)return;st.stance=!st.stance;if(!e.isTrusted)stT=st.stance?1:0;   // the camera keeps its angle; tilt, zoom and centre ease together to the new view
+  else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stanceGlide();
+  update();if(e.isTrusted&&!stCam&&fitOn)fitModel()});
 $('kitplate').addEventListener('click',()=>{st.kitplate=!st.kitplate;update()});
 $('keel').addEventListener('click',()=>{st.keel=!st.keel;update()});
 
@@ -906,7 +921,7 @@ function applyState(s){
     if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart}
   nmClear();if(s.selected&&nmBtn[s.selected])nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
-  st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;update()}
+  st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;stAir=Math.round(st.k)>D.NL;st.stance=!!(s.buttons||{}).stance&&!stAir;stT=st.stance?1:0;update()}
 let stateLast=readState();
 function saveState(){writeState(stateLast=viewerState(stateLast))}
 if(stateLast)try{applyState(stateLast)}catch(e){console.warn('saved viewer state ignored',e);stateLast=null;applyState(STATE0)}
