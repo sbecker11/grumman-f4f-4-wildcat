@@ -159,6 +159,8 @@ These are the files that were ordered, except the last one. Sizes are the boundi
 
 **At the bench:** `print/bench-sheet.pdf` is a one-page printout of the drill sizes, wire lengths, pin order, backplate drilling drawing (full size) and assembly steps. Print it at 100%.
 
+That sheet is for the parts ordered on Dec 22 only. The cutaway-matched design has its own, `print/bench-sheet-cutaway-knee.pdf` (2 pages), made from the CAD by `experiments/cutaway-knee/bench_sheet.py`: run it again after any change to that design.
+
 | File | Part | Qty | Size (mm) | After printing |
 |---|---|---|---|---|
 | `drive_rod_crank` | Drive rod (crank) A–H, 17.87 mm pin to pin | 2 | 20.6 × 2.9 × 0.8 | Large hole (A) **#52**; small hole (H) #60 |
