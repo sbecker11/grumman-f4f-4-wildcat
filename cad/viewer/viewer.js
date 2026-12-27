@@ -857,9 +857,9 @@ resize();setView('front');update();requestAnimationFrame(loop);
  function empty(){if(grp)drop();tag.hidden=true;info.textContent='';dirty=true}
  const MAT={part:'Printed resin',crank:'Printed resin',metal:'Metal wire or tube',brass:'Brass',styrene:'Styrene sheet',lock:'Steel music wire',hinge:'Steel music wire',plate:'Plate',fairing:'Kit part',fuselage:'Kit fuselage',well:'Kit fuselage',wheel:'Kit part',white:'Kit part'};
  // ---- the parts list: every part of this design. A row selects its part, as clicking the part or its label does
- const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)'};
+ const OTHER={plate_aft:'Backplane',keel_e7:'Keel web',axle:'Wheel axle',c36:'Belly fairing (kit part C36)',truss:'Keel V-frame (fixed)',truss_pin:'Keel V-frame cross-pin'};
  const matOf=(k,m)=>(INFO[k]||{}).material||MAT[KIND_OF(m)]||'Not recorded',rowKey=k=>k.replace(/^~[RLFS]\./,'~');let rowNow=null;
- {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
+ {const list=$('plist'),legs=NM.filter(n=>!n[6]),rear=NM.filter(n=>n[6]),fixed=[['F.plate_aft',1],['F.keel_e7',1],['F.truss',1],['F.truss_pin',1],['R.axle',2],['F.c36',1]].filter(([k])=>byName[k]);
   const head=t=>{const h=document.createElement('div');h.className='plg';h.textContent=t;list.append(h)};
   const row=(key,name,mat,qty,pick)=>{const b=document.createElement('button');b.type='button';b.className='plrow';b.setAttribute('aria-pressed','false');for(const [t,x] of [['b',name],['span',mat],['i','× '+qty]]){const e=document.createElement(t);e.textContent=x;b.append(e)}b.addEventListener('click',pick);list.append(b);plRow[key]=b;return b};
   const add=n=>{const id=n[0],ms=n[6]?n[5].R.src:pieces(id),q=id==='LP'?2:n[6]?n[5].R.src.length+n[5].L.src.length:id==='A'||id==='OL'||id==='OP'||id==='WH'?2:ms.length*(id[0]==='S'?1:2),b=row(id,n[1],matOf(id,ms[0]),q,()=>nmToggle(id));

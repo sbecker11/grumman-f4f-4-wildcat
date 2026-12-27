@@ -166,13 +166,16 @@ def cord(k):
 # The fixed V-frame at the front of the keel (the FM-2 photo's white tubes): from the keel web's front end up to two nodes, a cross
 # tube between them, and a tube on up to each sheave shaft, whose front end it carries. It stands ahead of the tires.
 TR_Y,TR_R=11.0,0.6
+# its post: 2.4 mm, slotted 1.1 mm wide to slide onto the keel web's 1.0 mm front edge, with a 1/32 wire cross-pin through post and web
+POST_R,POST_SLOT,POST_PIN_Y=1.2,1.1,10.75
+def post_pin(r=0.397): return cyl(r,(-POST_R,POST_PIN_Y,(w(D3)[1]+0.4+w(D4)[1])/2),(1,0,0),2*POST_R)
 def truss():
     a,d4,d3=w(A),w(D4),w(D3); N=(8.0,d4[1]+9.0); f=lambda p,q,r=TR_R:cyl(r,(p[0],TR_Y,p[1]),(q[0]-p[0],0,q[1]-p[1]),math.dist(p,q)); parts=[]
     lo,hi=(0.6,d3[1]+0.4),(0.6,d4[1])
     for g in (1,-1):
         m=lambda p:(g*p[0],p[1])
         parts+=[f(m(lo),m(N)),f(m(hi),m(N)),f(m(N),m(a)),cyl(1.5,(g*a[0],TR_Y-TR_R,a[1]),(0,1,0),2*TR_R)]+[Solid.makeSphere(r,V(0,0,0),V(0,0,1),-90,90,360).translate(V(g*p[0],TR_Y,p[1])) for p,r in ((N,0.9),(lo,TR_R),(hi,TR_R))]
-    parts+=[f((-N[0],N[1]),N),f((0,lo[1]),(0,hi[1]),0.9)]
+    parts+=[f((-N[0],N[1]),N),f((0,lo[1]),(0,hi[1]),POST_R)]
     s=fuse(*parts)
     for g in (1,-1): s=s.cut(cyl(SHAFT_D/2+0.01,(g*a[0],TR_Y-3,a[1]),(0,1,0),6))
     return s
@@ -199,7 +202,7 @@ def frame(lib,plate_solid):
     for s in (1,-1):
         a=w(A); o[f'shaft_A_{s}']=ypin((s*a[0],a[1]),-TR_Y-TR_R,-KN_T/2+SHAFT_L,r=SHAFT_D/2-0.005)   # 1/16 in shaft   # fore ear to through the bulkhead (drive aft of it)
     o={k:v.mirror('XZ') for k,v in o.items()}
-    o['truss']=truss().cut(o['keel_e7'])
+    o['truss']=truss().cut(box(-POST_SLOT/2,POST_SLOT/2,-20,E7_LEN-Y_AFT+0.05,-60,0)).cut(post_pin()); o['keel_e7']=o['keel_e7'].cut(post_pin()); o['truss_pin']=post_pin()
     # the bulkhead stays vertical while the gear (and the sheave shafts) lean with the raked swing plane: drill its shaft holes at that angle
     a=w(A)
     for s in (1,-1):
