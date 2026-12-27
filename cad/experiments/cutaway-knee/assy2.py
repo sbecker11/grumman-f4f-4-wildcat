@@ -26,7 +26,7 @@ def library(hd,axle_hd):
                 ocap=oleo_cap(hd),ofoot=oleo_foot(hd),bracket=br,bi=bi)
 import struts as ST
 RUNG_T=(0.18,0.40); RUNG_R=25.4/64          # cross-pieces of the lower frame: 1/32 wire, at these fractions of D3-J3
-RUNG_OFF=-0.4                               # and this far below the tubes' centre line, still inside their width: clears the upper frame when fully extended
+RUNG_OFF=0.0                                # and this far off the tubes' centre line (0: on it)
 GUSSET=ST.gusset()[1]; GUS_T=0.5
 from functools import lru_cache
 # The belly flap: the piece of fuselage skin that closes the strut slot when the gear is up. It is cut from the skin itself with the gear

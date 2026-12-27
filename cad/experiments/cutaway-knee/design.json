@@ -4,7 +4,7 @@
  "name": "Straight knee, matched to the cutaway (experiment)",
  "title": "Straight knee, matched to the real mechanism",
  "subtitle": "experiment: matched to the cutaway drawing",
- "intro": "<b>Experiment, not the main design.</b> Pivot positions follow the F4F cutaway drawing and a photo of a real FM-2 with its gear uncovered: sheaves high and outboard, and a strut in two parts whose knee is straight when parked, so the airplane's weight puts no twist on the shafts and holds the knee shut. The lower tubes gain the real gear's cross-pieces and belly flaps, which close the slot in the fuselage when the gear is up, and a fixed V-frame carries the front ends of the shafts. The motion starts on the ground with the oleo fully loaded, then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
+ "intro": "<b>Experiment, not the main design.</b> Pivot positions follow the F4F cutaway drawing and a photo of a real FM-2 with its gear uncovered: sheaves high and outboard, on the kit backplate’s own outer sprockets, and a strut in two parts whose knee is straight when parked, so the airplane's weight puts no twist on the shafts and holds the knee shut. The lower tubes gain the real gear's cross-pieces and belly flaps, which close the slot in the fuselage when the gear is up, and a fixed V-frame carries the front ends of the shafts. The motion starts on the ground with the oleo fully loaded, then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
  "parts": {
   "A": {
    "material": "1/16 in brass shaft, cross-pinned with 1/32 in steel music wire"
@@ -47,7 +47,7 @@
   },
   "OP": {
    "material": "1/16 in tube on a 1/32 in steel wire core, printed resin foot",
-   "note": "The foot is the ordered part; the spring must be cut to 7.4 mm"
+   "note": "The foot is the ordered part; the spring must be cut to 7.3 mm"
   },
   "D4J1": {
    "material": "New printed resin part (not ordered)",

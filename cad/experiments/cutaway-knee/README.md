@@ -10,28 +10,28 @@ Dec 26, 2026. Not the main design. Page: `docs/cad-animation.html?gear=cutaway-k
 
 The drawing puts the wheel about 4 mm further forward than the model. The matched photos do not (median of 12 readings: the model's own position), so the fore-aft position was kept.
 
-**Refitted to the measured fuselage (Dec 26):** the kit's fuselage is 46.66 mm wide with a 1.12 mm wall (see `cad/README.md`), 2 mm wider than first modelled. The search was repeated with it: more oleo travel, less cranking load, and the shafts 0.5 mm further in. The kit's own outer sprockets are 15.6 mm off centre and 25.6 mm above the backplate's bottom edge; these shafts are at 17.4 and 27.8 mm. With the shafts held near the kit's sprockets the best layout found has 2.3 mm of oleo travel and touches the well's edge.
+**Sheave shafts on the kit's own sprockets (Dec 26):** the shafts now pass through the kit backplate's outer sprockets. The sprockets' centres are 15.56 mm off centre and 25.62 mm above the backplate's bottom edge (average of the two sides, which differ by 0.3 mm in the photo). The shafts are at 16.00 and 26.08 mm: 0.64 mm up and out, still inside the molded hubs (about 1.6 mm radius). Exactly on centre, joint J2 comes so close to the shaft with the gear up that the oleo travel falls to 3.1 mm; the nudge brings it back to 4.7 mm. The rest of the linkage was searched again inside the measured fuselage (46.66 mm wide, 1.12 mm wall; see `cad/README.md`). Track, parked height and rake are unchanged. Rules added to the search: links and joints stay clear of the sheave shafts and the drive rod's hub; the knuckle and the lower tube stay at least 10 degrees out of line (they come closest at full extension, and in line the wheel could jam or flop); the belly slot's end is taken at 83 degrees, as built.
 
 ## Compared with the main design
 
 | | Main | This |
 |---|---|---|
 | Rods and joints on the wheel-well edge | 8 of 116 positions | none |
-| Oleo travel | 3.55 mm | 4.69 mm |
+| Oleo travel | 3.55 mm | 4.66 mm |
 | Sideways lever on the crank, parked | 12.7 mm | 0 |
-| Peak lever while cranking (wheel rise per radian) | 23.4 mm | 28.8 mm |
-| Crank travel | 118 deg | 156 deg |
+| Peak lever while cranking (wheel rise per radian) | 23.4 mm | 26.1 mm |
+| Crank travel | 118 deg | 165 deg |
 | Stowed tire's outer rim edges, proud of the skin (top / bottom) | -0.18 / 1.08 mm | 0.00 / 0.05 mm |
 | Track, parked height, 6 deg rake | | unchanged |
-| Strut lean, parked (photos: about 9 deg) | 10.8 deg | 5.2 deg |
+| Strut lean, parked (photos: about 9 deg) | 10.8 deg | 4.9 deg |
 
 ## Geometry (mm, gear plane; x outboard, z up)
 
-A (17.400, -18.636), D4 (3.304, -44.233), D3 (5.144, -48.645). Drive rod 14.92, oleo 21.27 extended / 16.58 parked, D4-J1 17.91, D4-J2 25.92, D3-J3 25.39, J2-J3 4.02.
+A (16.000, -20.350), D4 (2.363, -45.259), D3 (3.594, -50.185). Drive rod 13.37, oleo 21.46 extended / 16.80 parked, D4-J1 17.00, D4-J2 26.50, D3-J3 26.31, J2-J3 4.22.
 
 ## Added struts (`struts.py`, `assy2.py`)
 
-- Two cross-pieces per leg between the fore and aft lower tubes, 0.4 mm below the tubes' centre line, so they clear the upper frame when the gear is fully extended.
+- Two cross-pieces per leg between the fore and aft lower tubes.
 - **Belly flaps.** One per leg: a 0.35 mm panel shaped to the outside of the fuselage skin with the gear retracted, 9.7 mm fore and aft, closing the strut slot from near the keel to the tire's well (`flap_solid()` in `assy2.py`). Its outer edge is hollowed round the well, as on the real airplane. It has no hinge of its own: two lightened triangular ribs, in one piece with the lower tubes, carry it, so it turns with them about D3.
 - A fixed V-frame ahead of the tires, from the keel web up to the front ends of the sheave shafts.
 
@@ -41,21 +41,21 @@ The real lower and upper links also spread apart fore and aft toward the keel. H
 
 - Ring of material round the hinge hole: 0.84 mm (was 0.44). The drive rod's middle ear matches.
 - The bigger ears turn in round notches, 0.10 mm clear, cut into the square block and the rod's end. The faces still meet across the strut's centre line, from its inboard edge to 0.45 mm outboard of the middle.
-- Plug into the cylinder: 1.5 mm (was 0.4). The piston tube is 1.1 mm shorter, 7.39 mm; the tubes still overlap 2.5 mm with the oleo fully extended. The spring is unchanged.
+- Plug into the cylinder: 1.5 mm (was 0.4). The piston tube is 1.1 mm shorter, 7.62 mm; the tubes still overlap 2.8 mm with the oleo fully extended. The spring is unchanged.
 - Pin H is 3.5 mm of 0.039 in wire with a 1.8 mm collar glued on each end.
 
 ## Checks
 
-116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.30 mm or more from the upper frame and the keel web's ears (measured at 19 positions) and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the main design). The keel web's ears and pins D3 still cross the belly skin, as in the main design, and need a notch.
+116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.32 mm or more from the upper frame and 0.20 mm from the keel web's ears and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the main design). The keel web's ears and pins D3 still cross the belly skin, as in the main design, and need a notch.
 
 ## Weak points
 
 - **New parts:** upper frames, lower tubes, knuckles, keel web, drive rods and oleo tops. Only the oleo feet carry over from the ordered set.
-- **Knuckle:** J2 to J3 is 4.0 mm (6.1 in the main design), so it is short of the real one, and its eyes nearly touch.
-- **Spring:** has to be cut to 7.4 mm. That makes it stiffer: about 1.8 N (180 g) per leg for full travel. A softer spring is needed for a light model.
-- **Cranking:** the peak lever is about 30 percent higher than the main design's.
+- **Knuckle:** J2 to J3 is 4.2 mm (6.1 in the main design), so it is short of the real one.
+- **Spring:** has to be cut to 7.3 mm. That makes it stiffer: about 1.8 N (180 g) per leg for full travel. A softer spring is needed for a light model.
+- **Cranking:** the peak lever is about 12 percent higher than the main design's.
 - Strength was not analysed.
 
 ## Rebuild
 
-`g++ -O3 -march=native -ffast-math linkage_search2.cpp -o s && ./s stage=2 gen=800 np=120 shift=2.2 keel=.15 d3x=7 dp=3 well=.25 seed=43 tq=0.1 ax1=14 ax2=19 az1=-23 az2=-13 lean=4 tog=.25` gives the numbers in `geom.py`. Then `sweep_chunk.py`, `fus_mesh.py`, `sweep_merge.py`, `patch_fus.py`, `landmarks_here.py`, `build_animation.py`.
+`g++ -O3 -march=native -ffast-math linkage_search2.cpp -o s && ./s stage=2 gen=800 np=120 shift=3.2 keel=.3 d3x=7 dp=3 well=.25 seed=95 tq=0.05 ax1=15.1 ax2=16 az1=-21.2 az2=-20.35 lean=5 tog=.25 st=1 sg=.1` gives the numbers in `geom.py`. Then `sweep_chunk.py`, `fus_mesh.py`, `sweep_merge.py`, `patch_fus.py`, `landmarks_here.py`, `build_animation.py`.

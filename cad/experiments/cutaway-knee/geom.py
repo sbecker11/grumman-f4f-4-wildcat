@@ -10,17 +10,17 @@ XSHIFT = 0.0
 R_FUS = 24.0903125       # round fuselage radius (mm): 60.7 in full scale across, from the photo
 ZC = -24.0903125         # fuselage centre height (mm)
 BELLY = ZC-R_FUS
-LOAD = 0.22059515130438007                   # oleo stroke used by the aircraft's weight
+LOAD = 0.21717491787688203                   # oleo stroke used by the aircraft's weight
 # fitted design (world mm / rad)
-_A  = (17.4, -18.636)   # crank pivot (sheave), hidden
-_D4 = (3.304, -44.233)   # upper frame pivot, on the keel inside the fuselage
-_D3 = (5.144, -48.645)   # lower tube pivot, on the keel fitting below the belly
-_C6, _C5, _Y4, _Y3, _AX = 14.916, 21.274, 17.90593634847296, 25.3931647227337, 4.017436524402096   # drive rod (A to its square end), oleo (J1 to its square end, extended), D4-J1, D3-J3, knuckle J2-J3
+_A  = (16.0, -20.35)   # crank pivot (sheave), hidden
+_D4 = (2.363, -45.259)   # upper frame pivot, on the keel inside the fuselage
+_D3 = (3.594, -50.185)   # lower tube pivot, on the keel fitting below the belly
+_C6, _C5, _Y4, _Y3, _AX = 13.369, 21.465, 17.000913068505586, 26.309426173918073, 4.216898959199757   # drive rod (A to its square end), oleo (J1 to its square end, extended), D4-J1, D3-J3, knuckle J2-J3
 _E = 1.9                 # hinge H stands this far outside both rods' centre lines, on the outboard side
-_PU = (8.685532991457581, -27.154895328303585)   # J1 with the gear up (stowed wheel flush with the measured fuselage)
-FE, FF = 1.415532197052903, -5.441996306982612   # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
+_PU = (8.367930558352798, -29.353911061165213)   # J1 with the gear up (stowed wheel flush with the measured fuselage)
+FE, FF = 1.5313840554189262, -4.929400387700138   # J2 in the upper frame: FE*_Y4 along D4->J1, FF to its left
 # TH0 (crank angle with the gear hanging, rods butted) and TRAV are solved below
-BETA, SQ, SP = 1.1435199226731056, 3.8401000000000005, -6.443760000000003   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
+BETA, SQ, SP = 1.199271211445091, 3.8400099999999995, -5.87503   # axle in the knuckle frame (from J3: along the axle SQ, offset SP)
 S1, S2 = 1.0, 1.0         # assembly branches
 def w(p):  return (p[0]*K+XSHIFT, -p[1]*K)
 def dr(p): return (p[0]/K, -p[1]/K)
