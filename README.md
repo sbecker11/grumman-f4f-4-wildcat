@@ -58,7 +58,7 @@ Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and it
 
 **Live:** https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html
 
-The page opens with the **standard design**. **Gear geometry** in the panel also offers the **ordered parts (Dec 22)** and two experiments. The parts run through 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). **Finding a part:** click a part or its label to see it on its own, with its material and size. Double-click it to jump to its row in the parts list; double-click a row to see that part close up in the model.
+The page opens with the **standard design**. **Gear geometry** in the panel also offers the **ordered parts (Dec 22)** and the keel slider experiment. The parts run through 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). **Finding a part:** click a part or its label to see it on its own, with its material and size. Double-click it to jump to its row in the parts list; double-click a row to see that part close up in the model.
 
 **Matching photos:** the right-hand panel holds everything to do with photos:
 

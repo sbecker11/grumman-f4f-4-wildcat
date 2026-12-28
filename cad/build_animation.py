@@ -33,7 +33,7 @@ def head(p):                                              # the description at t
     t=read(p); return {k:json.loads(re.search(r'"%s":("(?:[^"\\]|\\.)*"|\d+)'%k,t)[1]) for k in ('id','order','name')}
 ls=sorted((head(p) for p in GD.glob('*.js') if p.name!='index.js'),key=lambda g:(g['order'],g['name']))
 write(GD/'index.js','// Gear geometry files offered in the dropdown. Made by cad/build_animation.py\nvar GEAR_FILES='+js(ls)+';\n')
-for old,i in (('cad-animation-dead-centre.html','square-knee'),('cad-animation-keel-slider.html','keel-slider')):   # old addresses
+for old,i in (('cad-animation-dead-centre.html','standard'),('cad-animation-keel-slider.html','keel-slider')):   # old addresses
     write(DOCS/old,f'<!DOCTYPE html>\n<meta charset="utf-8"><title>Moved</title>\n<meta http-equiv="refresh" content="0;url=cad-animation.html?gear={i}">\n<p>This design is now on <a href="cad-animation.html?gear={i}">the 3D model page</a>.</p>\n')
 # the gear geometry may have changed: refresh the red wheel-well contact marks (docs/well-hits.js)
 if subprocess.run([sys.executable,str(CAD/'well_hits.py')]).returncode: sys.exit('WARNING: the page was built, but its red wheel-well marks are OUT OF DATE. Run: pip install numpy trimesh rtree ; then python3 cad/well_hits.py')

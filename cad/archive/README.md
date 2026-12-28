@@ -6,6 +6,6 @@ Experiments set aside for later use. Nothing here is part of the standard design
 |---|---|---|
 | [`dead-centre/`](dead-centre/README.md) | Square-ended knee, locked straight when parked, plus the linkage search (`linkage_search.cpp` and its results) | Dec 27, 2026 |
 
-**`dead-centre/` on the 3D page:** it is still in the dropdown as "Square-ended knee (experiment)". Its motion data is stored only in `docs/gear-data/square-knee.js`, so keep that file.
+**To look at the square-ended knee:** open the 3D page and use the **Gear geometry** dropdown's option to load a file from disk, then pick `dead-centre/square-knee.js`. The red wheel-well contact marks are not shown for it.
 
-**To bring one back:** move its folder to `cad/experiments/` and run `python3 cad/build_animation.py`. Its scripts' relative paths work in either place.
+**To bring it back:** move `dead-centre/` to `cad/experiments/`, move its `square-knee.js` to `docs/gear-data/`, and run `python3 cad/build_animation.py`. That returns it to the dropdown and recalculates its contact marks. `square-knee.js` is the only copy of its motion data, so keep it. The scripts' relative paths work in either place.
