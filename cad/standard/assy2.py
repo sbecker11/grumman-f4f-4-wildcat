@@ -184,7 +184,7 @@ def truss():
 FAIR_IN,TOE,POST_GAP=1.0,1.9,0.05
 @lru_cache(None)
 def keel_web():
-    import sys,pathlib; r=str(pathlib.Path(__file__).resolve().parents[2]); sys.path.append(r) if r not in sys.path else None
+    import sys,pathlib; r=str(pathlib.Path(__file__).resolve().parents[1]); sys.path.append(r) if r not in sys.path else None
     import c36 as C
     rt=lambda t:math.sqrt(max(1-(1-t)**2,0.02)); A1,G0=C.A_FRONT,C.A_GAP0
     low=[(A1+C.CAP_L*t,C.BELLY-C.CAP_D*rt(t)) for t in [i/12 for i in range(13)]]+[(C.A_HOOD,C.BELLY-C.HOOD_D)]+[(C.A_HOOD+C.HOOD_L*t,C.BELLY-C.HOOD_D*(1-t**2.5)) for t in [i/24 for i in range(1,25)]]

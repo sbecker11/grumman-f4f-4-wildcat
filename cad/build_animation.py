@@ -4,6 +4,7 @@
 #   docs/gear-data/index.js       the list the page's dropdown offers: every geometry file in that folder
 #   docs/cad-animation.html       the page; ?gear=<id> picks a design
 # A design whose anim_data2.json is not here (it is large, and made by the sweep scripts) keeps the geometry it has.
+# The standard design is in cad/standard/.
 # To add a design: give its folder in cad/experiments/ a design.json, landmarks.json and anim_data2.json, and run this.
 import base64, json, pathlib, re, subprocess, sys
 CAD=pathlib.Path(__file__).resolve().parent; DOCS=CAD.parent/'docs'; V=CAD/'viewer'; PP=CAD/'photo_points'; GD=DOCS/'gear-data'; GD.mkdir(exist_ok=True)
@@ -22,7 +23,7 @@ def limit(g,data,lm):                                     # design.json's "up_st
         for l in lm['landmarks']:
             if 'worldK' in l: l['worldK'][n+1]=mix(l['worldK'][n],l['worldK'][n+1])
     return dict(data,N=len(P)-1,poses=P,sweep=S)
-for d in [CAD]+sorted((CAD/'experiments').iterdir()):
+for d in [CAD/'standard',CAD]+sorted((CAD/'experiments').iterdir()):   # the standard design, the parts ordered Dec 22 (this folder's own files), the experiments
     if not (d/'design.json').exists(): continue
     g=json.loads(read(d/'design.json')); data=d/'anim_data2.json'; lm=d/'landmarks.json' if d!=CAD else PP/'landmarks.json'
     if data.exists(): write(GD/(g['id']+'.js'),'// Gear geometry: '+g['name']+'. Made by cad/build_animation.py from '+str(d.relative_to(CAD.parent))+'/\nvar GEAR='+js(dict(g,landmarks=(L:=json.loads(read(lm))),data=limit(g,json.loads(read(data)),L)))+';\n')

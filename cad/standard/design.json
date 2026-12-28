@@ -1,25 +1,26 @@
 {
- "id": "cutaway-knee",
- "bench_sheet": "bench-sheets/cutaway-knee.pdf",
+ "id": "standard",
+ "bench_sheet": "bench-sheets/standard.pdf",
  "order": 1,
  "up_stop": 0.9975,
- "name": "Cutaway-matched design",
+ "name": "Standard design",
  "title": "Straight knee, matched to the real mechanism",
- "subtitle": "matched to the cutaway drawing",
+ "subtitle": "with retractable main landing gear",
  "intro": "Pivot positions follow the F4F cutaway drawing and a photo of a real FM-2 with its gear uncovered: sheaves high and outboard, on the kit backplate’s own outer sprockets, and a strut in two parts whose knee is straight when parked, so the airplane's weight puts no twist on the shafts and holds the knee shut. The lower struts gain the real gear's cross-pieces and belly flaps, which close the slot in the fuselage when the gear is up, and a fixed V-frame carries the front ends of the shafts. The motion starts on the ground with the oleo fully loaded, then lifting off as the oleo extends, then retracting into the fuselage. At every step every pair of solids was tested for overlap and the closest approach between parts was measured.",
  "parts": {
   "A": {
    "material": "1/16 in brass shaft, cross-pinned with 1/32 in steel music wire"
   },
   "AH": {
-   "material": "Not ordered yet; brass suggested, because resin would bend too much"
+   "material": "Metal, not ordered yet; a resin print is for testing the fit",
+   "note": "Resin would bend too much in use"
   },
   "H": {
    "material": "Steel music wire, 0.039 in; collars not chosen yet",
    "note": "A thin collar glued on each end keeps it in the hinge"
   },
   "OT": {
-   "material": "Brass suggested; new part, not ordered",
+   "material": "Metal, not ordered yet; a resin print is for testing the fit",
    "note": "Its flat end meets the drive crank arm’s square end when parked. The plug is glued into the cylinder",
    "dims": [
     [
@@ -49,10 +50,10 @@
   },
   "OP": {
    "material": "1/16 in tube on a 1/32 in steel wire core, printed resin foot",
-   "note": "The foot is the ordered part; the spring must be cut to 7.3 mm"
+   "note": "The foot is the same part as in the Dec 22 order; the spring must be cut to 7.3 mm"
   },
   "D4J1": {
-   "material": "New printed resin part (not ordered)",
+   "material": "Printed resin (next order)",
    "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
   },
   "D4": {
@@ -71,10 +72,10 @@
    "material": "Steel music wire, 0.039 in"
   },
   "KN": {
-   "material": "New printed resin part (not ordered)"
+   "material": "Printed resin (next order)"
   },
   "LT": {
-   "material": "New printed resin part (not ordered)"
+   "material": "Printed resin (next order)"
   },
   "HB": {
    "material": "Part from the Trumpeter kit"
@@ -98,21 +99,22 @@
    "material": "Part from the Trumpeter kit"
   },
   "keel_e7": {
-   "material": "Printed resin (Tough Resin, SLA)"
+   "material": "Printed resin (next order)"
   },
   "c36": {
    "material": "Part from the Trumpeter kit"
   },
   "D4J2": {
-   "material": "New printed resin part (not ordered)",
+   "material": "Printed resin (next order)",
    "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
   },
   "J1J2": {
-   "material": "New printed resin part (not ordered)",
+   "material": "Printed resin (next order)",
    "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
   },
   "DR": {
-   "material": "Not chosen yet (drawn as brass)"
+   "material": "Not chosen yet (drawn as brass)",
+   "note": "May give way to the two ordered gears and a toothed slider"
   },
   "CO": {
    "material": "Cord, 0.3 mm thick; type not chosen yet"
@@ -125,11 +127,11 @@
    "note": "A piece of the fuselage skin that rides on the lower struts: it closes the belly slot when the gear is up. Its hollow edge follows the tire’s well"
   },
   "GS": {
-   "material": "Printed in one piece with the lower struts (not ordered)",
+   "material": "Printed in one piece with the lower struts (next order)",
    "note": "Their curved edges follow the inside of the flap"
   },
   "truss": {
-   "material": "Not chosen yet (brass or steel rod, 1.2 mm)"
+   "material": "Metal, not ordered yet; a resin print is for testing the fit"
   }
  }
 }

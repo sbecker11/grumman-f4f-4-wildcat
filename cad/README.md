@@ -1,4 +1,8 @@
-# Printed parts for the photo-fitted gear, 1:32
+# CAD for the 1:32 retractable gear
+
+**The standard design is in [`standard/`](standard/README.md).** Its printed parts, for the next order, are in [`print/standard/`](print/standard/README.md), and its bench sheet is `print/bench-sheet-standard.pdf`. The files directly in this folder, and everything below, belong to the **earlier design whose parts were ordered on Dec 22, 2026**. It is kept as "Ordered parts (Dec 22)" on the 3D page.
+
+# The parts ordered Dec 22
 
 The gear is designed to match the real airplane at rest. The reference is US Navy photo **NH 97483**, a head-on shot of a parked F4F-3 (public domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grumman_F4F-3_Wildcat_front_view,_in_1942-1943_(NH_97483).jpg)). The patent's proportions are no longer used. Units in all files are **mm**. The wheel is a 25 in tire at 1:32 (0.781 in), 0.2 in wide.
 
@@ -119,7 +123,7 @@ There is no spine web (removed Dec 20): the sheave shafts A turn in the round bu
 
 **Pin A, drive rod to shaft (Dec 25):** glue alone would have to hold about 13 N·mm on only 0.8 mm of contact, so each drive rod is also pinned to its shaft. A 1/32" steel wire goes through the shaft 1.25 mm from its front end, runs along the drive rod's back face and is bent forward through a 1/32" hole 4.0 mm from A. The shafts are 1/16" **brass rod**, because music wire is too hard to drill. Nothing is soldered: the gears are fixed with slow epoxy, where the glue is under about a third of that stress. In the CAD the pin clears every other part by at least 1.2 mm in all 116 positions. Drill guide, patterns and steps: `print/drive-rod-template.pdf`.
 
-**Kit backplate photo (Dec 26):** the 3D page can lay a photo of the kit's own backplate over the front of the modelled one (**Kit backplate photo** button), at the size of the real part: 44.42 mm wide (calipers, just below the side stubs) x 45.79 mm tall. The modelled plate has the same size. Green rings mark where the design's sheave shafts pass through. The kit's outer sprockets (yellow dots) are about 15.6 mm off centre and 25.7 mm above the bottom edge; the cutaway-matched design puts its shafts through them, 0.64 mm up and out of centre. Made by `cad/plate_photo.py`.
+**Kit backplate photo (Dec 26):** the 3D page can lay a photo of the kit's own backplate over the front of the modelled one (**Kit backplate photo** button), at the size of the real part: 44.42 mm wide (calipers, just below the side stubs) x 45.79 mm tall. The modelled plate has the same size. Green rings mark where the design's sheave shafts pass through. The kit's outer sprockets (yellow dots) are about 15.6 mm off centre and 25.7 mm above the bottom edge; the standard design puts its shafts through them, 0.64 mm up and out of centre. Made by `cad/plate_photo.py`.
 
 **Lock pins (Dec 25):** the parked weight pushes both drive rods up, the way they fold, and the gears do not resist that because both legs move together. So each leg has a removable pin, a 0.039" wire pushed in from behind, parallel to the shafts, through the backplate and a #60 hole in the drive rod **15.0 mm from A**. A second pair of backplate holes takes the same two pins with the gear up, and serves as the up-stop.
 
@@ -161,7 +165,7 @@ These are the files that were ordered, except the last one. Sizes are the boundi
 
 **When the parts arrive:** `print/fit-test-checklist.pdf` (2 pages, from `fit_test_checklist.py`) covers checking, measuring and dry-fitting one leg first, with a full-size template for swinging it on a test block.
 
-The bench sheet is for the parts ordered on Dec 22 only. The cutaway-matched design has its own, `print/bench-sheet-cutaway-knee.pdf` (2 pages), made from the CAD by `experiments/cutaway-knee/bench_sheet.py`: run it again after any change to that design.
+That sheet is for the parts ordered on Dec 22 only. The standard design has its own, `print/bench-sheet-standard.pdf` (2 pages), made from the CAD by `standard/bench_sheet.py`: run it again after any change to that design.
 
 | File | Part | Qty | Size (mm) | After printing |
 |---|---|---|---|---|
@@ -220,7 +224,7 @@ More adjustments are expected once the built gear is fitted into the Trumpeter f
 
 - Making the shaft plate from styrene, and fitting the gears and springs.
 - A knob, crank or motor on the long sheave shaft, (the lock pins now hold the gear down and up).
-- Cutting the wheel wells and strut slots into the kit fuselage at the positions shown in the animation (`fus_mesh.py` builds the shell, wells and slots).
+- Fitting the finished gear into the kit. The kit's fuselage already has its wheel wells and slots, so nothing is cut; the model's wells and slots (`fus_mesh.py`) are an approximation of them. The fit is tried in the two fuselage halves before they are joined.
 - New assembly files: the STEP files in `assembly/` are from Dec 19 and show the old patent-based gear, not the ordered parts. The current motion is on the 3D page.
 
 ## Matching a photo by points (Dec 23)

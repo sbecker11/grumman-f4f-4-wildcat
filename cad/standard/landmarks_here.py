@@ -1,6 +1,6 @@
 # The model's photo points for this design (landmarks.json): the main design's points, moved with this design's own wheel and oleo foot.
 import json,math,pathlib,importlib.util,numpy as np
-here=pathlib.Path(__file__).resolve().parent; CAD=here.parents[1]
+here=pathlib.Path(__file__).resolve().parent; CAD=here.parent
 def L(p,n):
     s=importlib.util.spec_from_file_location(n,p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 M,N=L(CAD/'geom.py','m'),L(here/'geom.py','n'); t=math.radians(6); c,s=math.cos(t),math.sin(t); ZC=N.ZC

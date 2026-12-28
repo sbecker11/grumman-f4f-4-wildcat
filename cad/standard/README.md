@@ -1,6 +1,10 @@
-# Experiment: straight knee, matched to the real mechanism
+# The standard design: straight knee, shafts on the kit's sprockets
 
-Dec 26, 2026. The page opens with this design; the parts ordered Dec 22 are for the older one. Page: `docs/cad-animation.html?gear=cutaway-knee`.
+This is the design to build (standard since Dec 27, 2026). The 3D page opens with it. It replaces the design whose parts were ordered on Dec 22, called "the Dec 22 design" below, whose files are in `cad/`.
+
+- **Printed parts for the next order:** [`cad/print/standard/`](../print/standard/README.md), made by `export_print.py`
+- **Bench sheet:** `cad/print/bench-sheet-standard.pdf`, made by `bench_sheet.py`
+- **Linking the shafts with the ordered gears:** [`cad/experiments/gear-slider/`](../experiments/gear-slider/README.md)
 
 ## Sources
 
@@ -14,9 +18,9 @@ The drawing puts the wheel about 4 mm further forward than the model. The matche
 
 **Gear position slider:** `up_stop` in `design.json` sets where the slider ends, as a fraction of the fitted travel. At 0.9975 (now) the stowed tire, rounded shoulders included, is flush at the top (0.07 mm inside the skin) and bottom (0.13 mm outside). Its front and back are 1.8 mm inside, because the skin curves and the tire is flat. At 0.985 the front and back are nearly flush (0.2 mm inside) and the top and bottom stand 1.1 and 1.9 mm outside.
 
-## Compared with the main design
+## Compared with the Dec 22 design
 
-| | Main | This |
+| | Dec 22 | Standard |
 |---|---|---|
 | Rods and joints on the wheel-well edge | 8 of 116 positions | none |
 | Oleo travel | 3.55 mm | 4.66 mm |
@@ -49,14 +53,14 @@ The real lower and upper links also spread apart fore and aft toward the keel. H
 
 ## Checks
 
-116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.32 mm or more from the upper frame and 0.20 mm from the keel web's ears and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the main design). The keel web's ears and pins D3 still cross the belly skin, as in the main design, and need a notch.
+116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.32 mm or more from the upper frame and 0.20 mm from the keel web's ears and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the Dec 22 design). The keel web's ears and pins D3 cross the model's belly skin. The kit's fuselage has its own wells and slots, so whether they clear the ears is checked by trying the finished gear in the two halves before they are joined.
 
 ## Weak points
 
-- **New parts:** upper frames, lower tubes, knuckles, keel web, drive rods and oleo tops. Only the oleo feet carry over from the ordered set.
-- **Knuckle:** J2 to J3 is 4.2 mm (6.1 in the main design), so it is short of the real one.
+- **New parts:** upper frames, lower tubes, knuckles, keel web, drive rods and oleo tops. Only the oleo feet carry over from the Dec 22 set.
+- **Knuckle:** J2 to J3 is 4.2 mm (6.1 in the Dec 22 design), so it is short of the real one.
 - **Spring:** has to be cut to 7.3 mm. That makes it stiffer: about 1.8 N (180 g) per leg for full travel. A softer spring is needed for a light model.
-- **Cranking:** the peak lever is about 12 percent higher than the main design's.
+- **Cranking:** the peak lever is about 12 percent higher than the Dec 22 design's.
 - Strength was not analysed.
 
 ## Rebuild

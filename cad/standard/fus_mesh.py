@@ -14,7 +14,7 @@ SKIN=1.12; RZ=62*25.4/32/2; RX=44.42/2+SKIN
 # the section runs from 24 mm aft of the gear station to the back of the engine cowling (the kit side view's cowl-flap
 # trailing edge, 48.88 mm aft of the propeller hub tip), not past it
 import json as _j
-_A_COWL=[c for c in _j.load(open('../../kit_outline.json'))['cowl']][1][0]
+_A_COWL=[c for c in _j.load(open('../kit_outline.json'))['cowl']][1][0]
 Y_FRONT=-(AM.Y_AFT+AM.PLATE_T/2)-AM.GEAR_AFT+(79.1+AM.GEAR_AFT)-_A_COWL; Y_BACK=-L
 def oval(rx,rz): return cq.Workplane('XZ').center(0,ZC).ellipse(rx,rz).extrude((Y_FRONT-Y_BACK)/2,both=True).val().translate(V(0,(Y_FRONT+Y_BACK)/2,0))
 fus=AM.to_gear(oval(RX,RZ)); fus_in=AM.to_gear(oval(RX-SKIN,RZ-SKIN))
@@ -73,7 +73,7 @@ b64=lambda a:base64.b64encode(a.tobytes()).decode()
 out={}
 for n,s in (('fuselage',AM.to_air(shell)),('well_R',AM.to_air(cup)),('well_L',AM.to_air(cup.mirror('YZ')))):
     v,t=mesh(s); out[n]=dict(label=n,kind='fuselage' if n=='fuselage' else 'well',v=b64(v),t=b64(t),leg=False)
-import sys; sys.path.append('../..')   # c36.py is the main design's
+import sys; sys.path.append('..')   # c36.py is the main design's
 import c36 as C36   # kit part C36, the belly fairing (airplane coordinates, sockets for the keel web)
 v,t=mesh(C36.c36(C36.keel_air()).cut(AM.to_air(AM.frame(lib,AM.plate(DRILL_D))['truss'])))   # sockets for the keel web and the V-frame's foot
   out['c36']=dict(label='C36 belly fairing',kind='fairing',v=b64(v),t=b64(t),leg=False)

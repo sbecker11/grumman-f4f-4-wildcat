@@ -1,0 +1,145 @@
+[
+ {
+  "file": "upper_frame_aft",
+  "name": "Upper frame, aft",
+  "qty": 2,
+  "size_mm": [
+   28.2,
+   7.1,
+   1.9
+  ],
+  "vol_mm3": 63.7,
+  "material": "resin",
+  "drill": "3 x #60"
+ },
+ {
+  "file": "upper_frame_fore",
+  "name": "Upper frame, fore",
+  "qty": 2,
+  "size_mm": [
+   28.2,
+   7.1,
+   1.9
+  ],
+  "vol_mm3": 63.7,
+  "material": "resin",
+  "drill": "3 x #60"
+ },
+ {
+  "file": "lower_strut_aft",
+  "name": "Lower strut with belly flap rib, aft",
+  "qty": 2,
+  "size_mm": [
+   28.5,
+   7.5,
+   0.8
+  ],
+  "vol_mm3": 48.4,
+  "material": "resin",
+  "drill": "2 x #60"
+ },
+ {
+  "file": "lower_strut_fore",
+  "name": "Lower strut with belly flap rib, fore",
+  "qty": 2,
+  "size_mm": [
+   28.5,
+   6.9,
+   0.8
+  ],
+  "vol_mm3": 44.7,
+  "material": "resin",
+  "drill": "2 x #60"
+ },
+ {
+  "file": "wheel_knuckle",
+  "name": "Wheel knuckle",
+  "qty": 2,
+  "size_mm": [
+   12.3,
+   8.1,
+   4.9
+  ],
+  "vol_mm3": 78.8,
+  "material": "resin",
+  "drill": "3 x #60"
+ },
+ {
+  "file": "keel_web",
+  "name": "Keel web",
+  "qty": 1,
+  "size_mm": [
+   24.2,
+   11.2,
+   8.9
+  ],
+  "vol_mm3": 315.5,
+  "material": "resin",
+  "drill": "8 x #60, 1 x 1/32 in"
+ },
+ {
+  "file": "oleo_foot",
+  "name": "Oleo piston foot",
+  "qty": 2,
+  "size_mm": [
+   3.1,
+   2.2,
+   1.9
+  ],
+  "vol_mm3": 6.0,
+  "material": "resin",
+  "drill": "1 x #60"
+ },
+ {
+  "file": "drive_crank_arm",
+  "name": "Drive crank arm",
+  "qty": 2,
+  "size_mm": [
+   16.3,
+   4.9,
+   2.4
+  ],
+  "vol_mm3": 67.5,
+  "material": "resin to test the fit, metal to use",
+  "drill": "A #52, H #60"
+ },
+ {
+  "file": "oleo_square_top",
+  "name": "Oleo square top",
+  "qty": 2,
+  "size_mm": [
+   5.9,
+   4.1,
+   2.4
+  ],
+  "vol_mm3": 22.3,
+  "material": "resin to test the fit, metal to use",
+  "drill": "H #60"
+ },
+ {
+  "file": "keel_v_frame",
+  "name": "Keel V-frame",
+  "qty": 1,
+  "size_mm": [
+   35.0,
+   31.5,
+   2.3
+  ],
+  "vol_mm3": 130.9,
+  "material": "resin to test the fit, metal to use",
+  "drill": "2 x #52, 1 x 1/32 in"
+ },
+ {
+  "file": "gear_link_slider",
+  "name": "Gear link slider (trial)",
+  "qty": 1,
+  "size_mm": [
+   28.4,
+   9.0,
+   2.0
+  ],
+  "vol_mm3": 456.8,
+  "material": "resin, finest detail offered",
+  "drill": "none"
+ }
+]

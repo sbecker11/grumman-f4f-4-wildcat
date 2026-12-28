@@ -1616,6 +1616,7 @@ document.addEventListener('change',async e=>{const t=e.target;
       if(gearNow===g){if(!store(FILE_KEY,JSON.stringify(g)))store(FILE_KEY,null)}else{fileGear=old&&old!==g?old:null;const m=el('vstatus').textContent;fillGears(gearNow?gearNow.id:'');setStatus(m,true)}}
     catch(x){setStatus('Could not load '+f.name+': '+(x instanceof SyntaxError?'it is not a gear geometry file':x.message),true)}}});
 function startViewer(){let want=new URLSearchParams(location.search).get('gear')||(readState()||{}).gear;
+  if(want==='cutaway-knee')want='standard';   // its name until Dec 27: old links and saved views
   if(want!=='file'&&!gearFiles.some(g=>g.id===want))want=gearFiles.length?gearFiles[0].id:'';
   if(want)loadGear(want);else setStatus('No gear geometry files were found in docs/gear-data.',true)}
 try{fileGear=JSON.parse(store(FILE_KEY))}catch(_){}
