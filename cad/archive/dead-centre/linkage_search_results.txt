@@ -1,0 +1,60 @@
+Dec 26 2026: linkage search results (2D model, not yet checked with solids). Units mm, gear plane.
+Build: g++ -O3 -march=native -ffast-math linkage_search.cpp ; base=1 prints the current design.
+
+=== A: most oleo travel, knees 1.2 mm apart
+best f -4.5714 viol 0.2245 stage 2
+x 17.759348 -18.416937 15.356818 4.571420 -5.752374 -3.899322 20.839972 -49.220899 1.910943 -44.137583 5.639548 -50.242667
+ok 1 T 4.571 A(17.759,-18.417) R 15.357 L 20.172 lean 5.71 Y4 19.600 J2arm 26.609 J1J2 8.819 Y3 24.790 AX 6.022 D4(1.911,-44.138) D3(5.640,-50.243) crank 156.9
+ J1 20.8400 -49.2209 shift 0.29  J2 25.2964 -56.8317 shift 1.50  J3 27.1533 -62.5604 shift 1.40 p2 -5.75237 10.82159 p3 -3.89932 5.09165
+  oleo x-min                   0.600 @214
+  rod/hinge x-min              1.335 @206
+  upper frame x-min            6.852 @322
+  well opening clearance       0.150 @285 F
+  belly-slot end clearance     0.350 @23
+  rod/oleo top to skin         0.252 @322
+  wheel to skin/wall           0.325 @316
+  wheel-lower tube             0.259 @44
+  wheel-upper frame            2.400 @44
+  wheel-oleo                   7.775 @322
+  wheel-keel ear               8.022 @322
+  oleo-knuckle web             5.232 @322
+  oleo-pin J2                  6.206 @322
+  rod-pin J2                   2.254 @322
+  J3 boss-upper frame          1.121 @322
+  lower tube-D4 boss           4.173 @322
+  pin J1-knuckle plate         5.924 @322
+  pin J1-knuckle web           5.957 @322
+  J1 foot-rod                  8.662 @290
+  A hub-oleo                   5.816 @290
+  rod-knuckle web              7.284 @322
+  rod-wheel                    4.241 @322
+  knee end leverage            0.453 @253
+
+=== B: knees kept 2.3 mm apart
+best f -3.7314 viol 0.2574 stage 2
+x 18.204993 -19.167848 15.342039 3.731351 -5.519651 -3.866268 21.283523 -49.956361 1.636743 -44.360513 5.398771 -49.402260
+ok 1 T 3.731 A(18.205,-19.168) R 15.342 L 19.331 lean 5.71 Y4 20.428 J2arm 26.961 J1J2 8.099 Y3 25.005 AX 5.097 D4(1.637,-44.361) D3(5.399,-49.402) crank 159.0
+ J1 21.2835 -49.9564 shift 1.09  J2 25.5291 -56.8530 shift 1.50  J3 27.1857 -61.6737 shift 0.80 p2 -5.51965 10.80013 p3 -3.86627 5.97827
+  oleo x-min                   1.147 @217
+  rod/hinge x-min              1.796 @207
+  upper frame x-min            7.676 @327
+  well opening clearance       0.146 @285 F
+  belly-slot end clearance     0.329 @23
+  rod/oleo top to skin         0.250 @327
+  wheel to skin/wall           0.352 @320
+  wheel-lower tube             0.226 @4
+  wheel-upper frame            2.179 @4
+  wheel-oleo                   7.113 @327
+  wheel-keel ear               8.146 @327
+  oleo-knuckle web             4.705 @327
+  oleo-pin J2                  5.595 @327
+  rod-pin J2                   1.845 @324
+  J3 boss-upper frame          0.833 @327
+  lower tube-D4 boss           3.858 @327
+  pin J1-knuckle plate         5.408 @327
+  pin J1-knuckle web           5.385 @327
+  J1 foot-rod                  7.774 @291
+  A hub-oleo                   5.427 @291
+  rod-knuckle web              5.812 @327
+  rod-wheel                    3.452 @327
+  knee end leverage            0.411 @257
