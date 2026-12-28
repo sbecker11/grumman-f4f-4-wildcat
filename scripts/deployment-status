@@ -1,86 +1,99 @@
 #!/usr/bin/env bash
-# deployment-status: report which commit GitHub Pages has deployed, and when.
+# deployment-status: is GitHub Pages serving your latest commit?
 #
 # Usage (from anywhere inside the repo):
 #   scripts/deployment-status            # one report
-#   scripts/deployment-status --watch    # re-check every 15 s until the deploy matches your local HEAD
+#   scripts/deployment-status --watch    # wait until it is, then stop (exit 0)
 #
-# Uses the GitHub CLI (gh) when it is installed and signed in; otherwise falls back to
-# GitHub's public REST API with curl (fine for public repos, limited to 60 requests/hour).
-# Needs python3 to read the JSON.
+# --watch stops by itself in every case:
+#   exit 0  the deploy of your local HEAD finished, and the live site serves its files
+#   exit 1  the deploy failed, HEAD has not been pushed, or 15 minutes went by
+#   exit 3  GitHub could not be reached
+#
+# Uses the GitHub CLI (gh) when it is installed and signed in; otherwise GitHub's public API with curl
+# (60 requests an hour, so it then checks less often). Needs python3 to read the JSON.
 
-set -euo pipefail
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
-cd "$(git rev-parse --show-toplevel)"
-
-remote=$(git remote get-url origin)
+LIMIT=900                                                     # seconds before giving up
+remote=$(git remote get-url origin) || exit 1
 slug=$(printf '%s\n' "$remote" | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##')
-owner=${slug%%/*}
-repo=${slug##*/}
+owner=${slug%%/*}; repo=${slug##*/}
 pages_url="https://${owner}.github.io/${repo}/"
+head=$(git rev-parse HEAD); short=${head:0:7}
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then GH=1; every=10; else GH=0; every=25; fi
 
-api() {  # api <path>  ->  JSON on stdout; stops with a message if GitHub can't be reached
-  local out
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    out=$(gh api "$1" 2>&1) || { echo "deployment-status: gh api $1 failed: $out" >&2; exit 3; }
-  else
-    out=$(curl -fsS -H "Accept: application/vnd.github+json" "https://api.github.com/$1" 2>&1) \
-      || { echo "deployment-status: GitHub API request failed ($1): $out" >&2
-           echo "  (unauthenticated calls are limited to 60/hour; installing and signing in to gh avoids that)" >&2; exit 3; }
-  fi
-  printf '%s' "$out"
+api() {  # api <path>  ->  JSON on stdout
+  if [ "$GH" = 1 ]; then gh api "$1" 2>/dev/null
+  else curl -fsS -m 20 -H "Accept: application/vnd.github+json" "https://api.github.com/$1" 2>/dev/null; fi
 }
 
-json() {  # json <python expression on d>  (reads JSON from stdin)
-  python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"
+# One line: <status> <conclusion> <run id> <seconds since it began>, for the Pages run of this commit; "none" before GitHub starts one
+run_state() {
+  api "repos/$slug/actions/runs?head_sha=$head&per_page=20" | python3 -c '
+import json, sys, datetime as t
+try: runs = json.load(sys.stdin)["workflow_runs"]
+except Exception: print("unreachable"); sys.exit()
+r = next((r for r in runs if "pages" in r["name"].lower()), None)
+if not r: print("none")
+else:
+    f = lambda s: t.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    end = f(r["updated_at"]) if r["status"] == "completed" else t.datetime.now(t.timezone.utc)
+    print(r["status"], r["conclusion"] or "-", r["id"], int((end - f(r["created_at"])).total_seconds()))'
 }
 
-local_time() {  # ISO-8601 UTC -> local time
-  python3 -c "import sys,datetime as t; print(t.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00')).astimezone().strftime('%Y-%m-%d %H:%M:%S %Z'))" "$1"
+# What GitHub is busy with, such as "build: Checkout, 95 s"
+stage() {
+  api "repos/$slug/actions/runs/$1/jobs" | python3 -c '
+import json, sys, datetime as t
+try: jobs = json.load(sys.stdin)["jobs"]
+except Exception: sys.exit()
+now = t.datetime.now(t.timezone.utc); age = lambda s: int((now - t.datetime.fromisoformat(s.replace("Z", "+00:00"))).total_seconds())
+for j in jobs:
+    if j["status"] == "completed" or j["name"].startswith("report"): continue
+    s = next((s for s in j["steps"] if s["status"] == "in_progress"), None)
+    print("%s: %s, %d s" % (j["name"], s["name"], age(s["started_at"])) if s and s["started_at"] else "%s: waiting for a GitHub machine, %d s" % (j["name"], age(j["created_at"]))); break'
 }
 
-report() {
-  local dep id sha created state status_time commit cdate msg head ahead
-  dep=$(api "repos/$owner/$repo/deployments?environment=github-pages&per_page=1") || exit 3
-  if [ "$(printf '%s' "$dep" | json 'len(d)')" = "0" ]; then
-    echo "No GitHub Pages deployments yet for $owner/$repo."
-    echo "Turn Pages on: Settings > Pages > Deploy from a branch > main / docs"
-    return 2
-  fi
-  id=$(printf '%s' "$dep"      | json 'd[0]["id"]')
-  sha=$(printf '%s' "$dep"     | json 'd[0]["sha"]')
-  created=$(printf '%s' "$dep" | json 'd[0]["created_at"]')
-
-  local statuses
-  statuses=$(api "repos/$owner/$repo/deployments/$id/statuses?per_page=1") || exit 3
-  state=$(printf '%s' "$statuses"       | json 'd[0]["state"] if d else "pending"')
-  status_time=$(printf '%s' "$statuses" | json 'd[0]["created_at"] if d else ""')
-
-  commit=$(api "repos/$owner/$repo/commits/$sha") || exit 3
-  cdate=$(printf '%s' "$commit" | json 'd["commit"]["committer"]["date"]')
-  msg=$(printf '%s' "$commit"   | json 'd["commit"]["message"].splitlines()[0]')
-
-  echo "Site:        $pages_url"
-  echo "Deploy:      $state${status_time:+ at $(local_time "$status_time")}"
-  echo "Commit:      ${sha:0:7}  $msg"
-  echo "Committed:   $(local_time "$cdate")"
-  echo "Started:     $(local_time "$created")"
-
-  head=$(git rev-parse HEAD)
-  if [ "$sha" = "$head" ]; then
-    echo "Local HEAD:  ${head:0:7}  (matches: the site is up to date)"
-    [ "$state" = "success" ] && return 0 || return 1
-  elif git merge-base --is-ancestor "$sha" "$head" 2>/dev/null; then
-    ahead=$(git rev-list --count "$sha..$head")
-    echo "Local HEAD:  ${head:0:7}  ($ahead commit(s) newer than the site; push, then wait for the deploy)"
-  else
-    echo "Local HEAD:  ${head:0:7}  (the deployed commit isn't in your local history; try git fetch)"
-  fi
-  return 1
+# Does the live site serve this commit's copy of the docs/ file that changed last?  0 yes, 1 not yet, 2 cannot tell
+live() {
+  local c f want got
+  c=$(git log -1 --format=%H -- docs); f=$(git diff-tree -r --root --no-commit-id --diff-filter=AM --name-only "$c" -- docs | grep -E '\.(js|css|html)$' | head -1)
+  [ -n "$f" ] || return 2
+  want=$(git rev-parse "HEAD:$f"); got=$(curl -fsS -m 20 "${pages_url}${f#docs/}?v=$short$RANDOM" 2>/dev/null | git hash-object --stdin) || return 2
+  [ "$want" = "$got" ]
 }
 
-if [ "${1:-}" = "--watch" ]; then
-  until report; do echo "... checking again in 15 s (Ctrl-C to stop)"; echo; sleep 15; done
-else
-  report || true
-fi
+git fetch -q origin 2>/dev/null
+pushed() { git merge-base --is-ancestor "$head" "@{upstream}" 2>/dev/null; }
+echo "Commit:  $short  $(git log -1 --format=%s)"
+echo "Site:    $pages_url"
+pushed || { echo "Not pushed yet. Run: git push origin main"; exit 1; }
+
+began=$SECONDS; misses=0
+while :; do
+  read -r status result id secs <<<"$(run_state)"
+  case "$status" in
+    completed)
+      if [ "$result" = success ]; then
+        echo "Deploy:  finished in $secs s"
+        for try in 1 2 3 4 5 6; do
+          live; case $? in
+            0) echo "Live:    confirmed, the site is serving $short"; exit 0;;
+            2) echo "Live:    GitHub reports success (the site itself could not be compared)"; exit 0;;
+          esac
+          [ "${1:-}" = "--watch" ] || break
+          sleep 5
+        done
+        echo "Live:    deployed, but a cached copy is still being served. Reload with Cmd+Shift+R in a few minutes"; exit 0
+      fi
+      echo "Deploy:  $result. See https://github.com/$slug/actions/runs/$id"; exit 1;;
+    unreachable) misses=$((misses+1)); echo "Could not reach GitHub's API (try $misses of 4)"; [ $misses -lt 4 ] || exit 3;;
+    none) echo "Deploy:  GitHub has not started it yet";;
+    *) misses=0; echo "Deploy:  $status after $secs s$(s=$(stage "$id"); [ -n "$s" ] && echo "  ($s)")";;
+  esac
+  [ "${1:-}" = "--watch" ] || exit 1
+  if [ $((SECONDS-began)) -ge $LIMIT ]; then echo "Still not deployed after $((LIMIT/60)) minutes, so I stopped. See https://github.com/$slug/actions"; exit 1; fi
+  sleep $every
+done
