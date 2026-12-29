@@ -186,7 +186,10 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 
 
 /* gear geometry dropdown */
-.uxrow{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.uxrow[hidden]{display:none}.uxrow .seg{display:flex}.uxrow .seg button{flex:1}.uxrow p{margin:7px 0 0}.uxrow p:empty{display:none}
+.uxrow{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.uxrow[hidden]{display:none}.uxrow .seg{display:flex}.uxrow .seg button{flex:1}.uxrow p{margin:7px 0 0}.uxrow #uxbox>button{margin-top:9px;width:100%}
+#uxrecs{margin-top:8px}#uxrecs[hidden]{display:none}#uxrecs ul{list-style:none;margin:0;padding:0;max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}#uxrecs li+li{border-top:1px solid var(--line)}
+#uxrecs li button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;padding:7px 10px;font-weight:500;text-align:left}#uxrecs li span{white-space:nowrap;font-variant-numeric:tabular-nums}#uxrecs .uxdo{display:flex;gap:8px;margin-top:8px}#uxrecs .uxdo button{flex:1}
+.uxrow p:empty{display:none}
 .gearpick{display:grid;gap:5px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}.gearpick label{font-weight:700}.gearpick select{font:inherit;font-weight:600;width:100%;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.gearpick .k{overflow-wrap:anywhere}
 button[hidden],[data-needs][hidden]{display:none!important}
 /* play and pause beside the gear position slider */

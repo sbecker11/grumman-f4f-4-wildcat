@@ -66,9 +66,9 @@ function linkButton(s){const b=mk('button','Copy replay link',async()=>{let t='T
 // ---- replay: opens from a link with #replay=... Long pauses are cut to one second
 let play=null;const CUT=3000;
 function mmss(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+two(s%60)}
-async function openReplay(){const m=/^#replay=([\w-]+)$/.exec(location.hash);if(!m)return;let s;try{s=JSON.parse(new TextDecoder().decode(await pipe(un64(m[1]),new DecompressionStream('deflate-raw'))));
+async function openReplay(own){const m=/^#replay=([\w-]+)$/.exec(location.hash);if(!own&&!m)return;let s=own;try{if(!own)s=JSON.parse(new TextDecoder().decode(await pipe(un64(m[1]),new DecompressionStream('deflate-raw'))));
     const ok=x=>Array.isArray(x)&&Number.isFinite(x[0])&&x[0]>=0&&x[0]<864e5;if(!Array.isArray(s.ev)||!Array.isArray(s.track)||!s.ev.every(e=>ok(e)&&typeof e[1]==='string'&&typeof e[2]==='string')||!s.track.every(e=>ok(e)&&e[1]&&typeof e[1]==='object'))throw Error('not a session')}
-  catch(e){bar();pill.append(mk('span','This replay link is damaged or was cut short.'),mk('button','Close',endReplay));return}
+  catch(e){bar();pill.append(mk('span',own?'This recording cannot be played.':'This replay link is damaged or was cut short.'),mk('button','Close',endReplay));return}
   if(on)flip(false);if(play)endReplay(true);window.f4fReplaying=true;
   const at=[...new Set([0,...s.ev.map(e=>e[0]),...s.track.map(e=>e[0])])].sort((a,b)=>a-b),map=[[0,0]];let T=0;for(let i=1;i<at.length;i++){const g=at[i]-at[i-1];T+=g>CUT&&!moving(s,at[i-1])?1000:g;map.push([at[i],T])}
   play={s,map,len:T+800,t:0,run:false,i:0,e:0,now:{},last:0,before:null,busy:false};replayBar();
@@ -94,7 +94,7 @@ function endReplay(keep){const P=play;play=null;window.f4fReplaying=false;if(P&&
 function bar(){if(!pill){pill=mk('div');pill.id='uxbar';pill.setAttribute('role','region');pill.setAttribute('aria-label','UX recording');document.body.append(pill)}pill.textContent=''}
 function replayBar(){const P=play;bar();const end=P.t>=P.len,r=mk('input');r.id='uxt';r.type='range';r.min=0;r.max=P.len;r.step=50;r.value=P.t;r.setAttribute('aria-label','Place in the replay');r.addEventListener('input',()=>{const w=P.run;seek(+r.value);P.run=w&&P.t<P.len});
   const c=mk('span',mmss(P.t)+' / '+mmss(P.len)),a=mk('p',P.say||'');c.id='uxc';a.id='uxa';const when=new Date(P.s.start);pill.append(mk('b','Replay'),mk('span',isNaN(when)?'':when.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})),mk('button',P.run?'Pause':end?'Play again':'Play',()=>{if(end)seek(0);P.run=!P.run;P.last=performance.now();replayBar()}),r,c,mk('button','Close',endReplay),a)}
-addEventListener('hashchange',openReplay);
+addEventListener('hashchange',()=>openReplay());
 // ---- the small bar at the bottom left: says that it records, and asks one question at the end
 const css=document.createElement('style');css.textContent='#uxbar{position:fixed;left:10px;bottom:10px;z-index:50;display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;max-width:min(430px,calc(100vw - 20px));padding:4px 8px;border-radius:9px;background:#1c1d22;color:#fff;font:12px/1.35 system-ui,sans-serif;box-shadow:0 2px 10px #0005}#uxbar button,#uxbar a{font:inherit;color:#fff;background:#3a3d46;border:0;border-radius:6px;padding:3px 8px;cursor:pointer;text-decoration:none}#uxbar button:hover,#uxbar a:hover{background:#555a66}#uxbar :focus-visible{outline:2px solid #ffe14d}#uxbar i{width:9px;height:9px;border-radius:50%;background:#ff5a4f}#uxbar p{margin:0;flex-basis:100%}#uxbar textarea{flex-basis:100%;font:inherit;border-radius:6px;border:0;padding:5px 7px;height:46px}#uxbar button[aria-pressed=true]{background:#1f63c6}#uxt{width:150px;accent-color:#ffe14d}#uxa:empty{display:none}.uxmark{position:fixed;z-index:49;pointer-events:none;border:3px solid #ffe14d;box-shadow:0 0 0 2px #0008;animation:uxm .9s ease-out forwards}@keyframes uxm{to{opacity:0;transform:scale(1.25)}}@media print{#uxbar{display:none}}';document.head.append(css);
 const mk=(t,x,f)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(f)e.addEventListener('click',f);return e};
@@ -104,10 +104,21 @@ function show(){if(play)return;if(!pill)bar();
   if(on){const c=mk('span','Recording on this device · '),k=mk('b',(S?S.ev.length:0)+' actions');k.id='uxn';c.append(k);pill.append(mk('i'),c,mk('button','Finish',ask),mk('button','Stop recording',()=>flip(false)))}
   else{if(done)pill.append(mk('span','Session saved as a file'),linkButton(done));pill.append(mk('button','Start recording',()=>flip(true)),report())}}
 const report=()=>{const a=mk('a','Report');a.href='ux-report.html';return a};
-function keep(){look();save();if(S&&S.ev.length){done=S;saveFile(S);when=`Recorded ${dt(S.start)} · ${mmss(performance.now()-t0)} long · ${S.ev.length} action${S.ev.length===1?'':'s'}`}else when='Nothing was recorded'}
-function flip(v){if(v){done=null;if(play)endReplay(true)}else keep();on=v;S=null;asking=false;if(v){begin();when='Recording since '+dt(S.start)}if(pill)pill.textContent='';show();panel()}
+function keep(){look();if(S&&S.ev.length){S.len=Math.round(performance.now()-t0);dirty=true}save();if(S&&S.ev.length){done=S;saveFile(S);when=`Recorded ${dt(S.start)} · ${mmss(S.len)} long · ${S.ev.length} action${S.ev.length===1?'':'s'}`}else when='Nothing was recorded'}
+function flip(v){if(v){done=null;if(play)endReplay(true)}else keep();on=v;S=null;asking=false;if(v){begin();when='Recording since '+dt(S.start)}if(pill)pill.textContent='';show();panel();list()}
 // the button in the page's panel, which the viewer draws anew for each gear design
-function panel(){const g=$('uxrec');if(!g)return;g.hidden=false;$('uxstart').setAttribute('aria-pressed',on);$('uxstop').setAttribute('aria-pressed',!on);const p=$('uxwhen');if(p.textContent!==when)p.textContent=when}
+function panel(){const g=$('uxrec');if(!g)return;g.hidden=false;$('uxstart').setAttribute('aria-pressed',on);$('uxstop').setAttribute('aria-pressed',!on);const p=$('uxwhen');if(p.textContent!==when)p.textContent=when;if(!$('uxbox').firstChild||listOn!==on)list()}
+// ---- the recordings kept in this browser: shown or hidden, and the chosen one played or deleted
+let open=false,chosen=null,listOn=null;
+const length=s=>s.len>0?s.len:Math.max(0,...s.ev.map(e=>e[0]),...(s.track||[]).map(e=>e[0]));
+function list(focus){const box=$('uxbox');if(!box)return;listOn=on;const L=all().filter(s=>!(S&&s.id===S.id)&&Array.isArray(s.ev)&&!isNaN(Date.parse(s.start))).sort((a,b)=>a.start<b.start?1:-1),c=L.find(s=>s.id===chosen)||null,y=box.querySelector('ul')?box.querySelector('ul').scrollTop:0;box.textContent='';if(!c)chosen=null;
+  const t=mk('button',`${open?'Hide':'Show'} recordings (${L.length})`,()=>{open=!open;list('t')}),d=mk('div');t.setAttribute('aria-expanded',open);t.setAttribute('aria-controls','uxrecs');d.id='uxrecs';d.hidden=!open;box.append(t,d);
+  if(!L.length)d.append(mk('p','No recordings in this browser yet.'));
+  else{const u=mk('ul');for(const s of L){const b=mk('button',null,()=>{chosen=chosen===s.id?null:s.id;list('c'+s.id)}),li=mk('li');b.setAttribute('aria-pressed',s.id===chosen);b.append(mk('span',new Date(s.start).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})),mk('span',`${mmss(length(s))} · ${s.ev.length} action${s.ev.length===1?'':'s'}`));b.dataset.id='c'+s.id;li.append(b);u.append(li)}
+    const can=!!(c&&c.track&&c.track.length),p=mk('button','Play',()=>openReplay(c)),x=mk('button','Delete',()=>{if(x.dataset.sure){put(KEY,JSON.stringify(all().filter(s=>s.id!==c.id)));if(done&&done.id===c.id){done=null;if(pill&&!play&&!on)show()}chosen=null;when='';list('t');return}x.dataset.sure=1;x.textContent='Delete for good?';setTimeout(()=>{delete x.dataset.sure;x.textContent='Delete'},4000)}),w=mk('div');w.className='uxdo';
+    p.disabled=!can||on;p.title=!c?'Choose a recording first':on?'Stop recording first':can?'':'Recorded before replays existed, so it cannot be played';x.disabled=!c;x.title=c?'':'Choose a recording first';w.append(p,x);d.append(u,w);u.scrollTop=y}
+  const f=focus==='t'?t:focus?[...box.querySelectorAll('li button')].find(b=>b.dataset.id===focus):null;if(f)f.focus({preventScroll:true})}
+addEventListener('storage',e=>{if(e.key===KEY)list()});
 let when='';                                                     // the line under Start and Stop: when this session was recorded
 const dt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'medium'});
 setInterval(panel,400);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uxstart,#uxstop');if(b&&(b.id==='uxstart')!==on)flip(!on)});
