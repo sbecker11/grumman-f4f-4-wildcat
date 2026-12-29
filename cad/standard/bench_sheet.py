@@ -1,6 +1,6 @@
 # The bench sheet for this design: cad/print/bench-sheet-standard.pdf (2 pages, US Letter, print at 100%).
 # Every size and position is read from this folder's CAD code, so run it again after a change:  python3 bench_sheet.py
-# Needs cadquery and Google Chrome.
+# Needs cadquery and Google Chrome, and for the step links: pypdf pypdfium2 reportlab qrcode
 import math, json, base64, subprocess, pathlib, sys, os
 here=pathlib.Path(__file__).resolve().parent; os.chdir(here); CAD=here.parent
 import geom as G, parts2 as P, assy2 as AM
@@ -114,5 +114,6 @@ for n in ('Drive crank arm','Oleo square top','Oleo cylinder','Oleo piston','Fra
 out=CAD/'print'/'bench-sheet-standard.pdf'; out.parent.mkdir(exist_ok=True); tmp=pathlib.Path('/tmp/bench-sheet.html'); tmp.write_text(html,encoding='utf-8')
 chrome=next(c for c in ('/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if os.path.exists(c))
 subprocess.run([chrome,'--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--user-data-dir=/tmp/bench-chrome',f'--print-to-pdf={out}',tmp.as_uri()],check=True,stderr=subprocess.DEVNULL)
+sys.path.insert(0,str(CAD)); import step_links; step_links.stamp('standard')   # each step links to its 3D view, and a QR code
 web=CAD.parent/'docs/bench-sheets/standard.pdf'; web.parent.mkdir(exist_ok=True); web.write_bytes(out.read_bytes())   # the copy the 3D page links to
 print('wrote',out.relative_to(CAD.parent),'holes: %.2f each side, front %.2f, back %.2f; shaft %.2f'%(X,front,back,shaft))

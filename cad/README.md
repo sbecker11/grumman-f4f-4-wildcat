@@ -163,6 +163,8 @@ These are the files that were ordered, except the last one. Sizes are the boundi
 
 **At the bench:** `print/bench-sheet.pdf` is a one-page printout of the drill sizes, wire lengths, pin order, backplate drilling drawing (full size) and assembly steps. Print it at 100%.
 
+**Steps in 3D:** both bench sheets link each assembly step to its 3D view, on screen and by a QR code. The steps and their views are in `build_steps.json`; `step_links.py` adds them to the sheets and to the main README's table.
+
 **When the parts arrive:** `print/fit-test-checklist.pdf` (2 pages, from `fit_test_checklist.py`) covers checking, measuring and dry-fitting one leg first, with a full-size template for swinging it on a test block.
 
 That sheet is for the parts ordered on Dec 22 only. The standard design has its own, `print/bench-sheet-standard.pdf` (2 pages), made from the CAD by `standard/bench_sheet.py`: run it again after any change to that design.

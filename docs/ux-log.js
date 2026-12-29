@@ -3,7 +3,7 @@
 // Never recorded: typed text, file names, mouse movement. ux-report.html reads the recordings, scores them and exports them to a file.
 // One session: {id,start,build,design,w,h,touch,controls:[names],ev:[[ms since start,type,target,detail],...],rating,note}
 (()=>{'use strict';
-const BUILD='1708b80',KEY='f4fUx',ON='f4fUxOn',MAX=2e6,q=new URLSearchParams(location.search).get('ux'),home=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const BUILD='5253bab',KEY='f4fUx',ON='f4fUxOn',MAX=2e6,q=new URLSearchParams(location.search).get('ux'),home=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(_){return false}},$=i=>document.getElementById(i);
 if(q==='1'||q==='0')put(ON,q);
 let on=q==='1'||(q!=='0'&&(get(ON)??(home?'1':'0'))==='1');
@@ -14,7 +14,7 @@ function save(){if(!dirty||!S||!S.ev.length)return;dirty=false;const a=all().fil
 function add(type,target,detail){if(!on)return null;if(!S)begin();const e=[Math.round(performance.now()-t0),type,target];if(detail!==undefined)e.push(detail);S.ev.push(e);dirty=true;show();return e}
 function begin(){t0=performance.now();S={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:new Date().toISOString(),build:BUILD,design:($('gearsel')||{}).value||'',w:innerWidth,h:innerHeight,touch:matchMedia('(pointer: coarse)').matches,controls:[],ev:[]}}
 // ---- names for the things people use
-const FIX={vlink:'Copy link to this view',vtx:'Hide or show the title',pinbp:'Photo pinned to',pos:'Gear position',spd:'Animation speed',gearsel:'Gear geometry',photosel:'Match a photo',cv:'3D view',pvcv:'Part viewer',vresize:'3D view height'},HIT='button,a,select,input,textarea,label,summary,[role=button],canvas,#vresize,circle,.pp-mk,.pp-ov';
+const FIX={vlink2:'Copy link (on the 3D view)',vlink:'Copy link to this view',vtx:'Hide or show the title',pinbp:'Photo pinned to',pos:'Gear position',spd:'Animation speed',gearsel:'Gear geometry',photosel:'Match a photo',cv:'3D view',pvcv:'Part viewer',vresize:'3D view height'},HIT='button,a,select,input,textarea,label,summary,[role=button],canvas,#vresize,circle,.pp-mk,.pp-ov';
 const clean=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,60);
 function name(el){const c=el.closest(HIT);if(!c)return null;if(c.id&&FIX[c.id])return FIX[c.id];if(c.classList.contains('plrow'))return'Parts list: '+clean((c.querySelector('b')||c).textContent);if(c.classList.contains('rodlbl'))return'Part label: '+clean(c.textContent);
   if(c.closest('.pp-ov,.pp-mk,#lmov'))return'Match point';if(c.classList.contains('ptrow'))return'Points: '+clean((c.querySelector('.ptn')||c).textContent);

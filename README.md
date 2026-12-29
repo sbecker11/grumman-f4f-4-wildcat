@@ -38,6 +38,29 @@ Sizes, sources, checks and weak points: [`cad/standard/README.md`](cad/standard/
 
 **The parts ordered on Dec 22** are for the earlier design, which is kept: choose **Ordered parts (Dec 22)** on the [3D page](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current). Its files are in `cad/`, with its own [bench sheet](cad/print/bench-sheet.pdf) and a [fit-test checklist](cad/print/fit-test-checklist.pdf). Those parts will show whether the gaps and holes work in real resin before the next order goes in.
 
+### Build steps in 3D
+
+Each step of the bench sheets, opened in the 3D page with its part close up. The sheets link to the same views: click a step, or scan the code on the printed page.
+
+<!-- steps: made by cad/step_links.py -->
+
+| Step | Ordered parts (Dec 22) | Standard design |
+|---|---|---|
+| 1 | [Oleo](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=OP&focus=1) | [Oleo](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=OP&focus=1) |
+| 2 | [Knuckle and frames](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=KN&focus=1) | [Wheel knuckle and upper frames](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=KN&focus=1) |
+| 3 | [Oleo to frames](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=J1&focus=1) | [Oleo to frames](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=J1&focus=1) |
+| 4 | [Lower links](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=LT&focus=1) | [Lower struts](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=LT&focus=1) |
+| 5 | [Keel web](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=~F.keel_e7&focus=1) | [Keel web](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=~F.keel_e7&focus=1) |
+| 6 | [Drive rod](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=AH&focus=1) | [Drive crank arm](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=AH&focus=1) |
+| 7 | [Backplate](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=~F.plate_aft&focus=1) | [Backplane](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=~F.plate_aft&focus=1) |
+| 8 | [Wheel](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=WH&focus=1) | [Keel V-frame](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=~F.truss&focus=1) |
+| 9 | [Gears](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=GR&focus=1) | [Swing the leg by hand](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&play=1&view=iso&hide=rodnm,kiton) |
+| 10 | [Lock pins](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=current&pos=0&view=iso&sel=LP&focus=1) | [Wheel](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=WH&focus=1) |
+| 11 |  | [Shaft gears and gear link slider](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&pos=0&view=iso&sel=GL&focus=1) |
+| 12 |  | [Belly flaps](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?gear=standard&view=iso&sel=FL&pos=1&focus=1) |
+
+<!-- /steps -->
+
 ## What the design follows
 
 - **Cutaway drawing:** [Grumman F4F Wildcat, in ww2aircraft.net's Aircraft Cutaways album](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/). The pivot positions are keyed to it. The page names no artist, so it is linked here and not copied.
@@ -137,7 +160,7 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 
 ## Sharing a view
 
-**Copy link to this view**, at the bottom of the right-hand panel, copies an address that opens the 3D page the same way: `gear`, `pos` (0 on the ground to 1 retracted), `play`, `speed`, `sel` and `leg`, `photo`, `view`, `cam` (position, target, up, zoom), and the buttons to `show` and `hide`. Each one also works alone, as in [`?pos=1&view=side`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?pos=1&view=side).
+**Copy link to this view**, the link button in the corner of the 3D view and at the bottom of the right-hand panel, copies an address that opens the 3D page the same way: `gear`, `pos` (0 on the ground to 1 retracted), `play`, `speed`, `sel` and `leg`, `photo`, `view`, `cam` (position, target, up, zoom), and the buttons to `show` and `hide`. `focus=1` goes close up on the selected part. Each one also works alone, as in [`?pos=1&view=side`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?pos=1&view=side).
 
 ## Measuring the page
 

@@ -37,7 +37,9 @@ body.nolabels #lmov text,body.nolabels .pp-lab{display:none!important}   /* Labe
 #bgimg{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;transform-origin:0 0}
 .vtitle{position:absolute;left:16px;top:12px;pointer-events:none;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,30px);line-height:1.1;letter-spacing:.01em;background:rgba(11,58,111,.82);border:1px solid rgba(191,227,255,.6);border-radius:4px;padding:8px 12px}
 #vtx{position:absolute;left:8px;top:4px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid rgba(191,227,255,.8);background:#0b3a6f;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}
-#vtx:hover,#vtx:focus-visible{background:#1d5aa0;outline:2px solid #ffe14d;outline-offset:1px}
+#vlink2{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:7px;height:32px;padding:0 7px;border-radius:8px;border:1px solid rgba(191,227,255,.8);background:#0b3a6f;color:#fff;font:600 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer}
+#vlink2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#vlink2 span:empty{display:none}
+#vlink2:hover,#vtx:hover,#vlink2:focus-visible,#vtx:focus-visible{background:#1d5aa0;outline:2px solid #ffe14d;outline-offset:1px}
 .vtitle span{display:block;font-size:.6em;font-weight:500;color:#bfe3ff;margin-top:4px}
 .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#cfe6ff;pointer-events:none}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}

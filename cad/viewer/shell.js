@@ -50,14 +50,14 @@ document.addEventListener('change',async e=>{const t=e.target;
       g.fromFile=f.name;g.id='file';const old=fileGear;fileGear=g;await loadGear('file');
       if(gearNow===g){if(!store(FILE_KEY,JSON.stringify(g)))store(FILE_KEY,null)}else{fileGear=old&&old!==g?old:null;const m=el('vstatus').textContent;fillGears(gearNow?gearNow.id:'');setStatus(m,true)}}
     catch(x){setStatus('Could not load '+f.name+': '+(x instanceof SyntaxError?'it is not a gear geometry file':x.message),true)}}});
-const LINK_KEYS=['pos','play','speed','sel','leg','photo','view','cam','fit','orbit','home','show','hide'];
+const LINK_KEYS=['pos','play','speed','sel','leg','photo','view','cam','fit','orbit','home','show','hide','focus'];
 function linkState(p){                                       // the state that a "Copy link to this view" address asks for, or null. What it leaves out stays as it is here
   if(!LINK_KEYS.some(k=>p.has(k)))return null;const old=readState()||{},num=(k,n)=>{const a=(p.get(k)||'').split(',').map(Number);return p.get(k)&&a.length===n&&a.every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)?a:null},one=(k,d)=>{const a=num(k,1);return a?a[0]:d};
-  const s={version:1,gear:p.get('gear')||old.gear,gearPosition:one('pos',old.gearPosition||0),playing:p.has('play')?p.get('play')==='1':!p.has('pos')&&!!old.playing,speed:one('speed',old.speed||1),selected:p.get('sel'),selectedLeg:p.get('leg'),photo:p.get('photo'),camera:null,buttons:{},extra:{}};
+  const s={version:1,gear:p.get('gear')||old.gear,gearPosition:one('pos',old.gearPosition||0),playing:p.has('play')?p.get('play')==='1':!p.has('pos')&&!!old.playing,speed:one('speed',old.speed||1),selected:p.get('sel'),selectedLeg:p.get('leg'),photo:p.get('photo'),camera:null,buttons:{},extra:{}};if(p.get('focus')==='1')s.extra.focus=true;   // focus=1: go close up on the selected part
   const v=['front','side','iso','top'].includes(p.get('view'))?p.get('view'):null,c=num('cam',10),h=num('home',5);
   if(c&&c[9]>0&&Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5])>.01&&Math.hypot(c[6],c[7],c[8])>.01)s.camera={view:v,position:c.slice(0,3),target:c.slice(3,6),up:c.slice(6,9),zoom:c[9],fit:p.get('fit')==='1',orbitPart:p.get('orbit')==='1',home:h&&h[0]>0?{zoom:h[0],target:h.slice(1,4),fit:!!h[4]}:null};
   else if(v)s.camera={view:v};else if(!s.photo)s.camera=old.camera||null;
-  for(const [k,on] of [['show',true],['hide',false]])for(const b of (p.get(k)||'').split(',').filter(Boolean))s.buttons[b]=s.extra[b]=on;return s}
+  for(const [k,on] of [['show',true],['hide',false]])for(const b of (p.get(k)||'').split(',').filter(b=>b&&b!=='focus'))s.buttons[b]=s.extra[b]=on;return s}
 function startViewer(){{const u=new URL(location.href),s=linkState(u.searchParams);if(s){writeState(s);for(const k of LINK_KEYS)u.searchParams.delete(k);try{history.replaceState(null,'',u.href)}catch(_){}}}   // taken over once, so a reload keeps what was changed since
   let want=new URLSearchParams(location.search).get('gear')||(readState()||{}).gear;
   if(want==='cutaway-knee')want='standard';   // its name until Dec 27: old links and saved views

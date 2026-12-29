@@ -1,0 +1,10 @@
+{
+ "_": "Assembly steps and the 3D view each one opens. Used by step_links.py for the bench sheets and the README. Titles must match the bold headings on the sheets.",
+ "ordered": {"name": "Ordered parts (Dec 22)", "sheet": "bench-sheet.pdf", "gear": "current", "steps": [
+  ["Oleo.", "sel=OP"], ["Knuckle and frames.", "sel=KN"], ["Oleo to frames.", "sel=J1"], ["Lower links.", "sel=LT"], ["Keel web.", "sel=~F.keel_e7"],
+  ["Drive rod.", "sel=AH"], ["Backplate.", "sel=~F.plate_aft"], ["Wheel.", "sel=WH"], ["Gears.", "sel=GR"], ["Lock pins.", "sel=LP"]]},
+ "standard": {"name": "Standard design", "sheet": "bench-sheet-standard.pdf", "gear": "standard", "steps": [
+  ["Oleo.", "sel=OP"], ["Wheel knuckle and upper frames.", "sel=KN"], ["Oleo to frames.", "sel=J1"], ["Lower struts.", "sel=LT"], ["Keel web.", "sel=~F.keel_e7"],
+  ["Drive crank arm.", "sel=AH"], ["Backplane.", "sel=~F.plate_aft"], ["Keel V-frame.", "sel=~F.truss"], ["Swing the leg by hand,", ""], ["Wheel.", "sel=WH"],
+  ["Shaft gears and gear link slider.", "sel=GL"], ["Belly flaps.", "sel=FL&pos=1"]]}
+}

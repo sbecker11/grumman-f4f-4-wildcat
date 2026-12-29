@@ -730,6 +730,9 @@ const grabbable=bodies;   // every moving part can be grabbed
 const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
 function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).applyMatrix4(scene.matrixWorld).project(cam);
   const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
+// LOW: the last position where the wheel is still within 0.5 mm of where it touches down. With a straight knee it hardly moves for some 13 steps
+// there, and back and forth, so its own direction from one step to the next is no guide for a drag
+const LOW=(()=>{const at=k=>{const t=D.poses[k].bracket;return wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],'R'))},p=at(D.NL);let k=D.NL;while(k<D.N-12&&at(k+1).distanceTo(p)<.5)k++;return k})();
 // ---- Ctrl held: the mouse moves only the camera. Dragging orbits even over a part (with Shift: translates), scrolling zooms, and nothing is
 // highlighted, selected, unselected or moved
 let camOnly=false;
@@ -784,23 +787,23 @@ function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
-view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle,.rodlbl'))return;   // placing or dragging a match point: the photo overlay has it
+view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle,.rodlbl,#vtx,#vlink2'))return;   // placing or dragging a match point: the photo overlay has it
   const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
   drag={side:o.userData.side==='F'?'R':o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
 view.addEventListener('pointermove',e=>{
   if(!drag){const o=pick(e);view.style.cursor=o?'grab':'';setHover(pickAny(e));hoverTire(o&&o===byName[o.userData.side+'.wheel']?o.userData.side:null);return}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  const k=Math.round(st.k),gnd=k<D.NL+2;                   // on the ground the oleo first extends (wheel drops a little), so follow the retraction direction there
-  const a=gnd?wheelScreen(0,drag.side):wheelScreen(k-1,drag.side),b=gnd?wheelScreen(D.NL+12,drag.side):wheelScreen(k+1,drag.side);
-  let tx=(b[0]-a[0])/2,ty=(b[1]-a[1])/2;const L=Math.hypot(tx,ty);
-  if(L<1e-6){tx=0;ty=-1}else{tx/=L;ty/=L}                  // unit tangent of the wheel's path on screen (straight up if it doesn't move)
+  const k=Math.round(st.k),gnd=k<=LOW;                     // on the ground and just off it, follow the direction in which the wheel will leave
+  const a=wheelScreen(gnd?D.NL:Math.max(0,k-3),drag.side),b=wheelScreen(gnd?LOW+12:Math.min(D.N,k+3),drag.side);
+  let tx=(b[0]-a[0])/6,ty=(b[1]-a[1])/6;const L=Math.hypot(tx,ty);
+  if(L<.05){tx=0;ty=-1}else{tx/=L;ty/=L}                   // unit tangent of the wheel's path on screen (straight up if it hardly moves)
   const step=gnd?6:Math.max(L,6);                                 // px of drag per pose step: at least 6 px, so the short oleo stroke on the ground is easy to drag through
   st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-4,Math.min(4,(dx*tx+dy*ty)/step))))
   update()},{capture:true});
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
-view.addEventListener('pointerdown',e=>{downAt=camOnly||(e.target.closest&&e.target.closest('.rodlbl'))?null:[e.clientX,e.clientY]},{capture:true});   // a press on a label is the label's, wherever it is let go
+view.addEventListener('pointerdown',e=>{downAt=camOnly||(e.target.closest&&e.target.closest('.rodlbl,#vtx,#vlink2'))?null:[e.clientX,e.clientY]},{capture:true});   // a press on a label is the label's, wherever it is let go
 view.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#lmov circle,.pp-mk,.pp-ov.pp-placing,.rodlbl')){downAt=null;return}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){tapPart(e,()=>{const o=pickAny(e),n=o&&nmElem(o,e.clientX,e.clientY);return n?{...n,o}:o?{o}:null})}downAt=null},{capture:true});   // a click (not a drag or orbit) names the part; empty space clears it
 view.addEventListener('pointerup',endDrag,{capture:true});view.addEventListener('pointercancel',endDrag,{capture:true});
 $('posA').addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=D.NL;update()});   // diamond: jump to A
@@ -951,13 +954,13 @@ resize();setView('front');update();requestAnimationFrame(loop);
  requestAnimationFrame(tick)}
 // ---- viewer state: remembered in this browser between runs, and carried over when another gear geometry is loaded.
 // localStorage 'f4fViewer' holds one readable JSON object:
-//   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected, selectedLeg: the model's left|right, photo,
+//   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected: a label's id, or ~name for one of the list's other parts, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part, home: the zoom, target and fit from before a close-up}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
 function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#stance,#keel,#kiton,#gearon,#photo')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
-  return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:[...nmOn][0]||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
+  return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:partKey()||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
    camera:cam===ocam?{view:v?v.dataset.v:null,position:r(cam.position.toArray()),target:r(ctl.target.toArray()),up:r(cam.up.toArray()),zoom:+cam.zoom.toFixed(4),fit:fitOn,orbitPart:!!st.orbitPart,home:st.home||null}:old&&old.camera||null,
    buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
 function applyState(s){
@@ -967,23 +970,27 @@ function applyState(s){
   const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(c.position){if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
     if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart;st.home=c.home||null}}
   nmClear();if(s.selected&&Object.prototype.hasOwnProperty.call(nmBtn,s.selected)){nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');if(st.home)nmSolo=s.selected}
+  else if(s.selected&&s.selected[0]==='~'&&Object.prototype.hasOwnProperty.call(byName,s.selected.slice(1))){setSel(byName[s.selected.slice(1)]);if(st.home)nmSolo=s.selected}   // a part from the list's Other parts, such as the keel web
+
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;stAir=Math.round(st.k)>D.NL;st.stance=!!(s.buttons||{}).stance&&!stAir;stT=st.stance?1:0;update()}
 // the view as a web address: the same state as above, one readable parameter for each part of it. shell.js linkState() reads it back
 const EXTRA={title:[()=>!document.querySelector('.vtitle').hidden,'vtx']};for(const i of['lblon','lmon','plon','slon','photobg'])EXTRA[i]=[()=>$(i).getAttribute('aria-pressed')==='true',i];
 function viewLink(){const s=viewerState(stateLast),c=s.camera,q=[['gear',s.gear],['pos',s.gearPosition],['play',+s.playing],['speed',s.speed]],n=a=>a.map(v=>+(+v).toFixed(3)).join(','),b=Object.assign(Object.fromEntries(stateButtons().map(x=>[stateKey(x),s.buttons[stateKey(x)]])),Object.fromEntries(Object.entries(EXTRA).map(([k,[f]])=>[k,f()])));
-  if(s.selected)q.push(['sel',s.selected],['leg',s.selectedLeg]);if(s.photo)q.push(['photo',s.photo]);
+  if(s.selected)q.push(['sel',s.selected],...(s.selectedLeg?[['leg',s.selectedLeg]]:[]));if(s.photo)q.push(['photo',s.photo]);
   else if(c){if(c.view)q.push(['view',c.view]);q.push(['cam',n([...c.position,...c.target,...c.up,c.zoom])]);if(c.fit)q.push(['fit',1]);if(c.orbitPart)q.push(['orbit',1]);if(c.home)q.push(['home',n([c.home.zoom,...c.home.target,+!!c.home.fit])])}
   for(const [k,v] of [['show',true],['hide',false]]){const l=Object.keys(b).filter(x=>b[x]===v);if(l.length)q.push([k,l.join(',')])}
   const local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),at=local?'https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html':location.origin+location.pathname;   // a file on this computer opens for nobody else
   return at+'?'+q.map(([k,v])=>k+'='+encodeURIComponent(v).replace(/%2C/g,',')).join('&')}
-{const b=$('vlink'),was=b.textContent;let t=0;b.setAttribute('aria-live','polite');const say=x=>{b.textContent=x;clearTimeout(t);t=setTimeout(()=>b.textContent=was,2500)};
- b.addEventListener('click',async()=>{if(GEAR.id==='file'){say('Not possible: this geometry is a file on your computer');return}const u=viewLink();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(_){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove();b.focus()}
-  if(ok)say('Link copied');else prompt('Copy this link:',u)})}
+{const b=$('vlink'),was=b.textContent,b2=$('vlink2'),note=b2.querySelector('span');b.setAttribute('aria-live','polite');   // two buttons: under the panel, and in the corner of the 3D view
+ const wire=(btn,put,back)=>{let t=0;const say=x=>{put(x);clearTimeout(t);t=setTimeout(back,2500)};
+ btn.addEventListener('click',async()=>{if(GEAR.id==='file'){say('Not possible: this geometry is a file on your computer');return}const u=viewLink();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(_){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove();btn.focus()}
+  if(ok)say('Link copied');else prompt('Copy this link:',u)})};
+ wire(b,x=>b.textContent=x,()=>b.textContent=was);wire(b2,x=>note.textContent=x,()=>note.textContent='')}
 let stateLast=readState();
 function saveState(){writeState(stateLast=viewerState(stateLast))}
 if(stateLast)try{applyState(stateLast)}catch(e){console.warn('saved viewer state ignored',e);stateLast=null;applyState(STATE0)}
-if(stateLast&&stateLast.extra){const x=stateLast.extra,t=setTimeout(()=>{for(const k in x)if(EXTRA[k]&&EXTRA[k][0]()!==x[k])$(EXTRA[k][1]).click()},150);delete stateLast.extra;life.ends.push(()=>clearTimeout(t))}   // from a link: the title, labels, points and photo switches, once they have settled
+if(stateLast&&stateLast.extra){const x=stateLast.extra,t=setTimeout(()=>{for(const k in x)if(EXTRA[k]&&EXTRA[k][0]()!==x[k])$(EXTRA[k][1]).click();if(x.focus&&partKey()){nmSolo=partKey();closeUp()}},150);delete stateLast.extra;life.ends.push(()=>clearTimeout(t))}   // from a link: the title, labels, points and photo switches, once they have settled
 {const n=setInterval(saveState,1000);life.ends.unshift(()=>{clearInterval(n);saveState()})}
 addEventListener('pagehide',()=>saveState());onDocument('visibilitychange',()=>{if(document.hidden)saveState()});
 $('vreset').addEventListener('click',()=>{if(curPhoto>=0){$('photosel').value='';$('photosel').dispatchEvent(new Event('change'))}stateLast=null;applyState(STATE0);saveState()});
