@@ -52,11 +52,11 @@ document.addEventListener('change',async e=>{const t=e.target;
     catch(x){setStatus('Could not load '+f.name+': '+(x instanceof SyntaxError?'it is not a gear geometry file':x.message),true)}}});
 // ---- the floating windows: opened from the buttons above the 3D view, moved by their title bars. None of them blocks the page. Which are open, and
 // where, is remembered in this browser under 'f4fPanels'
-const PANELS=['rec','gear','photo','model','part'],pan=(()=>{try{const s=JSON.parse(store('f4fPanels'));return{open:s.open.filter(k=>PANELS.includes(k)),at:Object.assign({},s.at)}}catch(_){return{open:[],at:{}}}})();
+const PANELS=['about','rec','gear','photo','model','part'],pan=(()=>{try{const s=JSON.parse(store('f4fPanels'));return{open:s.open.filter(k=>PANELS.includes(k)),at:Object.assign({},s.at)}}catch(_){return{open:[],at:{}}}})();
 const small=()=>innerWidth<=700,panelEl=k=>el('p-'+k),keepPanels=()=>{if(!window.f4fReplaying)store('f4fPanels',JSON.stringify(pan))};
 const panHome={};                                              // where a window that was never moved goes: worked out when it opens
 function placePanel(k){const p=panelEl(k);if(!p||p.hidden)return;p.style.zIndex=40+pan.open.indexOf(k);p.style.maxHeight='';if(small()){p.style.left=p.style.top='';return}
-  const w=p.offsetWidth,h=p.offsetHeight;let a=pan.at[k];if(!Array.isArray(a)||!a.every(Number.isFinite)){a=panHome[k];if(!a){const v=el('view').getBoundingClientRect(),n=pan.open.indexOf(k)*26,top=Math.max(12,Math.min(v.top+44,innerHeight*.3));a=panHome[k]=k==='rec'?[12+n,null]:k==='part'?[v.left+12+n,top+n]:[Math.min(v.right,innerWidth)-w-12-n,top+n]}
+  const w=p.offsetWidth,h=p.offsetHeight;let a=pan.at[k];if(!Array.isArray(a)||!a.every(Number.isFinite)){a=panHome[k];if(!a){const v=el('view').getBoundingClientRect(),n=pan.open.indexOf(k)*26,top=Math.max(12,Math.min(v.top+44,innerHeight*.3));a=panHome[k]=k==='rec'?[12+n,null]:k==='part'||k==='about'?[v.left+12+n,top+n]:[Math.min(v.right,innerWidth)-w-12-n,top+n]}
     if(a[1]===null)a=[a[0],innerHeight-h-12]}                 // the recordings window stands on the bottom edge and grows upward
   const y=Math.max(4,Math.min(a[1],innerHeight-Math.min(h,Math.max(240,h*.6))-8));p.style.left=Math.max(4,Math.min(a[0],innerWidth-w-4))+'px';p.style.top=y+'px';p.style.maxHeight=innerHeight-y-8+'px'}   // it never reaches past the bottom: what does not fit scrolls inside
 let panSize=null,pdrag=null;
