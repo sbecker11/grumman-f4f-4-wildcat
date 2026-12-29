@@ -13,7 +13,7 @@ k0,k1=int(sys.argv[1]),min(int(sys.argv[2]),N+1)
 res=[]; pairmin={}
 for k in range(k0,k1):
     g=POSES[k]; R_=leg(lib,g,1); Lg=leg(lib,g,-1)
-    ALL={('R',n):v for n,v in R_.items()}; ALL.update({('L',n):v for n,v in Lg.items()}); ALL.update({('F',n):v for n,v in FR.items()})
+    ALL={('R',n):v for n,v in R_.items()}; ALL.update({('L',n):v for n,v in Lg.items()}); ALL.update({('F',n):v for n,v in FR.items()}); LK=AM.link(g['th']-th0); ALL.update({('F',n):v for n,v in LK.items()})
     ALL={kk:(v if kk[0]=='F' and kk[1].startswith('plate') else AM.tilt(v)) for kk,v in ALL.items()}   # gear, keel web and sheave shafts lean with the raked swing plane; the bulkhead stays
     bb={kk:v.BoundingBox() for kk,v in ALL.items()}
     inter=[]
@@ -23,6 +23,13 @@ for k in range(k0,k1):
         if {x[1],y[1]}=={'wheel','axle'} or 'pin_A' in (x[1],y[1]) and 'F' in (x[0],y[0]) and 'shaft_A' in x[1]+y[1]: continue   # pin A goes through its own shaft
         vol=ALL[x].intersect(ALL[y]).Volume()
         if vol>0.002: inter.append([f'{x[0]}.{x[1]}',f'{y[0]}.{y[1]}',round(vol,4)])
+    for x in LK:                                                                            # the gears and slider against everything they do not touch by design
+        for y in ALL:
+            if y[1] in LK or 'guide' in y[1] or 'shaft_A' in y[1] or 'washer' in y[1]: continue
+            A_,B_=bb[('F',x)],bb[y]; m=1.5
+            if A_.xmax+m<B_.xmin or B_.xmax+m<A_.xmin or A_.ymax+m<B_.ymin or B_.ymax+m<A_.ymin or A_.zmax+m<B_.zmin or B_.zmax+m<A_.zmin: continue
+            dd=dist(ALL[('F',x)],ALL[y]); key='link:'+x+'|'+y[0]+'.'+y[1]
+            if dd<pairmin.get(key,(1e9,))[0]: pairmin[key]=(dd,k)
     S={kk:v for kk,v in ALL.items() if kk[1] in CLR or kk[0]=='F' and ('plate' in kk[1] or 'keel' in kk[1] or 'spine' in kk[1] or 'truss' in kk[1])}
     best=(1e9,None,None); best2=(1e9,None,None)
     for x,y in itertools.combinations(S,2):

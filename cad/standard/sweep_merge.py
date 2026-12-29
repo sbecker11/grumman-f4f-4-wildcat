@@ -6,6 +6,7 @@ for f in sorted(glob.glob('sweep_parts/*.json')):
     d=json.load(open(f)); res+=d['res']
     for k,v in d['pairmin'].items():
         if v[0]<pm.get(k,(1e9,))[0]: pm[k]=v
+for k in [k for k in pm if k.startswith('link:')]: print('closest',k[5:],'%.3f mm at step %d'%tuple(pm.pop(k)))
 res.sort(key=lambda r:r['k']); assert [r['k'] for r in res]==list(range(N+1)), 'missing poses'
 out['sweep']=res
 out['pairs']=sorted([[*k.split('|'),round(d,4),kk] for k,(d,kk) in pm.items()],key=lambda r:r[2])[:40]

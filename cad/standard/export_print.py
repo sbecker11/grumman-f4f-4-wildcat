@@ -19,7 +19,7 @@ P=[('upper_frame_aft',L['y4a'],2,'Upper frame, aft','resin','3 x #60'),('upper_f
  ('oleo_foot',L['ofoot'],2,'Oleo piston foot','resin','1 x #60'),
  ('drive_crank_arm',L['crank'],2,'Drive crank arm','resin to test the fit, metal to use','A #52, H #60'),('oleo_square_top',L['ocap'],2,'Oleo square top','resin to test the fit, metal to use','H #60'),
  ('keel_v_frame',FR['truss'],1,'Keel V-frame','resin to test the fit, metal to use','2 x #52, 1 x 1/32 in'),
- ('gear_link_slider',cq.importers.importStep(str(here.parent/'experiments/gear-slider/gear_link_slider.step')).val(),1,'Gear link slider (trial)','resin, finest detail offered','none')]   # links the shafts with the two ordered gears: ../experiments/gear-slider/
+ ('gear_link_slider',AM._slider0(),1,'Gear link slider','resin, finest detail offered','none')]   # links the shafts through the two ordered gears: gear_link.py
 info=[]; os.makedirs(OUT,exist_ok=True)
 for f,s,q,n,m,d in P:
     assert s.isValid() and len(s.Solids())==1,f

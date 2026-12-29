@@ -4,7 +4,7 @@ This is the design to build (standard since Dec 27, 2026). The 3D page opens wit
 
 - **Printed parts for the next order:** [`cad/print/standard/`](../print/standard/README.md), made by `export_print.py`
 - **Bench sheet:** `cad/print/bench-sheet-standard.pdf`, made by `bench_sheet.py`
-- **Linking the shafts with the ordered gears:** [`cad/experiments/gear-slider/`](../experiments/gear-slider/README.md)
+- **How the ordered gears link the shafts:** `gear_link.py`, explained in [`cad/experiments/gear-slider/`](../experiments/gear-slider/README.md)
 
 ## Sources
 
@@ -53,7 +53,7 @@ The real lower and upper links also spread apart fore and aft toward the keel. H
 
 ## Checks
 
-116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The belly flap stays 0.32 mm or more from the upper frame and 0.20 mm from the keel web's ears and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the Dec 22 design). The keel web's ears and pins D3 cross the model's belly skin. The kit's fuselage has its own wells and slots, so whether they clear the ears is checked by trying the finished gear in the two halves before they are joined.
+116 positions, every pair of solids: no overlaps, closest approach 0.15 mm (designed). The shaft gears and the slider between them are included: they stay 0.7 mm or more from the shaft plate and clear of everything else. The belly flap stays 0.32 mm or more from the upper frame and 0.20 mm from the keel web's ears and 0.9 mm from the tire. No moving part touches the skin, the wells or the belly slot; the slot runs to 83 degrees here (80 in the Dec 22 design). The keel web's ears and pins D3 cross the model's belly skin. The kit's fuselage has its own wells and slots, so whether they clear the ears is checked by trying the finished gear in the two halves before they are joined.
 
 ## Weak points
 

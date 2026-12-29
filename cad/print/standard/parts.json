@@ -131,14 +131,14 @@
  },
  {
   "file": "gear_link_slider",
-  "name": "Gear link slider (trial)",
+  "name": "Gear link slider",
   "qty": 1,
   "size_mm": [
    28.4,
-   9.0,
+   10.6,
    2.0
   ],
-  "vol_mm3": 456.8,
+  "vol_mm3": 535.5,
   "material": "resin, finest detail offered",
   "drill": "none"
  }

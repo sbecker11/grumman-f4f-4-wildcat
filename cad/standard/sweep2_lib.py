@@ -19,7 +19,7 @@ REF={'crank':('A','CE'),'oleo':('T','P'),'ofoot':('P','T'),'bracket':('J2','Q'),
 ADJ={frozenset(p) for p in (('crank','oleo'),('oleo','ofoot'),('ofoot','bracket'),('ofoot','yoke4'),('bracket','yoke4'),('bracket','yoke3'),('oleo','bracket'),('oleo','yoke4'))}
 LABEL={'truss':'keel V-frame (fixed)','truss_pin':'keel V-frame cross-pin','flap':'belly flap','gusset_aft':'belly flap rib (aft)','gusset_fore':'belly flap rib (fore)','rung_1':'lower frame cross-piece','rung_2':'lower frame cross-piece','crank':'drive crank arm','pin_A':'cross-pin at A','oleo_cap':'oleo square top','oleo_foot':'oleo foot','oleo_tube':'oleo cylinder','oleo_piston':'oleo piston rod','oleo_gland':'oleo gland',
  'bracket':'wheel knuckle','wheel':'wheel','y4_aft':'upper frame (aft)','y4_fore':'upper frame (fore)','y3_aft':'lower strut (aft)','y3_fore':'lower strut (fore)',
- 'plate_aft':'backplane','plate_shaft_1':'right shaft plate (styrene, 3 layers)','plate_shaft_-1':'left shaft plate (styrene, 3 layers)','shaft_cord_1':'drum cord','shaft_cord_-1':'drum cord','pin_H':'hinge pin H','shaft_washer_1':'right shaft washer (styrene)','shaft_washer_-1':'left shaft washer (styrene)','plate_fore':'pivot plate (fore)','keel_e7':'keel web'}
+ 'plate_aft':'backplane','plate_shaft_1':'shaft plate (styrene, 3 layers)','shaft_slider':'gear link slider','shaft_guide_1':'right slider guide rod','shaft_guide_-1':'left slider guide rod','pin_H':'hinge pin H',**{f'shaft_washer{n}_{g}1':'shaft washer (styrene)' for g in ('','-') for n in ('','2','3')},'plate_fore':'pivot plate (fore)','keel_e7':'keel web'}
 def pts(g): return dict(A=w(A),D4=w(D4),D3=w(D3),H=w(g['H']),T=w(g['T']),CE=w(g['CE']),P=w(g['P']),J2=w(g['J2']),Q=w(g['Q']))
 def tf(g,b):
     a,c=REF[b]; p=pts(g); pa,pb=p[a],p[c]; return pa,math.atan2(pb[1]-pa[1],pb[0]-pa[0])
@@ -39,11 +39,13 @@ for b,names in BODY_OF.items():
 for n in FIXED_LEG:
     v,t=mesh(L0[n]); out['fixed'][n]=dict(label=n,kind='metal',v=b64(v),t=b64(t),leg=True)
 for n,s in FR.items():
-    v,t=mesh(s); out['fixed'][n]=dict(label=LABEL.get(n,n),kind='styrene' if n.startswith('plate_shaft') or 'washer' in n or 'cord' in n else 'brass' if n.startswith('shaft_A') else 'plate' if ('plate' in n or 'keel' in n or 'spine' in n) else 'metal',v=b64(v),t=b64(t),leg=False)
-# the two drums (with their stop arms): drawn about their own shaft and turned with the crank by the page
+    v,t=mesh(s); out['fixed'][n]=dict(label=LABEL.get(n,n),kind='styrene' if n.startswith('plate_shaft') or 'washer' in n else 'brass' if n.startswith('shaft_A') else 'plate' if ('plate' in n or 'keel' in n or 'spine' in n) else 'metal',v=b64(v),t=b64(t),leg=False)
+# the two shaft gears: drawn about their own shaft and turned with the crank by the page
 for sg in (1,-1):
-    a=w(A); v,t=mesh(AM.drum(sg).translate(V(-sg*a[0],0,-a[1])))
-    out['fixed'][f'drum_{sg}']=dict(label=('right' if sg>0 else 'left')+' drum',kind='brass',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
+    a=w(A); v,t=mesh(AM.gear(sg).translate(V(-sg*a[0],0,-a[1])))
+    out['fixed'][f'gear_{sg}']=dict(label=('right' if sg>0 else 'left')+' shaft gear',kind='brass',v=b64(v),t=b64(t),leg=False,spin=[sg*a[0],a[1],sg])
+# the slider between them: drawn at mid travel and moved up by slide[0]*crank_deg+slide[1] mm
+v,t=mesh(AM.slider(-AM.GL.TURN/2)); out['fixed']['shaft_slider']=dict(label='gear link slider',kind='part',v=b64(v),t=b64(t),leg=False,slide=[-AM.GL.R*math.pi/180,-AM.GL.TRAVEL/2])
 # wheel in the bracket frame: inner-face centre and axis
 P0w=w(g0['P']); Q0w=w(g0['Q']); W0=w(g0['W'])
 a=g0['ang']+math.pi/2; ad=(math.cos(a),-math.sin(a))

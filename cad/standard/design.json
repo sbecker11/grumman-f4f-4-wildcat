@@ -87,7 +87,8 @@
    "material": "Brass rod, 1/16 in"
   },
   "SP": {
-   "material": "Styrene sheet, three layers of 0.030 in"
+   "material": "Styrene sheet, three layers of 0.030 in",
+   "note": "One plate carries both shafts and both guide rods, and sets their spacing"
   },
   "WS": {
    "material": "Styrene sheet, 0.030 in"
@@ -112,13 +113,6 @@
    "material": "Printed resin (next order)",
    "note": "One side of the upper frame, which is a single printed part; its bars are 1.6 × 0.8 mm"
   },
-  "DR": {
-   "material": "Not chosen yet (drawn as brass)",
-   "note": "May give way to the two ordered gears and a toothed slider"
-  },
-  "CO": {
-   "material": "Cord, 0.3 mm thick; type not chosen yet"
-  },
   "RG": {
    "material": "Steel music wire, 1/32 in"
   },
@@ -132,6 +126,18 @@
   },
   "truss": {
    "material": "Metal, not ordered yet; a resin print is for testing the fit"
+  },
+  "GR": {
+   "material": "Brass: the two gears ordered in December (module 0.2, 20 teeth)",
+   "note": "Open the 1.48 mm hole to 1/16 in"
+  },
+  "GL": {
+   "material": "Printed resin, finest detail (next order)",
+   "note": "Teeth on both edges link the two shafts, so both legs move together in opposite directions"
+  },
+  "SB": {
+   "material": "Metal rod, 1/16 in",
+   "note": "Glued into the shaft plate; a washer glued on the end keeps the slider on"
   }
  }
 }

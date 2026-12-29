@@ -102,11 +102,12 @@ const wells=[];
 // (filled in after the fixed meshes are created below)
 $('wellnote').textContent=`Geometry fitted to the real airplane at rest (strut directions from US Navy photo NH 97483, track narrowed to match the F4F-4 photos): track ${(D.fus.track/25.4*32).toFixed(0)} in and belly ${(D.fus.belly/25.4*32).toFixed(0)} in off the ground, full scale. Oval fuselage, ${(2*D.fus.RX/25.4).toFixed(3)} in wide by ${(2*D.fus.RZ/25.4).toFixed(3)} in deep (${(2*D.fus.RX/25.4*32).toFixed(1)} × ${(2*D.fus.RZ/25.4*32).toFixed(1)} in full scale), centred on the centre line. Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from ${(-D.fus.well[0]).toFixed(0)}° above to ${D.fus.well[1].toFixed(0)}° below horizontal, with 1/32 in around the tire; the stowed wheel stands ${Math.abs(D.fus.tilt).toFixed(1)}° from vertical. Below each well a ${(D.fus.slot[2]/25.4).toFixed(3)} in wide slot runs down to ${D.fus.slot[1]}° below horizontal for the struts.`;
 const locks=[];   // removable lock pins: shown only where they go in, gear down and gear up
+const slides=[];   // the toothed slider between the shaft gears: it goes up and down with the cranks
 const spins=[];   // the two shaft gears: they turn with the cranks, in opposite directions, and keep both legs together
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;
-    const M=new THREE.Matrix4().copy(S);if(side==='L')M.multiply(MX);if(p.leg||/^(keel|shaft|truss)/.test(n))M.multiply(TILT);else if(/^plate/.test(n))M.multiply(SHIFT);m.matrix.copy(M);m.userData={base:mat(p.kind)};if(p.spin){m.userData.spin=p.spin;spins.push(m)}if(p.vis){m.userData.vis=p.vis;locks.push(m)}scene.add(m);byName[side+'.'+n]=m;if(p.kind==='plate')plates.push(m)}
+    const M=new THREE.Matrix4().copy(S);if(side==='L')M.multiply(MX);if(p.leg||/^(keel|shaft|truss)/.test(n))M.multiply(TILT);else if(/^plate/.test(n))M.multiply(SHIFT);m.matrix.copy(M);m.userData={base:mat(p.kind)};if(p.spin){m.userData.spin=p.spin;spins.push(m)}if(p.slide){m.userData.slide=p.slide;slides.push(m)}if(p.vis){m.userData.vis=p.vis;locks.push(m)}scene.add(m);byName[side+'.'+n]=m;if(p.kind==='plate')plates.push(m)}
 }
 for(const n of ['fuselage','well_R','well_L','c36']){const m=byName['F.'+n];if(m)wells.push(m)}   // fuselage shell and wells, for the Fuselage button
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
@@ -557,7 +558,7 @@ if(byName['S.rod'])NM.push(['SA','Slider drive arm',['slider'],1,()=>midOf('S.da
 // link beside the parts list to this design's bench sheet (design.json's "bench_sheet", a file in docs/), in a window of its own
 if(GEAR.bench_sheet){const a=$('benchlink');a.href=GEAR.bench_sheet;a.hidden=false;a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;const w=window.open(a.href,'benchsheet','popup,width=900,height=1100');if(w){e.preventDefault();w.focus()}})}
 // the parts behind the backplane, whichever this design has
-const NM_REAR=[['SH','Sheave shaft',['shaft_A']],['SP','Shaft plate',['plate_shaft']],['WS','Shaft washer',['shaft_washer']],['GR','Shaft gear',['gear']],['DR','Cord drum',['drum']],['CO','Drum cord',['shaft_cord']],
+const NM_REAR=[['SH','Sheave shaft',['shaft_A']],['SP','Shaft plate',['plate_shaft']],['WS','Shaft washer',['shaft_washer','shaft_washer2','shaft_washer3']],['GR','Shaft gear',['gear']],['DR','Cord drum',['drum']],['CO','Drum cord',['shaft_cord']],['GL','Gear link slider',['shaft_slider']],['SB','Slider guide rod',['shaft_guide']],
  ['LP','Lock pin',['shaft_lock_down','shaft_lock_up']],['LU','Lock-pin plate, gear up',['plate_lock_up']]];
 const nmSpot=m=>{if(m.userData.spot)return m.userData.spot;const g=m.geometry,a=g.attributes.position,b=new THREE.Box3(),l=new THREE.Box3(),v=new THREE.Vector3();let mid=false;   // where its line points: its middle, or if that is a gap between two pieces, the left piece's
   for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);b.expandByPoint(v);if(v.x>0)l.expandByPoint(v)}
@@ -568,7 +569,7 @@ for(const [id,t,ns] of NM_REAR){const sel=fixSel(ns),src=sel.R.src;if(!src.lengt
 const nmVis=n=>n[2].some(k=>rodOn[k])&&(!n[6]||!!n[6]()),nmShown=id=>nmVis(NM.find(n=>n[0]===id));
 // which rod or pivot a model part belongs to; on a rod, near a pivot (its eye) means the pivot
 const NM_ENDS={crank:['A','H'],oleo_cap:['H','J1'],oleo_tube:['H','J1'],oleo_foot:['H','J1'],oleo_piston:['H','J1'],y4_aft:['D4','J1','J2'],y4_fore:['D4','J1','J2'],y3_aft:['D3','J3'],y3_fore:['D3','J3'],bracket:['J2','J3']},
- NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG',rung_1:'RG',rung_2:'RG',gusset:'GS',flap:'FL'};
+ NM_ROD={A_H:'AH',H_J1:'OL',D4_J1:'D4J1',D4_J2:'D4J2',J1_J2:'J1J2',D3_J3:'LT',J2_J3:'KN'},NM_PIN={pin_H:'H',pin_A:'A',pin_P:'J1',pin_J2:'J2',pin_Q:'J3',pin_D4:'D4',pin_D3:'D3',shaft_D3:'D3',shaft_A:'SH',plate_shaft:'SP',shaft_washer:'WS',shaft_washer2:'WS',shaft_washer3:'WS',gear:'GR',drum:'DR',shaft_cord:'CO',shaft_slider:'GL',shaft_guide:'SB',shaft_lock_down:'LP',shaft_lock_up:'LP',plate_lock_up:'LU',wheel:'WH',rim:'HB',darm:'SA',rod:'SR',pin_Cp:'SC',pin_G:'SG',rung_1:'RG',rung_2:'RG',gusset:'GS',flap:'FL'};
 function nmBase(o){const m=/^([RLFS])\.(.*)$/.exec((o&&o.userData.key)||'');if(!m)return null;const n=m[2].replace(/_(aft|fore)$/,'');let side=m[1],q=n;
   if(side==='F'||side==='S'){if(/_-1$|_L$/.test(n))side='L';else if(/_1$|_R$/.test(n))side='R';else side='R';q=n.replace(/_(-?1|L|R)$/,'')}
   if(NM_ENDS[m[2]])return{side,ends:NM_ENDS[m[2]],slides:/^oleo_(foot|piston)$/.test(m[2]),top:capSq&&m[2]==='oleo_cap'};if(NM_PIN[q]&&NM.some(x=>x[0]===NM_PIN[q]))return{side,id:NM_PIN[q]};return null}
@@ -687,6 +688,7 @@ function update(){
   for(const m of bodies){const t=P[m.userData.body];m.matrix.copy(bodyMatrix([t[0],t[1]],t[2],m.userData.side));if(m.userData.local)m.matrix.multiply(m.userData.local);m.material=m.userData.base}
   drawRods(P);drawHits(k);
   for(const m of spins){const [x,z,sg]=m.userData.spin,a=-sg*P.crank_deg*Math.PI/180;m.matrix.copy(S).multiply(TILT).multiply(new THREE.Matrix4().makeTranslation(x,0,z)).multiply(new THREE.Matrix4().makeRotationY(a))}
+  for(const m of slides){const [k,o]=m.userData.slide;m.matrix.copy(S).multiply(TILT).multiply(new THREE.Matrix4().makeTranslation(0,0,k*P.crank_deg+o))}
   for(const n in byName)if(!byName[n].userData.body)byName[n].material=byName[n].userData.base;
   if(st.hl){for(const n of [r.a,r.b]){if(byName[n]&&!n.startsWith('F.'))byName[n].material=HL}}   // plates stay translucent
   for(const p of plates)p.visible=p===byName['F.keel_e7']?st.keel:st.plates;
@@ -844,7 +846,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
 // ---- the selected part on its own, below the 3D view's buttons: in 3D, with its label, material and size. Empty when nothing is selected
 {const cv=$('pvcv'),tag=$('pvtag'),info=$('pvinfo'),INFO=GEAR.parts||{};let R2=null,sc=null,c2=null,o2=null,grp=null,shownKey='',dirty=false,live=null,rad=1;
  const SW=S.clone(),in3=v=>v.toFixed(3),n2=v=>String(+v.toFixed(2)),mm=v=>n2(v)+' mm ('+in3(v/25.4)+' in)',mms=a=>a.map(n2).join(' × ')+' mm ('+a.map(v=>in3(v/25.4)).join(' × ')+' in)';
- const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','HB','WH','SC','SG','axleY']);
+ const LONG={AH:'crank',D4J1:['yoke4','ofoot'],D4J2:['yoke4','bracket'],J1J2:['ofoot','bracket'],LT:1,KN:1,SR:0},ROUND=new Set(['H','D4','J1','J2','J3','D3','SH','WS','GR','DR','SB','HB','WH','SC','SG','axleY']);
  const box=m=>{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.getSize(new THREE.Vector3())},gap=(P,a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]);
  const PIECES={A:['F.shaft_A_1','R.pin_A'],AH:['R.crank'],H:['R.pin_H'],OL:capSq?['R.oleo_tube']:['R.oleo_tube','R.oleo_cap'],OT:['R.oleo_cap'],OP:['R.oleo_piston','R.oleo_foot'],D4J1:['R.y4_aft','R.y4_fore'],D4J2:['R.y4_aft','R.y4_fore'],J1J2:['R.y4_aft','R.y4_fore'],D4:['R.pin_D4_aft','R.pin_D4_fore'],J1:['R.pin_P'],J2:['R.pin_J2'],KN:['R.bracket'],
   J3:['R.pin_Q_aft','R.pin_Q_fore'],LT:['R.y3_aft','R.y3_fore'],D3:byName['R.pin_D3_aft']?['R.pin_D3_aft','R.pin_D3_fore']:['S.shaft_D3_R'],HB:['R.rim'],WH:['R.wheel','R.rim'],SA:['S.darm'],SC:['S.pin_Cp'],SR:['S.rod'],SG:['S.pin_G'],RG:['R.rung_1','R.rung_2'],GS:['R.gusset_aft','R.gusset_fore'],FL:['R.flap']};

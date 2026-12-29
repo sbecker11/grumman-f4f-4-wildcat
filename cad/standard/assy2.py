@@ -138,31 +138,42 @@ def leg(lib,g,side=1):
     X,_=axle_point(g); o['axle']=cyl(PIN_D/2-0.005,(X[0]-0.9*ad[0],0,X[1]-0.9*ad[1]),(ad[0],0,ad[1]),(Wc[0]-X[0])*ad[0]+(Wc[1]-X[1])*ad[1]+0.9+TIRE_W/2-0.3)
     if side<0: o={k:v.mirror('YZ') for k,v in o.items()}
     return o
-# Each sheave shaft has its own small styrene plate on the back of the bulkhead. The shafts are 30 mm apart, so they are linked by
-# two crossed cords between equal drums (they turn in opposite directions, as the mirrored legs need).
-STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SP_W=6.0
-DRUM_R,DRUM_T,CORD_D,CORD_DY=3.0,3.0,0.3,0.6     # drum radius and width; cord; each cord's offset from the drum's middle
+# Behind the bulkhead: one styrene plate carries both sheave shafts and two guide rods. The two ordered gears sit on the shafts, 32 mm apart, and
+# a flat slider with teeth on both edges runs up and down between them on the rods, so the shafts turn in opposite directions (gear_link.py).
+import gear_link as GL
+STY_T=0.030*25.4; STY_N=3; WASH_D=3.5; SP_W,SP_L=6.0,38.0          # plate: 6 mm tall, 38 mm long
+GEAR_T,SLIDE_T,SLIDE_DY=2.5,2.0,0.25                              # gears; slider, centred on their width
 def _hole_z(y):
     t=math.radians(TILT_DEG); c,s_=math.cos(t),math.sin(t); dz=w(A)[1]-ZC
     return ZC+(y+dz*s_)/c*s_+dz*c
 _YB=-(Y_AFT+PLATE_T); _ZBOT=BELLY+0.35
-def _flat_rear():
-    t=math.radians(TILT_DEG); return (_YB-STY_N*STY_T+(w(A)[1]-ZC)*math.sin(t))/math.cos(t)
-Y_WASH=_flat_rear()-WASH_D/2*math.tan(math.radians(TILT_DEG)); Y_DRUM=Y_WASH-STY_T; Y_END=Y_DRUM-DRUM_T-1.0
+def _flat(y):                                                      # an upright plane at y (airplane), in the gear's frame at the shafts' height
+    t=math.radians(TILT_DEG); return (y+(w(A)[1]-ZC)*math.sin(t))/math.cos(t)
+Y_WASH=_flat(_YB-STY_N*STY_T)-WASH_D/2*math.tan(math.radians(TILT_DEG)); Y_GEAR=Y_WASH-STY_T; Y_END=Y_GEAR-GEAR_T-1.0
 SHAFT_L=-Y_END+KN_T/2
-def styrene_plate(sg):
-    z=_hole_z(_YB); s=box(sg*w(A)[0]-SP_W/2,sg*w(A)[0]+SP_W/2,_YB-STY_N*STY_T,_YB,z-SP_W/2,z+SP_W/2)
-    return s.cut(tilt(cyl(SHAFT_DRILL/2,(sg*w(A)[0],-40,w(A)[1]),(0,1,0),40)))
-def gear_washer(sg): return cyl(WASH_D/2,(sg*w(A)[0],Y_DRUM,w(A)[1]),(0,1,0),STY_T).cut(cyl(SHAFT_DRILL/2,(sg*w(A)[0],Y_DRUM-1,w(A)[1]),(0,1,0),STY_T+2))
-def drum(sg,turn=0.0):
-    a=w(A); d=cyl(DRUM_R,(a[0],Y_DRUM-DRUM_T,a[1]),(0,1,0),DRUM_T).cut(cyl(SHAFT_D/2,(a[0],Y_DRUM-DRUM_T-0.05,a[1]),(0,1,0),DRUM_T+1))
-    d=d.cut(cyl(0.4,(a[0]+2*math.cos(turn),Y_DRUM-DRUM_T-0.05,a[1]+2*math.sin(turn)),(0,1,0),0.6))   # a dimple, so the page shows it turning
-    return d if sg>0 else d.mirror('YZ')
-def cord(k):
-    """Cord k=+1/-1: from the top (k=1) of the right drum to the bottom of the left one, crossing the other cord 1.2 mm away from it."""
-    a=w(A); r=DRUM_R+CORD_D/2+0.01; be=math.asin(r/a[0]); n=(math.sin(be),k*math.cos(be)); y=Y_DRUM-DRUM_T/2+k*CORD_DY
-    p=(a[0]-n[0]*r,a[1]+n[1]*r); q=(-a[0]+n[0]*r,a[1]-n[1]*r)
-    return cyl(CORD_D/2,(p[0],y,p[1]),(q[0]-p[0],0,q[1]-p[1]),math.hypot(q[0]-p[0],q[1]-p[1]))
+Y_KEEP=Y_GEAR-SLIDE_DY-SLIDE_T-0.15                                # front of the washers that keep the slider on its rods
+ROD_Y0,ROD_Y1=_flat(_YB)-0.1,Y_KEEP-STY_T                         # guide rods: from just inside the plate's front face to the back of those washers
+def styrene_plate():
+    z=_hole_z(_YB); s=box(-SP_L/2,SP_L/2,_YB-STY_N*STY_T,_YB,z-SP_W/2,z+SP_W/2)
+    for x,d in ((w(A)[0],SHAFT_DRILL),(-w(A)[0],SHAFT_DRILL),(GL.SLOT_X,GL.ROD),(-GL.SLOT_X,GL.ROD)): s=s.cut(tilt(cyl(d/2,(x,-40,w(A)[1]),(0,1,0),40)))
+    return s
+def washer(x,y,d): return cyl(WASH_D/2,(x,y-STY_T,w(A)[1]),(0,1,0),STY_T).cut(cyl(d/2,(x,y-STY_T-1,w(A)[1]),(0,1,0),STY_T+2))
+def guide_rod(sg): return cyl(GL.ROD/2-0.005,(sg*GL.SLOT_X,ROD_Y1,w(A)[1]),(0,1,0),ROD_Y0-ROD_Y1)
+def _slab(p,t):                                                    # a 2D outline (x,z) as a plate, y from -t to 0
+    f=lambda c:list(c.coords)[:-1]; wp=cq.Workplane('XZ').polyline(f(p.exterior)).close()
+    for h in p.interiors: wp=wp.polyline(f(h)).close()
+    return wp.extrude(t).val()
+@lru_cache(None)
+def _gear0(): return _slab(GL.gear(math.pi),GEAR_T).cut(cyl(SHAFT_D/2,(0,-5,0),(0,1,0),10)).cut(cyl(0.3,(-1.35,-GEAR_T-0.05,0),(0,1,0),0.45))   # a dimple, so the page shows it turning
+def gear(sg,turn=0.0):
+    """Shaft gear; turn: the drive crank arm's angle from gear down (radians, negative on the way up). At mid travel a tooth points at the slider."""
+    d=_gear0().rotate(V(0,0,0),V(0,1,0),-deg(turn+GL.TURN/2)).translate(V(w(A)[0],Y_GEAR,w(A)[1])); return d if sg>0 else d.mirror('YZ')
+@lru_cache(None)
+def _slider0(): return _slab(GL.slider(),SLIDE_T)
+def slide_z(turn): return -GL.R*turn-GL.TRAVEL/2                   # the slider's height above mid travel
+def slider(turn=0.0): return _slider0().translate(V(0,Y_GEAR-SLIDE_DY,w(A)[1]+slide_z(turn)))
+def link(turn):
+    return {'gear_1':gear(1,turn),'gear_-1':gear(-1,turn),'shaft_slider':slider(turn)}
 # The fixed V-frame at the front of the keel (the FM-2 photo's white tubes): from the keel web's front end up to two nodes, a cross
 # tube between them, and a tube on up to each sheave shaft, whose front end it carries. It stands ahead of the tires.
 TR_Y,TR_R=11.0,0.6
@@ -207,5 +218,7 @@ def frame(lib,plate_solid):
     a=w(A)
     for s in (1,-1):
         o['plate_aft']=o['plate_aft'].cut(tilt(cyl(SHAFT_DRILL/2,(s*a[0],-Y_AFT-PLATE_T-4,a[1]),(0,1,0),PLATE_T+8)))
-    for s in (1,-1): o[f'plate_shaft_{s}']=styrene_plate(s); o[f'shaft_washer_{s}']=gear_washer(s); o[f'shaft_cord_{s}']=cord(s)
+    o['plate_shaft_1']=styrene_plate(); X_=w(A)[0]
+    for n,x,y,d in (('',X_,Y_WASH,SHAFT_DRILL),('2',GL.SLOT_X,Y_WASH,GL.ROD),('3',GL.SLOT_X,Y_KEEP,GL.ROD)): o[f'shaft_washer{n}_1']=washer(x,y,d); o[f'shaft_washer{n}_-1']=washer(-x,y,d)
+    for s in (1,-1): o[f'shaft_guide_{s}']=guide_rod(s)
     return o

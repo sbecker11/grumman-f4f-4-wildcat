@@ -73,10 +73,10 @@ b64=lambda a:base64.b64encode(a.tobytes()).decode()
 out={}
 for n,s in (('fuselage',AM.to_air(shell)),('well_R',AM.to_air(cup)),('well_L',AM.to_air(cup.mirror('YZ')))):
     v,t=mesh(s); out[n]=dict(label=n,kind='fuselage' if n=='fuselage' else 'well',v=b64(v),t=b64(t),leg=False)
-import sys; sys.path.append('..')   # c36.py is the main design's
+import sys; sys.path.append('..')   # c36.py is shared by the designs
 import c36 as C36   # kit part C36, the belly fairing (airplane coordinates, sockets for the keel web)
 v,t=mesh(C36.c36(C36.keel_air()).cut(AM.to_air(AM.frame(lib,AM.plate(DRILL_D))['truss'])))   # sockets for the keel web and the V-frame's foot
-  out['c36']=dict(label='C36 belly fairing',kind='fairing',v=b64(v),t=b64(t),leg=False)
+out['c36']=dict(label='C36 belly fairing',kind='fairing',v=b64(v),t=b64(t),leg=False)
 # the well openings' edges on the fuselage skin: where each well cylinder meets the oval's outer surface (airplane coords)
 def _air(p):
     t=math.radians(AM.TILT_DEG); c,s_=math.cos(t),math.sin(t); x,y,z=p

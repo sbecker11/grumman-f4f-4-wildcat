@@ -21,7 +21,7 @@ The main landing gear of a **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223), redesig
 
 - **Straight knee.** The strut is in two parts: the drive crank arm above and the sprung oleo below. With the wheels down they line up and their square ends meet, so the parked weight holds the knee shut and puts no twist on the shafts.
 - **Shafts on the kit's own sprockets.** The two sheave shafts pass through the outer sprockets molded on the kit's backplate, as on the real gear.
-- **Both legs move together.** The shafts are linked behind the backplate and turn in opposite directions. The model shows crossed cords; [a toothed slider driven by two small brass gears](cad/experiments/gear-slider/README.md) is being considered instead.
+- **Both legs move together.** The shafts are linked behind the backplate and turn in opposite directions. A small brass gear on each shaft meshes with [a toothed slider](cad/experiments/gear-slider/README.md) between them, which moves up 5.8 mm as the wheels come up.
 - **A real, sprung oleo.** It slides 4.7 mm inside 3/32 in tube, on a spring.
 - **Belly flaps.** Each leg carries the piece of belly skin that closes its slot when the gear is up.
 - **Goes into the kit as it is.** The kit's fuselage already has its wheel wells and slots, and nothing is cut into it. When the gear is finished, it will be tried in the two fuselage halves before they are joined for good.
@@ -94,14 +94,14 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && python3 build_animation.py
 | `cad/standard/` | The standard design: CadQuery scripts, collision check, bench sheet and print export. |
 | `cad/print/standard/` | Its printed parts for the next order: STL, STEP, parts list and a zip to upload. |
 | `cad/` | The design ordered on Dec 22 (scripts here, files in `cad/print/`), and the tools every design shares. See `cad/README.md`. |
-| `cad/experiments/` | Ideas tried on the side, including linking the shafts with the ordered gears (`gear-slider/`). |
+| `cad/experiments/` | Ideas tried on the side, and the study behind the gears and slider that link the shafts (`gear-slider/`). |
 | `cad/viewer/`, `cad/photo_points/` | Source of the 3D viewer, and of the photo matching (21 named model points and the camera-pose solver, tested by `node test.js`). |
 | `docs/` | The GitHub Pages site: the 3D page (`cad-animation.html`), one file per gear design (`gear-data/`), saved photo views, the showcase clip and the patent animation. |
 | `docs/SESSION_NOTES.md` | Early notes on how the patent's mechanism works. |
 | `media/` | The animation at the top of this README, the showcase clip in two sizes, and earlier clips and stills. |
 | `kit-reference/` | Scans of the kit's instruction steps, and photos of its gear parts and box. |
 | `patent/`, `analysis/`, `measurements/` | The patent, and the scripts and link lengths taken from its drawing. |
-| `scripts/deployment-status` | Reports which commit GitHub Pages is serving. `--watch` waits until it matches yours. |
+| `scripts/deployment-status` | Reports whether GitHub Pages is serving your latest commit. `--watch` waits, and stops by itself once it is. |
 
 ## Patent linkage animation (where the project began)
 
@@ -140,7 +140,7 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 - [x] Print files and parts list for the next order
 - [x] Earlier design: 17 printed pieces ordered in Tough Resin (Craftcloud, Dec 22, 2026)
 - [ ] Dry-fit one leg of the Dec 22 parts; settle the gaps and hole sizes
-- [ ] Choose how to link the shafts: crossed cords, or the ordered gears and a toothed slider
+- [x] Link the two legs with the ordered gears and a toothed slider (in the CAD)
 - [ ] Choose the metal for the drive crank arms, oleo tops and V-frame, and what holds the gear up
 - [ ] Order and build the standard design
 - [ ] Try the finished gear in the two fuselage halves, then join them

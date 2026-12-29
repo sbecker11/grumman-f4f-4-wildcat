@@ -2,7 +2,7 @@
 
 **Question (Dec 27, 2026):** the ordered gears (module 0.2, 20 teeth, 4.0 mm pitch diameter) meshed with each other when the shafts were 4 mm apart. In the standard design the shafts are 32 mm apart. Can the gears still link the legs, perhaps with a home-made toothed belt?
 
-**Answer:** yes, but with a flat toothed slider and not a belt.
+**Answer:** yes, but with a flat toothed slider and not a belt. It is part of the standard design since Dec 27, in place of the crossed cords.
 
 ![The slider at both ends of its travel](slider.png)
 
@@ -18,8 +18,8 @@ A flat plate between the gears, with teeth on both side edges, sliding up and do
 
 | | |
 |---|---|
-| Size | 28.4 x 9.0 x 2.0 mm |
-| Travel | 5.8 mm, gear down (bottom) to gear up (top) |
+| Size | 28.4 x 10.6 x 2.0 mm |
+| Travel | 5.8 mm, gear down (bottom) to gear up (top), and 0.16 mm lower when parked: the weight turns the drive crank arms 4.6 degrees past gear down |
 | Slots | 1.69 mm wide, for two 1/16 in rods, 7.0 mm either side of the centre |
 | Teeth | module 0.2, 20 degree pressure angle, 0.04 mm play |
 
@@ -36,11 +36,15 @@ So err on the wide side when drilling, or use the slider and gears as the drilli
 
 It could also hold the gear up: a pin or catch on the slider would lock both legs, which this design still lacks. And it can be the handle that works the gear.
 
+## How it is mounted
+
+One plate of styrene (38 x 6 mm, three layers of 0.030 in) is glued across the back of the kit's backplate. It carries both shafts and both guide rods, so it sets their spacing, and the kit's backplate needs no holes beyond the two for the shafts. A washer in front of the slider and one glued on the end of each rod keep it in place. The CAD is in `cad/standard/gear_link.py` and `assy2.py`.
+
 ## Making one
 
-1. **Print it:** `gear_link_slider.stl` is in the next order as a trial.
+1. **Print it:** `gear_link_slider.stl` is in the next order.
 2. **Or roll it:** cut styrene about 28.1 mm wide, warm the edge, and roll a gear along it on its shaft. 10 teeth should measure 6.28 mm. If they come out longer, the gear is not pressed deep enough.
 
-## Not checked
+## Still to check on the real parts
 
-The slider is not in the 3D model yet. It sits behind the backplate where the cords run now, reaching from 7.4 mm below the shafts to 7.4 mm above them, so check that space against the kit's cockpit parts. The guide rods need two more holes in the kit's backplate, or a small bracket.
+It reaches from 8.2 mm below the shafts to 8.2 mm above them, behind the backplate. Check that space against the kit's cockpit parts, and that the back of the backplate is flat where the styrene plate goes.
