@@ -24,10 +24,10 @@ const scene=new THREE.Scene();
 const ocam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);let cam=ocam;   // orthographic for the standard views; photo views switch to a perspective camera
 const FIT_W=46, FIT_H=48, CY=-42;   // half-extents of the assembly to keep in view, and its centre height
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,CY,0);
-// Scrolling over a 3D view moves the page, unless a key is held: Ctrl orbits, Option (Alt) zooms, Cmd (Shift, away from a Mac) translates. A pinch zooms: browsers send it as
+// Scrolling over a 3D view moves the page, unless a key is held: Ctrl orbits, Cmd + Option zooms (macOS can be set to zoom the whole display with Option alone; Alt away from a Mac), Cmd (Shift, away from a Mac) translates. A pinch zooms: browsers send it as
 // a scroll with Ctrl, so keyCtrl keeps track of the real key. With a photo showing, Option + scroll sizes the photo instead (initBgEvents)
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform),FARTHEST=[450,400];   // FARTHEST: the most the view may take in, in mm across and up: the 361 mm wing span and some room
-$('scrollkeys').textContent=MAC?'scroll with Ctrl to orbit, Option to zoom, Cmd to translate':'scroll with Ctrl to orbit, Alt to zoom, Shift to translate';
+$('scrollkeys').textContent=MAC?'scroll with Ctrl to orbit, Cmd + Option to zoom, Cmd to translate':'scroll with Ctrl to orbit, Alt to zoom, Shift to translate';
 let keyCtrl=false;for(const t of ['keydown','keyup','pointermove','pointerdown']){const f=e=>{keyCtrl=t==='keydown'&&e.key==='Control'||e.ctrlKey};addEventListener(t,f,{capture:true});life.ends.push(()=>removeEventListener(t,f,{capture:true}))}
 let tipT=0;function scrollTip(){const t=$('zoomtip'),k=$('scrollkeys').textContent;t.textContent=k[0].toUpperCase()+k.slice(1);t.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),1600)}
 const scrollEnd=new Map();   // a run of scroll events counts as one drag: it starts with the first and ends when they stop
@@ -91,26 +91,6 @@ const tailParts=[];
 // ground: where the fully loaded tires touch
 const gz=D.ground_z;
 const ground=new THREE.GridHelper(120,24,0xffffff,0xa8d0ff);ground.material.transparent=true;ground.material.opacity=.35;ground.position.set(0,gz,0);ground.raycast=()=>{};scene.add(ground);   // ground: a white grid
-// Outline traced from the head-on photo of a parked F4F-3 (US Navy NH 97483), wings left out.
-// Belly-relative model mm (x outboard, z up), measured on the 3840 px original at 0.1034 mm/px; both sides mirrored.
-const PHOTO=(()=>{const BW=D.fus.ZC-D.fus.R, ZB=0;   // placed in the plane of the backplane below
-  const segs=[], add=(pts,mirror=true)=>{for(const s of mirror?[1,-1]:[1])for(let i=0;i+1<pts.length;i++){segs.push(s*pts[i][0],pts[i][1]+BW,ZB,s*pts[i+1][0],pts[i+1][1]+BW,ZB)}};
-  const arc=(cx,cz,r,a0,a1,n=48)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cz+r*Math.sin(a)]});
-  const tube=(p,q,w)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),nx=-dz/L*w/2,nz=dx/L*w/2;add([[p[0]+nx,p[1]+nz],[q[0]+nx,q[1]+nz]]);add([[p[0]-nx,p[1]-nz],[q[0]-nx,q[1]-nz]])};
-  add(arc(0,D.fus.R,25.2,-90,90),false);add(arc(0,D.fus.R,25.2,90,270),false);   // engine cowling (25.2 mm radius on the photo), centred on the round fuselage / backplane
-  add(arc(0,-0.8,4.4,0,360),false);                                        // belly fairing at the keel
-  tube([20.8,10.5],[23.2,-2.9],1.6);                                       // oleo, from under the wing root to J1
-  tube([11.0,0.5],[23.2,-2.9],1.0); tube([11.7,-0.7],[28.2,-9.1],1.0);     // upper tube pair: belly to J1 and to J2
-  tube([23.2,-2.9],[28.2,-9.1],1.0);                                       // J1-J2 link
-  tube([28.2,-9.1],[29.1,-15.1],1.4); tube([29.1,-15.1],[29.1,-24.0],1.4); // knuckle down to the axle
-  tube([7.4,-6.9],[29.1,-15.1],1.2);                                       // lower strut, keel to J3
-  add([[3.5,-3.4],[13.2,-6.9],[10.5,-17.8],[3.5,-3.4]]);                   // lightened gusset plate at the keel
-  const tx0=30.4,tx1=37.0,tz0=-30.6,tz1=-12.1,rr=2.2;                     // tire, front view
-  add([...arc(tx1-rr,tz1-rr,rr,0,90,8),...arc(tx0+rr,tz1-rr,rr,90,180,8),...arc(tx0+rr,tz0+rr,rr,180,270,8),...arc(tx1-rr,tz0+rr,rr,270,360,8),[tx1,tz1-rr]]);
-  add([[-60,tz0],[60,tz0]],false);                                         // ground under the tires
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
-  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xff9f43,transparent:true,opacity:.95}));
-  scene.add(m);return m})();
 const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));gline.position.set(0,gz,0);scene.add(gline);
 // round fuselage and wheel wells (fixed meshes from cad/fus_mesh.py)
 const wells=[];
@@ -129,7 +109,6 @@ for(const [n,p] of Object.entries(D.fixed)){
 for(const n of ['fuselage','well_R','well_L']){const m=byName['F.'+n];if(m)wells.push(m)}   // fuselage shell and wells, for the Fuselage button
 const keelParts=Object.keys(byName).filter(n=>/^(F\.(keel_|truss|c36)|S\.(slider_|pin_S|pin_Gb))/.test(n)).map(n=>byName[n]),   // for the Keel button: the web, V-frame, slider plates and belly fairing
  shaftParts=Object.keys(byName).filter(n=>/^F\.(shaft_|gear|drum|plate_shaft|plate_lock)/.test(n)).map(n=>byName[n]);   // for the Shafts and gears button
-{const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh);PHOTO.position.z=bb.max.z+0.02}}   // photo outline lies on the front face of the round bulkhead, behind the wheel wells
 // photo of the kit's own backplate (cad/plate_photo.py) laid on the backplane's front face at its measured size, with a green ring where each sheave shaft passes through
 const plateArt=new THREE.Group();plateArt.name='kit_plate_photo';
 {const bh=byName['F.plate_aft'];if(bh){const bb=new THREE.Box3().setFromObject(bh),zf=bb.max.z+0.04,{x,z,src}=PLATE_PHOTO,tx=new THREE.Texture(),im=new Image();
@@ -155,21 +134,20 @@ const axisGrp=new THREE.Group();axisGrp.name='centre_line';axisGrp.visible=false
   const cx=(bb.min.x+bb.max.x)/2,cy=(bb.min.y+bb.max.y)/2,rx=(bb.max.x-bb.min.x)/2,ry=(bb.max.y-bb.min.y)/2,zf=bb.max.z+0.05,pts=[];
   for(let i=0;i<=64;i++){const a=Math.PI*i/64;pts.push(new THREE.Vector3(cx+rx*Math.cos(a),cy+ry*Math.sin(a),zf))}
   const rim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),128,0.5,10,false),new THREE.MeshBasicMaterial({color:0xffe14d}));
-  rim.name='plate_rim_top';scene.add(rim)}}
+  rim.name='plate_rim_top';scene.add(rim)}}   // moved into the kit outline below, and shown with it
 // the kit's side and top views (Trumpeter sheet, page 20), traced as thick green outlines: hub tip on the centre line,
 // scaled to the 28 ft 9 in overall length; the side view stands in the plane of symmetry, the top view lies at the centre line's height
-const KIT=KIT_DATA, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(), gearGrp=new THREE.Group(); kitGrp.name='kit_outline'; sideGrp.name='kit_side'; gearGrp.name='kit_gear';
+const KIT=KIT_DATA, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(); kitGrp.name='kit_outline'; sideGrp.name='kit_side';
 {const bh=byName['F.plate_aft'];if(bh){bh.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bh),zt=(bb.min.z+bb.max.z)/2+79.1+(D.gear_aft||0),yc=D.fus.ZC;
   const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
   const tube=(pts,r=0.5)=>{const cp=new THREE.CurvePath();for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));return new THREE.Mesh(new THREE.TubeGeometry(cp,Math.max(8,(pts.length-1)*2),r,6,false),mat)};
   for(const pl of KIT.side)sideGrp.add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));kitGrp.add(sideGrp);   // side-view profile, its own toggle
-  for(const pl of KIT.gear||[])(Math.min(...pl.map(p=>p[0]))>150?sideGrp:gearGrp).add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));
-  gearGrp.visible=false;kitGrp.add(gearGrp);   // main gear outline: its own toggle, off by default, saved per photo view; the tail wheel stays with the kit outline
+  for(const pl of KIT.gear||[])if(Math.min(...pl.map(p=>p[0]))>150)sideGrp.add(tube(pl.map(([a,u])=>new THREE.Vector3(0,yc+u,zt-a))));   // of the drawing's landing gear, only the tail wheel
   for(const pl of KIT.top)kitGrp.add(tube(pl.map(([a,l])=>new THREE.Vector3(l,yc,zt-a))));
   for(const pl of KIT.top3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a))));   // top view; its tail raised to the stabilizer's height from the side view
   for(const pl of KIT.thin3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.18));   // control surfaces: rudder, elevators, ailerons
   for(const pl of KIT.lines3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.3));   // canopy sill, bows, rails and the three-blade propeller
-  scene.add(kitGrp)}}
+  kitGrp.add(scene.getObjectByName('plate_rim_top'));scene.add(kitGrp)}}
 // a wheel-well rim (points x, fore-aft, height) without its lower part, where it opens into the slot that the lower struts pass through
 function rimCut(pl){const F=D.fus;if(!F.slot)return pl;const [s0,s1,sy]=F.slot,t=(D.tilt||0)*Math.PI/180,ct=Math.cos(t),sn=Math.sin(t),zc=D.tilt_zc||F.ZC,aft=D.gear_aft||0,RIM=0.45;   // RIM: the drawn rim's own half-thickness, so its cut ends stay clear too
   const open=([x,y,z])=>{const v=y+aft,h=z-zc,Y=v*ct+h*sn,Z=zc-v*sn+h*ct,a=Math.atan2(F.ZC-Z,Math.abs(x))*180/Math.PI;return a>s0&&a<s1+1&&Math.abs(Y)<sy+RIM};
@@ -192,7 +170,7 @@ function bodyMatrix(o,ang,side){
   const W=new THREE.Matrix4().copy(S); if(side==='L')W.multiply(MX); W.multiply(TILT).multiply(M); return W;  // cad verts -> body pose -> raked plane -> three axes
 }
 const FULL_MS=2000;   // gear up to fully loaded on the ground, at 100% (maximum) speed
-let st={stance:false,tail:false,axis:false,kitplate:true,photo:false,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
+let st={stance:false,tail:false,axis:false,kitplate:true,well:false,speed:1,k:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,hl:false,plates:false,keel:false,orbitPart:false,view:'front'};
 const anyInter=D.sweep.some(r=>r.inter.length);
 const BOD={crank_aft:'crank',crank_fore:'crank',oleo_cap:'oleo',oleo_foot:'oleo',oleo_tube:'oleo',bracket:'bracket',wheel:'bracket',y4_aft:'yoke4',y4_fore:'yoke4',y3_aft:'yoke3',y3_fore:'yoke3'};
 const ADJ=new Set(['crank|oleo','bracket|oleo','bracket|yoke4','oleo|yoke4','bracket|yoke3']);
@@ -272,7 +250,7 @@ async function autoSave(i){if(!autoOn||i!==curPhoto||!window.showDirectoryPicker
   if(!dir||await dir.queryPermission({mode:'readwrite'})!=='granted'){status('Auto-save is on but has no access to the docs folder yet: click Save view once.');return}
   autoBusy=true;try{await saveView(i,true)}finally{autoBusy=false}}
 async function saveView(i,auto){   // copy this one view into the file's contents and write the file (other views stay as they are in the file)
-  if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);v.showPhoto=bgOn;v.showModel=modelOn;v.gearProfile=gearGrp.visible;v.highlight=st.hl;   // gear position, show photo/model and pin mode are part of the view
+  if(i===curPhoto)editView(i,v=>{v.gear=+(st.k/D.N).toFixed(4);v.showPhoto=bgOn;v.showModel=modelOn;v.highlight=st.hl;   // gear position, show photo/model and pin mode are part of the view
     v.pin=pinOn&&pinState?{mode:'backplane',dx:+pinState.dx.toFixed(4),dy:+pinState.dy.toFixed(4),W:+pinState.W.toFixed(4)}:{mode:'wheel'}});
   const u=PHOTOS[i].u,before=FILE[u];if(VIEWS[u])FILE[u]=JSON.parse(JSON.stringify(VIEWS[u]));else delete FILE[u];
   try{
@@ -334,7 +312,7 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
  view.addEventListener('pointerdown',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();nd=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)},{capture:true});
  view.addEventListener('pointermove',e=>{if(!nd)return;e.stopImmediatePropagation();const ex=e.clientX-nd[0],ey=e.clientY-nd[1];nd=[e.clientX,e.clientY];{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const Hc=canvas.clientHeight;editView(curPhoto,v=>{v.sim.tx+=ex/Hc/photoZ;v.sim.ty+=ey/Hc/photoZ});return}}if(pinOn&&pinState){pinState.dx+=ex/pinS;pinState.dy+=ey/pinS;return}const ddx=ex/lastW,ddy=ey/lastW;editView(curPhoto,v=>{v.nudge.dx+=ddx;v.nudge.dy+=ddy})},{capture:true});
  view.addEventListener('pointerup',e=>{if(!nd)return;e.stopImmediatePropagation();nd=null},{capture:true});
- view.addEventListener('wheel',e=>{if(!e.altKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2+photoPan[0])/r.height/photoZ,my=(e.clientY-r.top-r.height/2+photoPan[1])/r.height/photoZ;editView(curPhoto,v=>{v.sim.s*=f_;v.sim.tx=mx+(v.sim.tx-mx)*f_;v.sim.ty=my+(v.sim.ty-my)*f_});return}}if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
+ view.addEventListener('wheel',e=>{if(!e.altKey||e.metaKey||bg.hidden)return;e.stopImmediatePropagation();e.preventDefault();const f_=Math.exp(-e.deltaY*0.001);{const sv=VIEWS[PHOTOS[curPhoto].u];if(sv&&sv.sim){const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2+photoPan[0])/r.height/photoZ,my=(e.clientY-r.top-r.height/2+photoPan[1])/r.height/photoZ;editView(curPhoto,v=>{v.sim.s*=f_;v.sim.tx=mx+(v.sim.tx-mx)*f_;v.sim.ty=my+(v.sim.ty-my)*f_});return}}if(pinOn&&pinState){pinState.W*=f_;pinState.dx*=f_;pinState.dy*=f_;return}editView(curPhoto,v=>{v.nudge.k*=f_})},{capture:true,passive:false});
  view.addEventListener('wheel',e=>{if(!scrollView(e,ctl,canvas)&&Math.abs(e.deltaY)>=4)scrollTip()},{capture:true,passive:false});   // after the photo's own Alt-scroll
  $('photobg').addEventListener('click',()=>{bgOn=!bgOn;$('photobg').setAttribute('aria-pressed',bgOn);if(curPhoto>=0)editView(curPhoto,v=>{v.showPhoto=bgOn});loadBg();update()});
  pinShow();
@@ -345,7 +323,6 @@ function initBgEvents(){let nd=null;   // Alt-drag nudges the photo, Alt-scroll 
   h.addEventListener('pointerup',e=>{if(y0===null)return;y0=null;try{localStorage.setItem('f4fViewH',v.clientHeight)}catch(_){}});
   h.addEventListener('dblclick',e=>{e.stopPropagation();fitPhoto(true)})}
  $('pinbp').addEventListener('click',()=>{if(curPhoto>=0&&(VIEWS[PHOTOS[curPhoto].u]||{}).sim){editView(curPhoto,v=>{delete v.sim});pinState=null;pinShow();return}pinOn=!pinOn;pinState=null;pinShow();if(curPhoto>=0)editView(curPhoto,v=>{v.pin={mode:pinOn?'backplane':'wheel'}})});
- $('gearon').addEventListener('click',()=>{gearGrp.visible=!gearGrp.visible;$('gearon').setAttribute('aria-pressed',gearGrp.visible);if(curPhoto>=0)editView(curPhoto,v=>{v.gearProfile=gearGrp.visible})});
  {const vt=document.querySelector('.vtitle'),x=$('vtx'),set=on=>{vt.hidden=!on;x.textContent=on?'×':'T';x.title=x.ariaLabel=on?'Hide the title':'Show the title';try{localStorage.setItem('f4fTitle',on?'1':'0')}catch(e){}};
   let on=true;try{on=localStorage.getItem('f4fTitle')!=='0'}catch(e){}set(on);x.addEventListener('click',()=>set(vt.hidden))}   // title block: hide or show, remembered in this browser
  $('kiton').addEventListener('click',()=>{kitGrp.visible=!kitGrp.visible;$('kiton').setAttribute('aria-pressed',kitGrp.visible)});
@@ -367,7 +344,6 @@ function setPhotoView(i){const p=PHOTOS[i];if(!p)return;
   bgOn=true;$('photobg').setAttribute('aria-pressed','true');   // picking a photo always shows it
   if(sv.showModel!=null){modelOn=!!sv.showModel;$('modelon').setAttribute('aria-pressed',modelOn)}
   st.hl=false;   // closest-pair highlight: off unless the view saved it on
-  gearGrp.visible=!!sv.gearProfile;$('gearon').setAttribute('aria-pressed',gearGrp.visible);   // off unless the view saved it on
   pinOn=!!(sv.pin&&sv.pin.mode==='backplane');pinState=pinOn&&sv.pin.W?{i,dx:sv.pin.dx,dy:sv.pin.dy,W:sv.pin.W}:null;pinShow();loadBg();update();
   for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');
   if(window.ppUI)ppUI.load((VIEWS[p.u]||{}).points||{});pinShow();holdShow();requestAnimationFrame(()=>fitPhoto(true));
@@ -707,7 +683,7 @@ $('fitmodel').addEventListener('click',()=>{if(cam!==ocam)return;
 {let s0=null;const dir=()=>cam.position.clone().sub(ctl.target).normalize();
  ctl.addEventListener('start',()=>{s0=fitOn?{d:dir(),...camState()}:null});
  ctl.addEventListener('end',()=>{if(!s0||!fitOn)return;if(dir().distanceTo(s0.d)>1e-4)fitModel();else if(cam.zoom!==s0.z||ctl.target.distanceTo(s0.t)>1e-4)setFit(false);s0=null})}   // turned: fit again; zoomed or panned by hand: leave it as the person set it
-for(const id of ['kiton','gearon','well','plates','keel','tailon'])$(id).addEventListener('click',()=>{if(fitOn)requestAnimationFrame(fitModel)});
+for(const id of ['kiton','well','plates','keel','tailon'])$(id).addEventListener('click',()=>{if(fitOn)requestAnimationFrame(fitModel)});
 // fit the whole assembly (both wheels, ground to backplane) whatever the panel's shape
 function resize(){const el=$('view'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);paper(w,h);const a=w/h,half=Math.max(FIT_H,FIT_W/a);pcam.aspect=a;pcam.updateProjectionMatrix();if(cam===pcam)requestAnimationFrame(()=>fitPhoto());
   ocam.left=-half*a;ocam.right=half*a;ocam.top=half;ocam.bottom=-half;ctl.minZoom=Math.min(2*half*a/FARTHEST[0],2*half/FARTHEST[1]);if(ocam.zoom<ctl.minZoom)ocam.zoom=ctl.minZoom;ocam.updateProjectionMatrix();if(fitOn)fitModel()}
@@ -745,7 +721,6 @@ function update(){
     else{const u=(kf-D.NL)/AIR;ground.position.y=gline.position.y=gk(D.NL)-5*u*u;ground.material.opacity=0.3*(1-0.7*u);gline.material.opacity=1-0.7*u}}
   for(const g of wells)g.visible=st.well||(hitOn&&!!g.userData.wellEdge);   // the outline also shows with Well contact
 $('well').setAttribute('aria-pressed',st.well);
-  PHOTO.visible=st.photo;$('photo').setAttribute('aria-pressed',st.photo);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
   plateShow();stanceShow(true);
   for(const m of tailParts)m.visible=st.tail;axisGrp.visible=st.axis;$('tailon').setAttribute('aria-pressed',st.tail);$('axison').setAttribute('aria-pressed',st.axis);
@@ -879,7 +854,6 @@ $('kitplate').addEventListener('click',()=>{st.kitplate=!st.kitplate;update()});
 $('keel').addEventListener('click',()=>{st.keel=!st.keel;update()});
 
 $('well').addEventListener('click',()=>{st.well=!st.well;update()});
-$('photo').addEventListener('click',()=>{st.photo=!st.photo;update()});
 for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>setView(b.dataset.v));
 PHOTOS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$('photosel').append(o)});
 $('photosel').addEventListener('change',e=>{if(e.target.value==='')setView('front');else setPhotoView(+e.target.value)});
@@ -981,7 +955,11 @@ resize();setView('front');update();requestAnimationFrame(loop);
  const visBtn=()=>{const id=[...nmOn][0],n=id&&NM.find(x=>x[0]===id);if(n)return n[2].map(k=>document.querySelector(`[data-rod="${k}"]`)).find(Boolean)||null;
   return sel?keelParts.includes(sel)?$('keel'):/\.axle$/.test(sel.userData.key||'')?document.querySelector('[data-rod=wheel]'):plates.includes(sel)?$('plates'):wells.includes(sel)?$('well'):null:null};
  $('pvvis').addEventListener('click',()=>{const b=visBtn();if(b)b.click()});let visWas='';
- function visShow(key){const b=key?visBtn():null,on=b&&b.getAttribute('aria-pressed')==='true',name=b?b.textContent:'',t=!key?'Hide in 3D view':b?(on?'Hide ':'Show ')+name.toLowerCase():'Always shown';if(t===visWas)return;visWas=t;const v=$('pvvis');v.textContent=t;v.disabled=!b;
+ // ---- Hide / Show all parts, in both windows: every part button of Model visibility at once. It hides while anything is shown, then shows everything
+ const partBtns=()=>[...document.querySelectorAll('#modelgrp button[aria-pressed]:not([hidden]):not(:disabled)')].filter(b=>b.id!=='modelon'&&b.id!=='wellct'),anyPart=()=>modelOn&&partBtns().some(b=>b.getAttribute('aria-pressed')==='true');
+ for(const i of ['allparts','allparts2'])$(i).addEventListener('click',()=>{const on=anyPart();if(!on&&!modelOn)$('modelon').click();for(const b of partBtns())if((b.getAttribute('aria-pressed')==='true')===on)b.click()});
+ function visShow(key){const all=anyPart()?'Hide all parts':'Show all parts';if($('allparts').textContent!==all)$('allparts').textContent=$('allparts2').textContent=all;
+  const b=key?visBtn():null,on=b&&b.getAttribute('aria-pressed')==='true',name=b?b.textContent:'',t=!key?'Hide in 3D view':b?(on?'Hide ':'Show ')+name.toLowerCase():'Always shown';if(t===visWas)return;visWas=t;const v=$('pvvis');v.textContent=t;v.disabled=!b;
   v.title=b?`The same as the ${name} button in the Model visibility window`:key?'This part has no button in the Model visibility window':'Select a part first'}
  // ---- the close-up: a double-click on a row of the parts list, or on the part in the part viewer
  const shownNow=()=>{const id=[...nmOn][0];if(!id)return!!sel&&sel.visible;const n=NM.find(x=>x[0]===id);return nmVis(n)&&(n[6]?!!n[6]():pieces(id).some(m=>m.visible))};
@@ -1015,7 +993,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
 //   {version, gear, gearPosition: 0 (on the ground) .. 1 (retracted), playing, speed, selected: a label's id, or ~name for one of the list's other parts, selectedLeg: the model's left|right, photo,
 //    camera: {view, position, target, up, zoom, fit, orbitPart: orbiting around the selected part, home: the zoom, target and fit from before a close-up}, buttons: {<button id>: true|false}}
 const STATE0=viewerState();
-function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#threewheel,#keel,#tailon,#axison,#kiton,#gearon,#photo')]}
+function stateButtons(){return[...document.querySelectorAll('[data-rod]:not([hidden]),#rodctr,#rodnm,#wellct,#modelon,#well,#plates,#kitplate,#threewheel,#keel,#tailon,#axison,#kiton')]}
 function stateKey(b){return b.id||'rod-'+b.dataset.rod}
 function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=a=>a.map(v=>+v.toFixed(3)),v=document.querySelector('[data-v][aria-pressed=true]');
   return{version:1,gear:GEAR.id,gearPosition:+(st.k/D.N).toFixed(4),playing:st.play,speed:st.speed,selected:partKey()||null,selectedLeg:nmOn.size?(nmSide==='R'?'left':'right'):null,photo:curPhoto>=0?PHOTOS[curPhoto].u:null,
@@ -1023,7 +1001,7 @@ function viewerState(old){const on=b=>b.getAttribute('aria-pressed')==='true',r=
    buttons:Object.assign({},old&&old.buttons,Object.fromEntries(stateButtons().map(b=>[stateKey(b),on(b)])))}}
 function applyState(s){
   const ph=s.photo?PHOTOS.findIndex(p=>p.u===s.photo):-1;if(ph>=0){$('photosel').value=String(ph);$('photosel').dispatchEvent(new Event('change'))}
-  for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&(k==='modelon'||k==='gearon'))continue;   // these belong to the photo's saved view
+  for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&k==='modelon')continue;   // it belongs to the photo's saved view
     if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
   const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(c.position){if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=Math.max(ctl.minZoom,c.zoom);cam.updateProjectionMatrix();ctl.update();
     if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart;st.home=c.home||null}}
