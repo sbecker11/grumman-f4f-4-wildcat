@@ -1316,10 +1316,10 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),view=$('view'),canvas=$(
 const wheels=['R.wheel','L.wheel'].map(n=>byName[n]);
 const grabbable=bodies;   // every moving part can be grabbed
 const wc=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(WLOC); // tire centre, bracket frame (cad coords)
-function wheelScreen(k,side){const t=D.poses[Math.max(0,Math.min(D.N,k))].bracket;const p=wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],side)).applyMatrix4(scene.matrixWorld).project(cam);
-  const r=canvas.getBoundingClientRect();return [(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
-// LOW: the last position where the wheel is still within 0.5 mm of where it touches down. With a straight knee it hardly moves for some 13 steps
-// there, and back and forth, so its own direction from one step to the next is no guide for a drag
+// where a point of a moving part is on screen at position k, in window pixels. pt: in the part's own coordinates; W: the airplane's attitude
+function screenAt(k,o,pt,W,r){const u=o.userData,t=D.poses[k][u.body],M=new THREE.Matrix4().copy(W).multiply(bodyMatrix([t[0],t[1]],t[2],u.side));if(u.local)M.multiply(u.local);
+  const p=pt.clone().applyMatrix4(M).project(cam);return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]}
+// LOW: the last position where the wheel is still within 0.5 mm of where it touches down. With a straight knee it hardly moves for some 13 steps there, and back and forth
 const LOW=(()=>{const at=k=>{const t=D.poses[k].bracket;return wc.clone().applyMatrix4(bodyMatrix([t[0],t[1]],t[2],'R'))},p=at(D.NL);let k=D.NL;while(k<D.N-12&&at(k+1).distanceTo(p)<.5)k++;return k})();
 // ---- Ctrl held: the mouse moves only the camera. Dragging orbits even over a part (with Shift: translates), scrolling zooms, and nothing is
 // highlighted, selected, unselected or moved
@@ -1330,7 +1330,8 @@ for(const t of ['pointermove','pointerdown'])addEventListener(t,e=>{if(!drag&&!(
   if(t==='pointerdown'&&camOnly&&view.contains(e.target)){Object.defineProperty(e,'ctrlKey',{value:false});if(e.button===2)Object.defineProperty(e,'button',{value:0})}},{capture:true});   // the orbit controls take Ctrl + drag as translate, and some Mac browsers send Ctrl + click as the right button
 view.addEventListener('contextmenu',e=>{if(e.ctrlKey||camOnly)e.preventDefault()});   // Ctrl + click on a Mac
 function pick(e){if(!modelOn||camOnly)return null;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
-  const h=ray.intersectObjects(grabbable.filter(o=>o.visible),false)[0];return h?h.object:null}
+  const h=ray.intersectObjects(grabbable.filter(o=>o.visible),false)[0];pickAt=h?h.point:null;return h?h.object:null}
+let pickAt=null;   // the spot on the part under the pointer, from the last pick
 let drag=null, hovered=null;
 function hoverTire(side){if(drag)return;if(side===hovered)return;hovered=side;for(const w of wheels)w.userData.outline.visible=(w.userData.side===side)}
 view.addEventListener('pointerleave',()=>{if(!drag){hoverTire(null);setHover(null);view.style.cursor=''}});
@@ -1378,17 +1379,29 @@ function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
 view.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pp-ov.pp-placing,.pp-mk,#lmov circle,.rodlbl,#vtx,#vlink2'))return;   // placing or dragging a match point: the photo overlay has it
   const o=pick(e);if(!o)return;            // empty space: let the orbit controls have it
   e.stopPropagation();e.preventDefault();ctl.enabled=false;st.play=false;view.setPointerCapture(e.pointerId);
-  drag={side:o.userData.side==='F'?'R':o.userData.side,x:e.clientX,y:e.clientY};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
+  drag={side:o.userData.side==='F'?'R':o.userData.side,path:dragPath(o,pickAt,e.clientX,e.clientY)};for(const w of wheels)w.userData.outline.visible=(w.userData.side===drag.side);view.style.cursor='grabbing';update()},{capture:true});
 view.addEventListener('pointermove',e=>{
   if(!drag){const o=pick(e);view.style.cursor=o?'grab':'';setHover(pickAny(e));hoverTire(o&&o===byName[o.userData.side+'.wheel']?o.userData.side:null);return}
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  const k=Math.round(st.k),gnd=k<=LOW;                     // on the ground and just off it, follow the direction in which the wheel will leave
-  const a=wheelScreen(gnd?D.NL:Math.max(0,k-3),drag.side),b=wheelScreen(gnd?LOW+12:Math.min(D.N,k+3),drag.side);
-  let tx=(b[0]-a[0])/6,ty=(b[1]-a[1])/6;const L=Math.hypot(tx,ty);
-  if(L<.05){tx=0;ty=-1}else{tx/=L;ty/=L}                   // unit tangent of the wheel's path on screen (straight up if it hardly moves)
-  const step=gnd?6:Math.max(L,6);                                 // px of drag per pose step: at least 6 px, so the short oleo stroke on the ground is easy to drag through
-  st.k=Math.max(0,Math.min(D.N,st.k+Math.max(-4,Math.min(4,(dx*tx+dy*ty)/step))))
-  update()},{capture:true});
+  dragTo(e.clientX,e.clientY);update()},{capture:true});
+// The spot that was taken hold of stays under the pointer: its path across the screen is worked out once, at the start, and the gear goes to the
+// nearest place on it. At touchdown the wheel stops, so from there the path runs straight on: the next 8 px pass the stretch where it hardly
+// moves, and 50 px more load the oleo. The path is that of the level airplane; on the ground it tilts, so a spot taken hold of there comes under
+// the pointer as the gear lifts off
+function dragPath(o,at,x,y){const r=canvas.getBoundingClientRect(),was=stT;scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);const pt=at.clone().applyMatrix4(o.matrixWorld.clone().invert());
+  stT=0;stanceDraw();scene.updateMatrixWorld(true);const W=scene.matrixWorld.clone();stT=was;stanceDraw();scene.updateMatrixWorld(true);
+  const len=(p,a,b)=>{let l=0;for(let k=a+1;k<=b;k++)l+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return l},trace=(o,pt)=>D.poses.map((_,k)=>screenAt(k,o,pt,W,r));
+  let p=trace(o,pt),own=true;if(len(p,LOW,D.N)<80){own=false;const w=byName[(o.userData.side==='L'?'L':'R')+'.wheel'];w.geometry.computeBoundingBox();p=trace(w,w.geometry.boundingBox.getCenter(new THREE.Vector3()))}   // a spot near a pivot hardly moves: go by the wheel
+  if(len(p,LOW,D.N)<40){own=false;p=p.map((_,k)=>[x,y-300*Math.max(0,k-LOW)/(D.N-LOW)])}                      // seen end on, nothing moves on screen: up is up
+  const t=len(p,D.NL,LOW)>8?D.NL:LOW,q=[p[t][0]-p[LOW+12][0],p[t][1]-p[LOW+12][1]],l=Math.hypot(...q)||1,on=(k,d)=>{p[k]=[p[t][0]+q[0]/l*d,p[t][1]+q[1]/l*d]},e=t===LOW?8:0;
+  for(let k=D.NL;k<t;k++)on(k,e*(t-k)/(t-D.NL));for(let k=0;k<D.NL;k++)on(k,e+50*(D.NL-k)/D.NL);
+  const arc=[0];for(let k=1;k<p.length;k++)arc.push(arc[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
+  const k=Math.min(D.N-1,Math.floor(st.k)),f=st.k-k,here=[0,1].map(i=>p[k][i]+(p[k+1][i]-p[k][i])*f);
+  return{p,arc,x,y,own,s:arc[k]+(arc[k+1]-arc[k])*f,s0:arc[LOW],off:[x-here[0],y-here[1]]}}
+function dragTo(x,y){const g=drag.path,fade=g.own?1-Math.max(0,Math.min(1,(g.s-g.s0)/Math.max(60,1.5*Math.hypot(...g.off)))):1,px=x-g.off[0]*fade,py=y-g.off[1]*fade,reach=60+3*Math.hypot(x-g.x,y-g.y);g.x=x;g.y=y;let best=1/0,bk=st.k,bs=g.s;
+  for(let k=0;k<D.N;k++){if(g.arc[k+1]<g.s-reach||g.arc[k]>g.s+reach)continue;                                 // only near where it is now, so it cannot jump across a bend
+    const a=g.p[k],b=g.p[k+1],vx=b[0]-a[0],vy=b[1]-a[1],n=vx*vx+vy*vy,f=n?Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/n)):0,d=Math.hypot(px-a[0]-vx*f,py-a[1]-vy*f);
+    if(d<best){best=d;bk=k+f;bs=g.arc[k]+(g.arc[k+1]-g.arc[k])*f}}
+  st.k=bk;g.s=bs}
 function endDrag(e){if(!drag)return;drag=null;hovered=null;for(const w of wheels)w.userData.outline.visible=false;ctl.enabled=true;view.style.cursor='';try{view.releasePointerCapture(e.pointerId)}catch(_){}}
 let downAt=null;
 view.addEventListener('pointerdown',e=>{downAt=camOnly||(e.target.closest&&e.target.closest('.rodlbl,#vtx,#vlink2'))?null:[e.clientX,e.clientY]},{capture:true});   // a press on a label is the label's, wherever it is let go

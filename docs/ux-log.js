@@ -3,7 +3,7 @@
 // Never recorded: typed text, file names, mouse movement. ux-report.html reads the recordings, scores them and exports them to a file.
 // One session: {id,start,build,design,w,h,touch,controls:[names],ev:[[ms since start,type,target,detail],...],rating,note}
 (()=>{'use strict';
-const BUILD='5253bab',KEY='f4fUx',ON='f4fUxOn',MAX=2e6,q=new URLSearchParams(location.search).get('ux'),home=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const BUILD='8f50318',KEY='f4fUx',ON='f4fUxOn',MAX=2e6,q=new URLSearchParams(location.search).get('ux'),home=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(_){return false}},$=i=>document.getElementById(i);
 if(q==='1'||q==='0')put(ON,q);
 let on=q==='1'||(q!=='0'&&(get(ON)??(home?'1':'0'))==='1');
