@@ -101,6 +101,7 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat/cad && python3 build_animation.py
 | `media/` | The animation at the top of this README, the showcase clip in two sizes, and earlier clips and stills. |
 | `kit-reference/` | Scans of the kit's instruction steps, and photos of its gear parts and box. |
 | `patent/`, `analysis/`, `measurements/` | The patent, and the scripts and link lengths taken from its drawing. |
+| `docs/ux-report.html` | Scores how easy the 3D page is to use, and ranks what to improve, from recorded sessions. See "Measuring the page" below. |
 | `scripts/deployment-status` | Reports whether GitHub Pages is serving your latest commit. `--watch` waits, and stops by itself once it is. |
 
 ## Patent linkage animation (where the project began)
@@ -133,6 +134,20 @@ To rebuild the page after editing the template:
 ```sh
 cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation.py
 ```
+
+## Sharing a view
+
+**Copy link to this view**, at the bottom of the right-hand panel, copies an address that opens the 3D page the same way: `gear`, `pos` (0 on the ground to 1 retracted), `play`, `speed`, `sel` and `leg`, `photo`, `view`, `cam` (position, target, up, zoom), and the buttons to `show` and `hide`. Each one also works alone, as in [`?pos=1&view=side`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?pos=1&view=side).
+
+## Measuring the page
+
+The 3D page can record what people do on it: clicks, drags, slider changes, clicks that do nothing, and errors. It never records typed text, file names or mouse movement, apart from the answer to one closing question.
+
+- **Your own copy** (opened from disk or localhost) records by itself. The bar at the bottom left shows it, with **Finish** and **Stop**.
+- **On the public site** nothing is recorded, unless someone opens the page with [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1).
+- **Recordings stay in that browser.** A tester opens the report, presses **Export recordings** and sends you the file. Add it to yours with **Add recordings from a file**.
+
+[`docs/ux-report.html`](docs/ux-report.html) gives a score from 0 to 100 (smooth actions 40, ease rating 30, no errors 20, quick start 10), what to improve first, and a score for each version of the page. Code: `cad/viewer/ux-log.js` and `ux-report.html`.
 
 ## Status
 

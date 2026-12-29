@@ -6,7 +6,7 @@
 # A design whose anim_data2.json is not here (it is large, and made by the sweep scripts) keeps the geometry it has.
 # The standard design is in cad/standard/.
 # To add a design: give its folder in cad/experiments/ a design.json, landmarks.json and anim_data2.json, and run this.
-import base64, json, pathlib, re, subprocess, sys
+import base64, hashlib, json, pathlib, re, subprocess, sys
 CAD=pathlib.Path(__file__).resolve().parent; DOCS=CAD.parent/'docs'; V=CAD/'viewer'; PP=CAD/'photo_points'; GD=DOCS/'gear-data'; GD.mkdir(exist_ok=True)
 js=lambda o:json.dumps(o,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
 read=lambda p:p.read_text(encoding='utf-8')
@@ -15,6 +15,8 @@ s='\n'.join([read(PP/'solve.js'),read(PP/'points.js'),'const KIT_DATA='+js(json.
 write(DOCS/'gear-viewer.js',s)
 write(DOCS/'gear-viewer.css',read(V/'viewer.css').replace('__PP_CSS__',read(PP/'points.css')))
 write(DOCS/'cad-animation.html',read(V/'page.html'))
+ui=hashlib.md5(((DOCS/'gear-viewer.js').read_bytes()+(DOCS/'gear-viewer.css').read_bytes()).replace(b'\r',b'')).hexdigest()[:7]   # names this version of the page in the UX recordings
+write(DOCS/'ux-log.js',read(V/'ux-log.js').replace('__BUILD__',ui)); write(DOCS/'ux-report.html',read(V/'ux-report.html'))
 def limit(g,data,lm):                                     # design.json's "up_stop": the gear position slider ends at this fraction of the retraction
     e=data['NL']+(data['N']-data['NL'])*g.get('up_stop',1); n=int(e+1e-9); f=round(e-n,6); P,S=data['poses'][:n+1],data['sweep'][:n+1]
     if f:                                                 # it ends between two checked positions: add one there, in proportion (they are 1% of the travel apart)

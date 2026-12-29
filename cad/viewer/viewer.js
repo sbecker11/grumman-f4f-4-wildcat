@@ -964,14 +964,26 @@ function applyState(s){
   const ph=s.photo?PHOTOS.findIndex(p=>p.u===s.photo):-1;if(ph>=0){$('photosel').value=String(ph);$('photosel').dispatchEvent(new Event('change'))}
   for(const b of stateButtons()){const k=stateKey(b);if(ph>=0&&(k==='modelon'||k==='gearon'))continue;   // these belong to the photo's saved view
     if(k in(s.buttons||{})&&(b.getAttribute('aria-pressed')==='true')!==s.buttons[k])b.click()}
-  const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
-    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart;st.home=c.home||null}
-  nmClear();if(s.selected&&nmBtn[s.selected]){nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');if(st.home)nmSolo=s.selected}
+  const c=s.camera;if(ph<0&&c){if(c.view)setView(c.view);if(c.position){if(fitOn)setFit(false);cam.up.fromArray(c.up);cam.position.fromArray(c.position);ctl.target.fromArray(c.target);cam.zoom=c.zoom;cam.updateProjectionMatrix();ctl.update();
+    if(!c.view)for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed','false');if(c.fit)$('fitmodel').click();st.orbitPart=!!c.orbitPart;st.home=c.home||null}}
+  nmClear();if(s.selected&&Object.prototype.hasOwnProperty.call(nmBtn,s.selected)){nmToggle(s.selected,s.selectedLeg==='right'?'L':'R');if(st.home)nmSolo=s.selected}
   if(s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   st.k=Math.max(0,Math.min(1,s.gearPosition||0))*D.N;st.play=!!s.playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches;stAir=Math.round(st.k)>D.NL;st.stance=!!(s.buttons||{}).stance&&!stAir;stT=st.stance?1:0;update()}
+// the view as a web address: the same state as above, one readable parameter for each part of it. shell.js linkState() reads it back
+const EXTRA={title:[()=>!document.querySelector('.vtitle').hidden,'vtx']};for(const i of['lblon','lmon','plon','slon','photobg'])EXTRA[i]=[()=>$(i).getAttribute('aria-pressed')==='true',i];
+function viewLink(){const s=viewerState(stateLast),c=s.camera,q=[['gear',s.gear],['pos',s.gearPosition],['play',+s.playing],['speed',s.speed]],n=a=>a.map(v=>+(+v).toFixed(3)).join(','),b=Object.assign(Object.fromEntries(stateButtons().map(x=>[stateKey(x),s.buttons[stateKey(x)]])),Object.fromEntries(Object.entries(EXTRA).map(([k,[f]])=>[k,f()])));
+  if(s.selected)q.push(['sel',s.selected],['leg',s.selectedLeg]);if(s.photo)q.push(['photo',s.photo]);
+  else if(c){if(c.view)q.push(['view',c.view]);q.push(['cam',n([...c.position,...c.target,...c.up,c.zoom])]);if(c.fit)q.push(['fit',1]);if(c.orbitPart)q.push(['orbit',1]);if(c.home)q.push(['home',n([c.home.zoom,...c.home.target,+!!c.home.fit])])}
+  for(const [k,v] of [['show',true],['hide',false]]){const l=Object.keys(b).filter(x=>b[x]===v);if(l.length)q.push([k,l.join(',')])}
+  const local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),at=local?'https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html':location.origin+location.pathname;   // a file on this computer opens for nobody else
+  return at+'?'+q.map(([k,v])=>k+'='+encodeURIComponent(v).replace(/%2C/g,',')).join('&')}
+{const b=$('vlink'),was=b.textContent;let t=0;b.setAttribute('aria-live','polite');const say=x=>{b.textContent=x;clearTimeout(t);t=setTimeout(()=>b.textContent=was,2500)};
+ b.addEventListener('click',async()=>{if(GEAR.id==='file'){say('Not possible: this geometry is a file on your computer');return}const u=viewLink();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(_){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove();b.focus()}
+  if(ok)say('Link copied');else prompt('Copy this link:',u)})}
 let stateLast=readState();
 function saveState(){writeState(stateLast=viewerState(stateLast))}
 if(stateLast)try{applyState(stateLast)}catch(e){console.warn('saved viewer state ignored',e);stateLast=null;applyState(STATE0)}
+if(stateLast&&stateLast.extra){const x=stateLast.extra,t=setTimeout(()=>{for(const k in x)if(EXTRA[k]&&EXTRA[k][0]()!==x[k])$(EXTRA[k][1]).click()},150);delete stateLast.extra;life.ends.push(()=>clearTimeout(t))}   // from a link: the title, labels, points and photo switches, once they have settled
 {const n=setInterval(saveState,1000);life.ends.unshift(()=>{clearInterval(n);saveState()})}
 addEventListener('pagehide',()=>saveState());onDocument('visibilitychange',()=>{if(document.hidden)saveState()});
 $('vreset').addEventListener('click',()=>{if(curPhoto>=0){$('photosel').value='';$('photosel').dispatchEvent(new Event('change'))}stateLast=null;applyState(STATE0);saveState()});

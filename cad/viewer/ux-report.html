@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UX report: F4F gear viewer</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#1c1d22;--mute:#5d616a;--card:#fff;--line:#dedbd2;--acc:#1f63c6}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--ink:#e8ecf3;--mute:#a3adbf;--card:#171e2c;--line:#2a3448;--acc:#79b0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:900px;margin:0 auto;padding:22px 16px 50px}
+h1{font-size:27px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px}p{margin:0 0 10px}.k{color:var(--mute)}a{color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}button:hover,.btn:hover{border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.top{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}@media(max-width:600px){.top{grid-template-columns:1fr}}
+.score{font-size:62px;font-weight:700;line-height:1}.score small{font-size:18px;font-weight:500;color:var(--mute)}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;color:var(--mute);font-weight:600}th,td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.wrap{overflow-x:auto}
+ol{padding-left:22px;margin:0}ol li{margin:0 0 10px}#msg:not(:empty){margin:10px 0;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>UX report</h1>
+<p class="k">For the <a href="cad-animation.html">3D gear viewer</a>. Made in your browser from recorded sessions; nothing is sent anywhere.</p>
+<div class="bar"><button id="exp">Export recordings</button><label class="btn" for="imp" tabindex="0" id="impl">Add recordings from a file…</label><input id="imp" type="file" accept=".json" multiple hidden><button id="clr">Delete all recordings</button></div>
+<div id="msg" role="status"></div><div id="out"></div>
+</main>
+<script>
+'use strict';
+const KEY='f4fUx',$=i=>document.getElementById(i);
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(_){return[]}};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:null},lim=x=>Math.max(0,Math.min(1,x)),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const group=n=>n.replace(/^(Part label|Parts list): .*/,'$1');
+// ---- signs of trouble, from the raw events
+const KINDS={miss:'clicked and nothing was there',dead:'clicked something that does nothing',rage:'clicked over and over',flip:'switched on and straight back off (or the reverse)',undo:'undid a change',reset:'reset the viewer',error:'saw an error'},WEIGHT={miss:1,dead:1,rage:3,flip:1,undo:1,reset:2,error:4};
+function friction(s){const out=[],tog={};for(const [t,k,n,d] of s.ev){let f=null;
+  if(k==='tap'&&d==='nothing there')f='miss';else if(k==='dead'||k==='rage'||k==='error')f=k;else if(/^Undo/.test(n))f='undo';else if(n==='Reset viewer')f='reset';
+  if(k==='tap'&&(d==='on'||d==='off')&&!/^(Part label|Parts list|Play|Pause)/.test(n)){if(tog[n]&&t-tog[n][0]<3000&&tog[n][1]!==d){f='flip';delete tog[n]}else tog[n]=[t,d]}
+  if(f)out.push([f,group(n)])}return out}
+// ---- the score: 0 to 100 from four parts. A part with no data is left out and the others share its weight
+function score(S){const acts=S.reduce((a,s)=>a+s.ev.filter(e=>!['rage','error','end'].includes(e[1])).length,0),F=S.flatMap(friction),bad=F.reduce((a,[k])=>a+WEIGHT[k],0),first=S.map(s=>s.ev.find(e=>!['error','end','dead'].includes(e[1]))).filter(Boolean).map(e=>e[0]/1000),rate=S.filter(s=>s.rating).map(s=>s.rating),avg=rate.reduce((a,b)=>a+b,0)/rate.length;
+  const parts=[['Smooth actions',40,acts?lim(1-bad/acts/.3):null,acts?`${pl(F.length,'sign')} of trouble in ${pl(acts,'action')}`:'no actions yet'],
+   ['Ease rating',30,rate.length?(avg-1)/6:null,rate.length?`${avg.toFixed(1)} of 7, from ${pl(rate.length,'answer')}`:'nobody has answered yet: press Finish on the viewer page'],
+   ['Sessions without an error',20,S.length?S.filter(s=>!s.ev.some(e=>e[1]==='error')).length/S.length:null,pl(S.filter(s=>s.ev.some(e=>e[1]==='error')).length,'session')+' with an error'],
+   ['Quick start',10,first.length?lim((60-med(first))/55):null,first.length?`first action after ${Math.round(med(first))} s (middle session)`:'no actions yet']];
+  const w=parts.reduce((a,p)=>a+(p[2]==null?0:p[1]),0);return{acts,F,parts,rate,total:w&&acts?Math.round(100*parts.reduce((a,p)=>a+(p[2]==null?0:p[1]*p[2]),0)/w):null}}
+// ---- what to improve: each kind of trouble in each place, heaviest first
+function fixes(S,F){const m={};for(const [k,n] of F)(m[k+'|'+n]??={k,n,c:0}).c++;
+  const say={miss:n=>'Make parts in the 3D view easier to hit: a wider catch area around thin parts, or select the nearest one.',dead:n=>n==='empty space'?'People click empty areas. Check what they expect to happen there.':`People click “${n}”, which does nothing. Make it do something, or look less like a control.`,rage:n=>`“${n}” does not seem to respond. Show a result at once, or explain why nothing happens.`,flip:n=>`“${n}” is not what people expect. Make its label or its effect clearer.`,undo:n=>'Changes are often undone. Preview them, or make small steps easier.',reset:n=>'People get lost and start over. Add a way back to the last view, or a clearer home button.',error:n=>`Fix this error: “${n}”.`};
+  const L=Object.values(m).map(x=>({w:x.c*WEIGHT[x.k],c:x.c,t:say[x.k](x.n),why:`${pl(x.c,'time')}: ${KINDS[x.k]}`}));
+  const sets={};for(const s of S)for(const e of s.ev)if(e[1]==='set'&&typeof e[3]==='number')sets[e[2]]=(sets[e[2]]||0)+1;for(const [n,c] of Object.entries(sets))if(c>=5&&c/S.length>=4)L.push({w:c/4,c,t:`“${n}” takes many tries. Add preset stops or a number box.`,why:`${c} adjustments, ${(c/S.length).toFixed(1)} a session`});
+  const pair={};for(const s of S){let p=null;for(const e of s.ev){if(!['tap','dbl','key','set'].includes(e[1])||e[3]==='nothing there')continue;const n=group(e[2]);if(p&&p!==n&&n!=='3D view'&&p!=='3D view')pair[p+' → '+n]=(pair[p+' → '+n]||0)+1;p=n}}
+  for(const [n,c] of Object.entries(pair))if(c>=5)L.push({w:c/3,c,t:`“${n}” often go together. Put them side by side, or do both with one button.`,why:pl(c,'time')});
+  return L.sort((a,b)=>b.w-a.w).slice(0,8)}
+const table=(head,rows)=>{const w=el('div',null,'wrap'),t=el('table'),r=el('tr');head.forEach((h,i)=>r.append(el('th',h,i&&typeof(rows[0]||[])[i]==='number'?'n':'')));t.append(r);for(const x of rows){const q=el('tr');x.forEach((v,i)=>q.append(el('td',v,i&&typeof v==='number'?'n':'')));t.append(q)}w.append(t);return w};
+function draw(){const S=load(),o=$('out');o.textContent='';$('exp').disabled=$('clr').disabled=!S.length;
+  if(!S.length){const c=el('div',null,'card');c.append(el('p','No recordings in this browser yet.'),el('p','Open the 3D viewer from your own copy of the page, or with ?ux=1 at the end of its address, and use it for a few minutes. Then press Finish.'));o.append(c);return}
+  const R=score(S),c=el('div',null,'card top'),a=el('div'),b=el('div',R.total??'–','score');b.append(el('small',' / 100'));a.append(b,el('div',`${pl(S.length,'session')} · ${pl(R.acts,'action')}`,'k'));c.append(a,table(['Part','Weight','Score','From'],R.parts.map(p=>[p[0],p[1],p[2]==null?'–':Math.round(100*p[2]),p[3]])));o.append(c);
+  const few=S.length<5||R.acts<100;o.append(el('p',few?'Too little to trust yet: collect at least 5 sessions and 100 actions, from people other than you as well. You know where everything is.':'Use the score to compare one version of the page with the next, not as a grade. The weights are a judgement.','k'));o.lastChild.style.marginTop='10px';
+  o.append(el('h2','What to improve first'));const X=fixes(S,R.F);if(!X.length)o.append(el('p','No signs of trouble so far.'));else{const l=el('ol');for(const f of X){const i=el('li',f.t);i.append(el('div',f.why,'k'));l.append(i)}o.append(l)}
+  const notes=S.filter(s=>s.note);if(notes.length){o.append(el('h2','What people said'));const u=el('ul');for(const s of notes)u.append(el('li',`${s.rating?s.rating+' of 7: ':''}${s.note}`));o.append(u)}
+  const V={};for(const s of S)(V[s.build]??=[]).push(s);const v=Object.entries(V).sort((a,b)=>a[1][0].start<b[1][0].start?-1:1);if(v.length>1){o.append(el('h2','By page version'),table(['Version','First used','Sessions','Actions','Score'],v.map(([k,s])=>{const r=score(s);return[k,new Date(s[0].start).toLocaleDateString(),s.length,r.acts,r.total??'–']})))}
+  const use={};for(const s of S){const seen=new Set();for(const e of s.ev){if(['dead','rage','error','end'].includes(e[1]))continue;const n=group(e[2])+(e[1]==='drag'?' (drag: '+e[3]+')':e[1]==='zoom'?' (zoom)':'');(use[n]??=[0,0])[0]++;if(!seen.has(n)){seen.add(n);use[n][1]++}}}
+  o.append(el('h2','What people use'),table(['Control','Times','Sessions'],Object.entries(use).sort((a,b)=>b[1][0]-a[1][0]).slice(0,20).map(([n,x])=>[n,x[0],x[1]])));
+  const used=new Set(S.flatMap(s=>s.ev.map(e=>group(e[2])))),never=[...new Set(S.flatMap(s=>s.controls||[]))].filter(n=>!used.has(n));if(never.length){o.append(el('h2','Never used'),el('p',never.join(' · ')),el('p','Not counted in the score. After many sessions, these are the ones to move out of the way or explain better.','k'))}
+}
+$('exp').addEventListener('click',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({f4fUx:1,sessions:load()})],{type:'application/json'}));a.download='f4f-ux-recordings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+$('impl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('imp').click()}});
+$('imp').addEventListener('change',async e=>{const have=new Map(load().map(s=>[s.id,s]));let n=0,bad=0;for(const f of e.target.files){try{const j=JSON.parse(await f.text()),L=j.sessions;if(!Array.isArray(L))throw 0;for(const s of L)if(s&&typeof s.id==='string'&&Array.isArray(s.ev)&&s.ev.every(x=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[1]==='string'&&typeof x[2]==='string')&&!have.has(s.id)){s.rating=s.rating>=1&&s.rating<=7?+s.rating:undefined;have.set(s.id,s);n++}}catch(_){bad++}}
+  try{localStorage.setItem(KEY,JSON.stringify([...have.values()]));$('msg').textContent=`Added ${pl(n,'session')}.`+(bad?` ${pl(bad,'file')} could not be read.`:'')}catch(_){$('msg').textContent='Not added: this browser has no room left for more recordings.'}e.target.value='';draw()});
+$('clr').addEventListener('click',()=>{if(confirm('Delete all recordings in this browser? Export them first if you want to keep them.')){localStorage.removeItem(KEY);$('msg').textContent='Deleted.';draw()}});
+draw();
+</script>
+</body>
+</html>
