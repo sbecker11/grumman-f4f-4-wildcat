@@ -18,7 +18,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;padding:0 12
 <script>
 const half=new URLSearchParams(location.search).get('size')==='540',src='media/F4F-Wildcat-gear-showcase'+(half?'-540':'')+'.mp4',o=document.getElementById('other');
 document.getElementById('v').src=src;document.getElementById('dl').href=src;
-o.href=half?'showcase.html':'showcase.html?size=540';o.textContent=half?'Full size (12.5 MB)':'Half size (4.5 MB)';
+o.href=half?'showcase.html':'showcase.html?size=540';o.textContent=half?'Full size (10.6 MB)':'Half size (4.2 MB)';
 if(new URLSearchParams(location.search).get('clip')==='linkage'){const v=document.getElementById('v'),a=document.getElementById('live'),c='media/F4F-Wildcat-gear-linkage.mp4';v.src=document.getElementById('dl').href=c;o.remove();
  document.title='F4F Wildcat landing gear: patent linkage clip';v.setAttribute('aria-label','The patent drawing\'s landing gear linkage going through a full cycle');a.href='index.html';a.textContent='Open the interactive linkage'}
 </script>

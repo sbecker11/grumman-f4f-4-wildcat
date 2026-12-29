@@ -2,9 +2,9 @@
 
 **[▶ Try the interactive model](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)**
 
-[![The landing gear folds up in a blueprint-style 3D view, the linked shafts turn, single parts light up with their names, and the view pulls back to the whole airplane with its wheels up](media/hero-showcase.webp)](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)
+[![The landing gear folds up in a blueprint-style 3D view, the geared shafts turn, single parts light up with their names, and the view pulls back to the whole airplane with its wheels up](media/hero-showcase.webp)](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html)
 
-Video: [full size, 1080×1080 (12.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html) · [half size, 540×540 (4.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html?size=540)
+Video: [full size, 1080×1080 (10.6 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html) · [half size, 540×540 (4.2 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html?size=540)
 
 The main landing gear of a plastic model kit, the **Grumman F4F-4 Wildcat, 1:32 scale, from Trumpeter, model #02223**, redesigned to really retract. Both wheels fold up into the sides of the fuselage together, as on the real airplane.
 
