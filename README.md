@@ -12,7 +12,7 @@ The main landing gear of a plastic model kit, the **Grumman F4F-4 Wildcat, 1:32 
 |---|---|
 | **Retraction, checked in CAD** | 116 positions · 0 collisions · 0.15 mm designed gaps |
 | **Parts** | [19 printed pieces for the next order](cad/print/standard/README.md), plus wire, tube and sheet |
-| **Matched to the real airplane** | a [cutaway drawing](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/), a [photo of a real FM-2](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) with its gear uncovered, [US Navy photo NH 97483](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm), and 10 photos through estimated camera poses |
+| **Matched to the real airplane** | a [cutaway drawing](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/), a [photo of a reconstructed FM-2 landing gear assembly](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg), [US Navy photo NH 97483](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm), and 10 photos through estimated camera poses |
 | **Status** | Designed, not built yet. An earlier set of parts arrives around the new year to test the fits |
 
 ---
@@ -65,7 +65,7 @@ Each step of the bench sheets, opened in the 3D page with its part close up. The
 
 - **The kit:** Grumman F4F-4 Wildcat, 1:32 scale, from Trumpeter, model #02223. The gear is designed to fit it.
 - **Cutaway drawing:** [Grumman F4F Wildcat, in ww2aircraft.net's Aircraft Cutaways album](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/). The pivot positions are keyed to it. The page names no artist, so it is linked here and not copied.
-- **A bare FM-2 gear:** photos [FM2_071](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) and [FM2_069-1](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_069-1.jpg) at curbsideclassic.com.
+- **A reconstructed FM-2 landing gear assembly:** photos [FM2_071](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) and [FM2_069-1](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_069-1.jpg) at curbsideclassic.com.
 - **US Navy photo NH 97483:** [a page with the photo](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm), on ibiblio's mirror of the Naval Historical Center's library: a parked F4F-3 seen head-on, for the stance.
 - **The patent:** Leroy Grumman's **US 1,859,624** (filed 1930, granted 1932), the ancestor of the Wildcat's gear: [Google Patents](https://patents.google.com/patent/US1859624A/en) · [original PDF](https://patentimages.storage.googleapis.com/3e/55/c1/e47111220b6789/US1859624.pdf) · [read it in the browser](https://sbecker11.github.io/grumman-f4f-4-wildcat/#patent).
 
@@ -83,6 +83,25 @@ Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and it
 **Live:** https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html
 
 The page opens with the **standard design**. Six buttons above the 3D view open floating windows, which can be moved by their title bars and left open while you work: **About**, **Gear geometries**, **Model visibility**, **Part viewer** (with the parts list), **Pose estimation** and **Session recordings**. **Gear geometries** also offers the **ordered parts (Dec 22)** and the keel slider experiment. The parts run through 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). **Scrolling** over the model moves the page; with a key held it works the camera: **Ctrl** orbits, **Cmd + Option** (Alt on Windows) zooms, **Cmd** (Shift on Windows) translates. A pinch zooms too. **Finding a part:** click a part or its label to see it on its own, with its material and size. Double-click it to jump to its row in the parts list, or, if it is already selected, to unselect it (double-clicking empty space does too); double-click a row to see that part close up in the model. **Red diamonds** on the gear position slider mark where the gear cuts into the wheel well or the keel housing (the kit's belly fairing and the belly skin beside the keel) or the fuselage skin, with a warning above the slider.
+
+**Reference photos:** the 10 photos offered in the Pose estimation window, shown small from their own sites. They belong to their photographers and aren't copied into this repo. Click one to open the original. `bash scripts/save-reference-photos` keeps copies on your own computer, in `docs/reference-photos/`, which Git ignores.
+
+<table>
+<tr>
+<td align="center" valign="top" width="20%"><a href="https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg"><img src="https://tvd.im/uploads/posts/2020/04/grumman-f4f-wildcat_5.jpg" width="160" alt="tvd.im wildcat_5: museum F4F, front left, close"></a><br><sub>tvd.im wildcat_5: museum F4F, front left, close</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://imodeler.com/uploads/2012/12/front-best.jpg"><img src="https://imodeler.com/uploads/2012/12/front-best.jpg" width="160" alt="iModeler front-best: model, head-on, low"></a><br><sub>iModeler front-best: model, head-on, low</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://imodeler.com/uploads/2012/12/right-full-view.jpg"><img src="https://imodeler.com/uploads/2012/12/right-full-view.jpg" width="160" alt="iModeler right-full-view: model, right side"></a><br><sub>iModeler right-full-view: model, right side</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://imodeler.com/uploads/2012/12/right-rear.jpg"><img src="https://imodeler.com/uploads/2012/12/right-rear.jpg" width="160" alt="iModeler right-rear: model, rear right"></a><br><sub>iModeler right-rear: model, rear right</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg"><img src="https://www.airfieldmodels.com/gallery_of_models/display/tamiya_f4f_4_wildcat/images/wallpaper/16866.jpg" width="160" alt="Airfield Models 16866"></a><br><sub>Airfield Models 16866</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="20%"><a href="https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg"><img src="https://www.jakepeterson.org/wp-content/uploads/2015/03/AVOSHSC3526.jpg" width="160" alt="Jake Peterson AVOSHSC3526: parked, front left, low"></a><br><sub>Jake Peterson AVOSHSC3526: parked, front left, low</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg"><img src="https://www.jakepeterson.org/wp-content/uploads/2015/03/AVRARUD2132.jpg" width="160" alt="Jake Peterson AVRARUD2132: in flight, gear down, front right"></a><br><sub>Jake Peterson AVRARUD2132: in flight, gear down, front right</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://flyingplastic.net/photos/f4f-4_1.jpg"><img src="https://flyingplastic.net/photos/f4f-4_1.jpg" width="160" alt="Flying Plastic f4f-4_1: model, left side"></a><br><sub>Flying Plastic f4f-4_1: model, left side</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://flyingplastic.net/photos/f4f-4_4.jpg"><img src="https://flyingplastic.net/photos/f4f-4_4.jpg" width="160" alt="Flying Plastic f4f-4_4: model, front left"></a><br><sub>Flying Plastic f4f-4_4: model, front left</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://flyingplastic.net/photos/f4f-4_5.jpg"><img src="https://flyingplastic.net/photos/f4f-4_5.jpg" width="160" alt="Flying Plastic f4f-4_5: model, left side"></a><br><sub>Flying Plastic f4f-4_5: model, left side</sub></td>
+</tr>
+</table>
 
 **Matching photos:** the **Pose estimation** window holds everything to do with photos. Its camera sliders (angle, height, distance, roll and pitch) appear once a photo is picked:
 

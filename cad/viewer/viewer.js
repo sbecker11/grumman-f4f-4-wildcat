@@ -194,6 +194,10 @@ const PHOTOS=[   // camera matched by eye to each photo: az = degrees from the n
  {n:'Flying Plastic f4f-4_1: model, left side',u:'https://flyingplastic.net/photos/f4f-4_1.jpg',az:80,el:5,ft:40,w:[0.233,0.810,0.070]},
  {n:'Flying Plastic f4f-4_4: model, front left',u:'https://flyingplastic.net/photos/f4f-4_4.jpg',az:30,el:8,ft:30,w:[0.545,0.869,0.083]},
  {n:'Flying Plastic f4f-4_5: model, left side',u:'https://flyingplastic.net/photos/f4f-4_5.jpg',az:88,el:3,ft:45,w:[0.254,0.788,0.063]}];
+// on this computer the copies made by scripts/save-reference-photos come first, then the photo's own site; the public page always uses the photo's site
+const photoSrc=p=>location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'reference-photos/'+p.u.split('/').pop():p.u;
+// the same photos, small, in the About window, loaded only once that window is open
+for(const p of PHOTOS){const a=document.createElement('a'),i=document.createElement('img'),t=document.createElement('span');a.href=p.u;a.target='_blank';a.rel='noopener noreferrer';i.loading='lazy';i.alt='';i.onerror=()=>{if(i.getAttribute('src')!==p.u)i.src=p.u;else a.classList.add('nopic')};i.src=photoSrc(p);t.textContent=p.n;a.append(i,t);$('refph').append(a)}
 const pcam=new THREE.PerspectiveCamera(30,1,1,5000);
 // ---- photo behind the model: the photo's near wheel (or, for the gear-up photo, the fuselage) is scaled and placed onto the model's
 let curPhoto=-1, bgOn=false, modelOn=true, pinOn=false; const bg=$('bgimg');   // pinOn: per photo, saved with its view
@@ -280,7 +284,7 @@ new MutationObserver(paperOn).observe(bg,{attributes:true,attributeFilter:['hidd
 let photoZ=1,photoPan=[0,0];   // photo mode zoom and pan (see fitPhoto)
 function loadBg(){const p=PHOTOS[curPhoto],on=bgOn&&!!p;if(window.ppUI)ppUI.setPhotoActive(on&&bg.dataset.u===(p&&p.u)&&bg.complete&&bg.naturalWidth>0);
   if(!on){bg.hidden=true;return}   // hiding the photo keeps the zoom and pan, so showing it again lands it where it was
-  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(()=>fitPhoto(true))};bg.onerror=()=>{bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=p.u}
+  if(bg.dataset.u!==p.u){bg.dataset.u=p.u;bg.hidden=true;bg.onload=()=>{bg.hidden=!(bgOn&&PHOTOS[curPhoto]&&bg.dataset.u===PHOTOS[curPhoto].u);if(window.ppUI)ppUI.setPhotoActive(!bg.hidden);requestAnimationFrame(()=>fitPhoto(true))};bg.onerror=()=>{if(bg.dataset.u===p.u&&bg.getAttribute('src')!==p.u){bg.src=p.u;return}bg.hidden=true;if(window.ppUI)ppUI.setPhotoActive(false);const m='This photo could not be loaded here (its site refused it, or this viewer blocks outside images); use "open photo" instead.';$('hovline').textContent=m;status(m)};bg.src=photoSrc(p)}
   else{bg.hidden=false;requestAnimationFrame(()=>fitPhoto(true))}}
 function scr(v){const r=canvas.getBoundingClientRect(),q=v.clone().project(cam);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height]}
 function wheelPlace(p){   // photo placement from its anchor: the near wheel (or, for the gear-up photo, the fuselage)

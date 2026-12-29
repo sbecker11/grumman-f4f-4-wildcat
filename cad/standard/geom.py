@@ -1,5 +1,5 @@
 # The standard design (cad/standard/): the square-ended straight knee, refitted to the real mechanism. Dec 26, 2026.
-# Sources: the F4F cutaway drawing (ww2aircraft.net media 21968), a restoration photo of a bare FM-2 gear (curbsideclassic.com,
+# Sources: the F4F cutaway drawing (ww2aircraft.net media 21968), a photo of a reconstructed FM-2 landing gear assembly (curbsideclassic.com,
 # FM2_071.jpg), and NH 97483. The numbers below come from linkage_search2.cpp (see README.md).
 # World frame: x outboard (right leg), z up, mm at 1:32; fuselage circle centre (0, ZC), top at z = 0.
 # The rest of cad/ works in "drawing units" (mm / K, y down) for historical reasons: w() converts to world.

@@ -9,7 +9,7 @@ This is the design to build (standard since Dec 27, 2026). The 3D page opens wit
 ## Sources
 
 - **Cutaway drawing:** [ww2aircraft.net, media 21968](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/). Its camera was solved from 8 airframe points (7 px RMS on an airplane about 1,000 px long). Read back into the model: J1, J2 and J3 at -49.2, -55.8 and -61.9 mm (photo-fitted model: -49.1, -55.4, -61.4), sheave at -19 mm, leg raked 5 to 7 degrees.
-- **Bare FM-2 gear:** [curbsideclassic.com, FM2_071](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) and [FM2_069-1](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_069-1.jpg). Sheaves about 16.6 mm either side of the centre line at 1:32; a two-part strut with its hinge on the outboard side, nearly straight when down.
+- **Reconstructed FM-2 landing gear assembly:** [curbsideclassic.com, FM2_071](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) and [FM2_069-1](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_069-1.jpg). Sheaves about 16.6 mm either side of the centre line at 1:32; a two-part strut with its hinge on the outboard side, nearly straight when down.
 - **Head-on, parked:** US Navy photo NH 97483.
 
 The drawing puts the wheel about 4 mm further forward than the model. The matched photos do not (median of 12 readings: the model's own position), so the fore-aft position was kept.

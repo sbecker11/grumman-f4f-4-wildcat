@@ -7,3 +7,6 @@ _to_delete/
 cad/sweep_parts/
 cad/_cad_src.tgz
 cad/*.log
+
+# local copies of other people's photos (scripts/save-reference-photos)
+docs/reference-photos/
