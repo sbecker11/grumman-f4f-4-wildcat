@@ -71,6 +71,8 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const o=e.targ
 document.addEventListener('pointerdown',e=>{const p=e.target.closest&&e.target.closest('.panel');if(!p)return;const k=p.dataset.panel;if(pan.open[pan.open.length-1]!==k){pan.open=pan.open.filter(x=>x!==k).concat(k);pan.open.forEach((x,i)=>panelEl(x).style.zIndex=40+i)}
   if(e.button===0&&!small()&&e.target.closest('.phead')&&!e.target.closest('button')){const r=p.getBoundingClientRect();pdrag={k,x:e.clientX-r.left,y:e.clientY-r.top};p.setPointerCapture(e.pointerId);e.preventDefault()}});
 document.addEventListener('pointermove',e=>{if(pdrag){pan.at[pdrag.k]=[e.clientX-pdrag.x,e.clientY-pdrag.y];placePanel(pdrag.k)}});for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(pdrag){pdrag=null;keepPanels()}});
+// double-click on a window's title bar closes it. The bar is found by position: a press there gives the pointer to the whole window, so that is the event's target
+document.addEventListener('dblclick',e=>{const t=document.elementFromPoint(e.clientX,e.clientY),h=t&&t.closest('.panel .phead');if(h&&!t.closest('button'))h.querySelector('.pclose').click()});
 document.addEventListener('keydown',e=>{const p=e.key==='Escape'&&!document.querySelector('.pp-placing')&&e.target.closest&&e.target.closest('.panel');if(p)p.querySelector('.pclose').click()});
 addEventListener('resize',()=>{for(const k in panHome)delete panHome[k];pan.open.forEach(placePanel)});
 const LINK_KEYS=['pos','play','speed','sel','leg','photo','view','cam','fit','orbit','home','show','hide','focus','open'];
