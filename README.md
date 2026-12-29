@@ -6,13 +6,13 @@
 
 Video: [full size, 1080×1080 (12.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html) · [half size, 540×540 (4.5 MB)](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html?size=540)
 
-The main landing gear of a **Trumpeter 1/32 F4F-4 Wildcat** (kit 02223), redesigned to really retract. Both wheels fold up into the sides of the fuselage together, as on the real airplane.
+The main landing gear of a plastic model kit, the **Grumman F4F-4 Wildcat, 1:32 scale, from Trumpeter, model #02223**, redesigned to really retract. Both wheels fold up into the sides of the fuselage together, as on the real airplane.
 
 | | |
 |---|---|
 | **Retraction, checked in CAD** | 116 positions · 0 collisions · 0.15 mm designed gaps |
 | **Parts** | [19 printed pieces for the next order](cad/print/standard/README.md), plus wire, tube and sheet |
-| **Matched to the real airplane** | a cutaway drawing, a bare FM-2's gear, and 10 photos through estimated camera poses |
+| **Matched to the real airplane** | a [cutaway drawing](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/), a [photo of a real FM-2](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) with its gear uncovered, [US Navy photo NH 97483](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm), and 10 photos through estimated camera poses |
 | **Status** | Designed, not built yet. An earlier set of parts arrives around the new year to test the fits |
 
 ---
@@ -63,9 +63,10 @@ Each step of the bench sheets, opened in the 3D page with its part close up. The
 
 ## What the design follows
 
+- **The kit:** Grumman F4F-4 Wildcat, 1:32 scale, from Trumpeter, model #02223. The gear is designed to fit it.
 - **Cutaway drawing:** [Grumman F4F Wildcat, in ww2aircraft.net's Aircraft Cutaways album](https://ww2aircraft.net/forum/media/grumman_f4f_wildcat.21968/). The pivot positions are keyed to it. The page names no artist, so it is linked here and not copied.
 - **A bare FM-2 gear:** photos [FM2_071](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_071.jpg) and [FM2_069-1](https://www.curbsideclassic.com/wp-content/uploads/2019/03/FM2_069-1.jpg) at curbsideclassic.com.
-- **US Navy photo NH 97483:** a parked F4F-3 seen head-on, for the stance.
+- **US Navy photo NH 97483:** [a page with the photo](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm), on ibiblio's mirror of the Naval Historical Center's library: a parked F4F-3 seen head-on, for the stance.
 - **The patent:** Leroy Grumman's **US 1,859,624** (filed 1930, granted 1932), the ancestor of the Wildcat's gear: [Google Patents](https://patents.google.com/patent/US1859624A/en) · [original PDF](https://patentimages.storage.googleapis.com/3e/55/c1/e47111220b6789/US1859624.pdf) · [read it in the browser](https://sbecker11.github.io/grumman-f4f-4-wildcat/#patent).
 
 Image searches for the real aircraft. These are links only; the photos belong to their photographers and aren't copied into this repo.

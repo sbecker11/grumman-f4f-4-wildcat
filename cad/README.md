@@ -4,7 +4,7 @@
 
 # The parts ordered Dec 22
 
-The gear is designed to match the real airplane at rest. The reference is US Navy photo **NH 97483**, a head-on shot of a parked F4F-3 (public domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grumman_F4F-3_Wildcat_front_view,_in_1942-1943_(NH_97483).jpg)). The patent's proportions are no longer used. Units in all files are **mm**. The wheel is a 25 in tire at 1:32 (0.781 in), 0.2 in wide.
+The gear is designed to match the real airplane at rest. The reference is US Navy photo **NH 97483**, a head-on shot of a parked F4F-3 (public domain, [Naval Historical Center, on ibiblio](https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm)). The patent's proportions are no longer used. Units in all files are **mm**. The wheel is a 25 in tire at 1:32 (0.781 in), 0.2 in wide.
 
 **Ordered set (Dec 22, 2026):** 8 parts, 17 pieces, in Tough Resin (SLA) through Craftcloud, due Dec 29 to Jan 1. They are the files in `print/`. The sections from **The linkage** to **Hardware** describe that set, with every size taken from the CAD (`geom.py`, `parts2.py`, `assy2.py`). The dated entries just below are a history: where an older entry gives a different number, the later sections win.
 
