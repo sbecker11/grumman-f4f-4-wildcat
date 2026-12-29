@@ -162,7 +162,7 @@ Open `docs/index.html`. Drag the **Gear position** slider or press **Play** to r
 
 Use **Fig. 1 pose** to match the patent drawing, **Patent drawing** to toggle the underlay.
 
-A 14-second square clip of the full cycle, made for sharing, is in [`media/F4F-Wildcat-gear-linkage.mp4`](media/F4F-Wildcat-gear-linkage.mp4).
+A 14-second square clip of the full cycle, made for sharing, plays here: [watch the clip](https://sbecker11.github.io/grumman-f4f-4-wildcat/showcase.html?clip=linkage) (1.8 MB). The file is `media/F4F-Wildcat-gear-linkage.mp4`.
 
 Or open `docs/index.html` locally; it has no outside dependencies except a Google Font.
 
