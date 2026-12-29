@@ -158,6 +158,8 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .nomodel [inert]{opacity:.45}
 /* where parts cut into the wheel well: a red band over the stretch and a red diamond at its worst point */
 .diamond.hit{background:#e5262b;border-color:#7d0d11;z-index:1}.diamond.hit:hover,.diamond.hit:focus-visible,.diamond.hit.near{background:#ff4a4f;outline-color:#ff8a8d}.diamond.hit.at{background:#ff4a4f;box-shadow:0 0 0 3px #ff8a8d,0 0 10px 3px rgba(229,38,43,.7)}
+.hitband.skin{top:15px!important;height:3px!important}
+.hitband.keel{top:11px!important;height:3px!important}
 .hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#e5262b;opacity:.75;pointer-events:none}
 /* the selected part on its own */
 .partview h2{font-size:15px;margin:0 0 8px}

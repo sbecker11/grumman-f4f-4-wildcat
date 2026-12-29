@@ -5,7 +5,7 @@
 // One session: {id,start,build,design,w,h,touch,controls:[names],ev:[[ms since start,type,target,detail,place in the 3D view],...],track:[[ms, what changed in the view],...],rating,note}
 // Stopping saves the session as a JSON file, and offers a link that replays it: the link itself holds the recording, so it needs no server
 (()=>{'use strict';
-const BUILD='e190705',KEY='f4fUx',MAX=2e6,q=new URLSearchParams(location.search).get('ux');
+const BUILD='b3aa4cb',KEY='f4fUx',MAX=2e6,q=new URLSearchParams(location.search).get('ux');
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(_){return false}},$=i=>document.getElementById(i);
 let on=false;
 let S=null,t0=0,dirty=false,pill=null,badWas='';

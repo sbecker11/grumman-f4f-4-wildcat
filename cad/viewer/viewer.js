@@ -104,6 +104,8 @@ $('wellnote').textContent=`Geometry fitted to the real airplane at rest (strut d
 const locks=[];   // removable lock pins: shown only where they go in, gear down and gear up
 const slides=[];   // the toothed slider between the shaft gears: it goes up and down with the cranks
 const spins=[];   // the two shaft gears: they turn with the cranks, in opposite directions, and keep both legs together
+if(!D.fixed.c36&&window.KIT_C36){D.fixed.c36=window.KIT_C36;(GEAR.parts=GEAR.parts||{}).c36={material:'Part from the Trumpeter kit',note:'Not in this design\'s own geometry: shown because it is on the kit. Turn on Fuselage to see it'}}   // the belly fairing belongs to the kit, whatever the gear
+if(D.fixed.c36&&D.labels&&!D.labels.c36)D.labels.c36='belly fairing (kit part C36)';
 for(const [n,p] of Object.entries(D.fixed)){
   const sides=p.leg?['R','L']:['F'];
   for(const side of sides){const m=new THREE.Mesh(geo(p),mat(p.kind));m.matrixAutoUpdate=false;
@@ -647,10 +649,14 @@ if(WH){const on=new Set();for(const [runs] of WH.hits)for(const [a,b] of runs)fo
   const s=[...on].sort((a,b)=>a-b);let a=s[0];s.forEach((v,i)=>{if(s[i+1]!==v+1){for(const sd of [1,-1])hitAll.push(hitTube([a,v],0.45,0x9c1420,sd));a=s[i+1]}});
   if(!(D.fus.well_edges||[]).length){const g=new THREE.BufferGeometry().setFromPoints(rimCut([...WH.edge,WH.edge[0]]).map(e=>new THREE.Vector3(e[0],e[2],e[1])));   // this page has no outline of its own
     for(const sd of [1,-1]){const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x8a6d00}));l.scale.x=sd;l.raycast=()=>{};scene.add(l);hitAll.push(l)}}}
-function drawHits(k){if(!WH){$('wellhit').textContent=hitOn?'Wheel-well contact has not been worked out for this file (cad/well_hits.py does it)':'';return}for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
+// the keel housing (belly fairing C36 and the belly skin beside the keel) and the rest of the fuselage skin: red dots where a part cuts into them
+const ZONES=[['keel','keel housing'],['skin','fuselage skin']].filter(([z])=>WH&&WH[z]),KDOT=new THREE.MeshBasicMaterial({color:0xff1f2d,depthTest:false,transparent:true}),kdots=[];
+function drawKeel(k){for(const m of kdots)m.visible=false;if(!hitOn)return;let i=0;for(const [z] of ZONES)for(const [,,c] of WH[z][k])for(const sd of [1,-1]){let m=kdots[i];if(!m){m=kdots[i]=new THREE.Mesh(new THREE.SphereGeometry(.75,16,12),KDOT);m.renderOrder=9;m.raycast=()=>{};scene.add(m)}m.position.set(sd*c[0],c[2],c[1]);m.visible=true;i++}}
+const zoneNames=(z,k)=>WH&&WH[z]?WH[z][k].map(h=>h[0]):[],cutNow=k=>ZONES.map(([z,t])=>[t,zoneNames(z,k)]).filter(x=>x[1].length);
+function drawHits(k){drawKeel(k);if(!WH){$('wellhit').textContent=hitOn?'Wheel-well contact has not been worked out for this file (cad/well_hits.py does it)':'';return}for(const m of hitNow)m.visible=false;hitNow.length=0;const [runs,names]=WH.hits[k];
   if(hitOn){if(!hitCache[k])hitCache[k]=runs.flatMap(r=>[1,-1].map(sd=>hitTube(r,0.65,0xff1f2d,sd)));for(const m of hitCache[k]){m.visible=true;hitNow.push(m)}}
   for(const m of hitAll)m.visible=hitOn;
-  const el=$('wellhit');el.textContent=!hitOn?'':names.length?'Touching the wheel-well edge now: '+names.join(', '):'Nothing is touching the wheel-well edge at this position';el.style.color=hitOn&&names.length?'#e5202e':''}
+  const el=$('wellhit'),cut=cutNow(k);el.textContent=!hitOn?'':[names.length?'Touching the wheel-well edge now: '+names.join(', '):'',...cut.map(([t,n])=>`Cutting into the ${t} now: ${n.join(', ')}`)].filter(Boolean).join('. ')||'Nothing is touching the wheel-well edge, the keel housing or the fuselage skin at this position';el.style.color=hitOn&&(names.length||cut.length)?'#e5202e':''}
 $('wellct').addEventListener('click',()=>{hitOn=!hitOn;$('wellct').setAttribute('aria-pressed',hitOn);update()});
 $('rodctr').addEventListener('click',()=>{rodCtr=!rodCtr;$('rodctr').setAttribute('aria-pressed',rodCtr);update()});
 const camState=()=>({p:cam.position.clone(),t:ctl.target.clone(),z:cam.zoom});
@@ -703,7 +709,7 @@ function update(){
   else if(k===D.NL)$('posv').textContent=update.dir<0?'the gear is touching the ground, the oleo starts to compress':'the gear carries no weight, the oleo is fully extended';
   else{const pct=Math.round((k-D.NL)/(D.N-D.NL)*100);$('posv').textContent=pct===0?'the gear carries no weight, the oleo is fully extended':k===D.N?'the gear is fully retracted into the fuselage':(update.dir<0?'extending '+(100-pct):'retracting '+pct)+'%'}
   $('posv').textContent=(k===0?'on ground':k<=D.NL?'taking off/landing':'in flight')+': '+$('posv').textContent;   // phase prefix
-  if(WH&&WH.hits[k][1].length){const w=document.createElement('b');w.className='poswarn';w.textContent=' ⚠ Warning: gear is intersecting the wheel well';w.title=WH.hits[k][1].join(', ');$('posv').append(w)}   // shown whether or not Well contact is on
+  {const cut=cutNow(k),wn=WH?WH.hits[k][1]:[],all=[...(wn.length?['wheel well']:[]),...cut.map(x=>x[0])].map(t=>'the '+t);if(all.length){const w=document.createElement('b');w.className='poswarn';w.textContent=' ⚠ Warning: gear is intersecting '+(all.length>1?all.slice(0,-1).join(', ')+' and ':'')+all[all.length-1];w.title=[...new Set([...wn,...cut.flatMap(x=>x[1])])].join(', ');$('posv').append(w)}}   // shown whether or not Well contact is on
   // Ground only while the tires touch it: from full weight (k = 0, oleo fully compressed) to touchdown / liftoff
   // (k = NL, oleo fully extended, tires just touching). It sits under the tires at every step in between.
   // and for 10% of the whole sequence beyond A (just after liftoff / just before touchdown), falling away and fading.
@@ -823,7 +829,14 @@ const hitDs=[];if(WH){const w=document.querySelector('.posw'),at=k=>`calc(9px + 
  for(let k=0;k<=D.N+1;k++){const on=k<=D.N&&size(k)>0;if(on&&a<0)a=k;if(!on&&a>=0){const b=k-1;let m=a;const who=new Set();for(let i=a;i<=b;i++){if(size(i)>size(m))m=i;WH.hits[i][1].forEach(n=>who.add(n))}
   const s=document.createElement('span');s.className='hitband';s.style.left=at(a);s.style.width=`calc((100% - 18px) * ${(b-a)/D.N})`;
   const d=document.createElement('button');d.type='button';d.className='diamond hit';d.style.left=at(m);d.title=d.ariaLabel='Jump to: the gear cuts into the wheel-well edge ('+(a===b?pct(a):pct(a)+' to '+pct(b).replace('retracting ',''))+'): '+[...who].join(', ');d._k=m;
-  d.addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=m;update()});w.append(s,d);hitDs.push(d);a=-1}}}
+  d.addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=m;update()});w.append(s,d);hitDs.push(d);a=-1}}
+ // the keel housing and the skin: a band wherever anything cuts into them, and diamonds at the worst position and where contact starts (for the keel,
+ // where each part starts)
+ for(const [zone,label] of ZONES){const KH=WH[zone],vol=k=>KH[k].reduce((a,h)=>a+h[1],0),far=(k,n)=>[0,D.NL,D.N,...hitDs.map(d=>d._k)].every(q=>Math.abs(q-k)>=n),jump=(k,t)=>{const d=document.createElement('button');d.type='button';d.className='diamond hit';d.style.left=at(k);d.title=d.ariaLabel=t;d._k=k;d.addEventListener('click',e=>{e.preventDefault();st.play=false;st.k=k;update()});w.append(d);hitDs.push(d)};
+  const names=[...new Set(KH.flat().map(h=>h[0]))],start=n=>KH.findIndex(l=>l.some(h=>h[0]===n));let a=-1;
+  for(let k=0;k<=D.N+1;k++){const on=k<=D.N&&vol(k)>0;if(on&&a<0)a=k;if(!on&&a>=0){const b=k-1,s=document.createElement('span');s.className='hitband '+zone;s.style.left=at(a);s.style.width=`calc((100% - 18px) * ${(b-a)/D.N})`;s.title=`The gear cuts into the ${label} here`;w.append(s);
+    let m=a;for(let i=a;i<=b;i++)if(vol(i)>vol(m)&&far(i,4)||!far(m,4)&&far(i,4))m=i;if(far(m,4))jump(m,`Jump to: the gear cuts deepest into the ${label} (${pct(m)}): ${KH[m].map(h=>h[0]).join(', ')}`);if(zone==='skin'&&far(a,4))jump(a,`Jump to: the gear starts to cut into the ${label} (${pct(a)}): ${KH[a].map(h=>h[0]).join(', ')}`);a=-1}}
+  if(zone==='keel')for(const n of names){const k=start(n);if(far(k,4))jump(k,`Jump to: the ${n} starts to cut into the keel housing (${pct(k)})`)}}}
 {const wrap=document.querySelector('.posw'),ds=[...['posG','posA','posF'].map($),...hitDs];   // a diamond lights up when the cursor comes within 16 px of it
  const near=e=>{for(const d of ds){const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;d.classList.toggle('near',Math.hypot(e.clientX-cx,(e.clientY-cy)*0.5)<16)}};
  wrap.addEventListener('pointermove',near);wrap.addEventListener('pointerleave',()=>ds.forEach(d=>d.classList.remove('near')))}
