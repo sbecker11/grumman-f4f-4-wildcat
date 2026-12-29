@@ -956,7 +956,7 @@ resize();setView('front');update();requestAnimationFrame(loop);
   return sel?keelParts.includes(sel)?$('keel'):/\.axle$/.test(sel.userData.key||'')?document.querySelector('[data-rod=wheel]'):plates.includes(sel)?$('plates'):wells.includes(sel)?$('well'):null:null};
  $('pvvis').addEventListener('click',()=>{const b=visBtn();if(b)b.click()});let visWas='';
  // ---- Hide / Show all parts, in both windows: every part button of Model visibility at once. It hides while anything is shown, then shows everything
- const partBtns=()=>[...document.querySelectorAll('#modelgrp button[aria-pressed]:not([hidden]):not(:disabled)')].filter(b=>b.id!=='modelon'&&b.id!=='wellct'),anyPart=()=>modelOn&&partBtns().some(b=>b.getAttribute('aria-pressed')==='true');
+ const partBtns=()=>[...document.querySelectorAll('#modelgrp button[aria-pressed]:not([hidden]):not(:disabled)')].filter(b=>b.id!=='modelon'),anyPart=()=>modelOn&&partBtns().some(b=>b.getAttribute('aria-pressed')==='true');
  for(const i of ['allparts','allparts2'])$(i).addEventListener('click',()=>{const on=anyPart();if(!on&&!modelOn)$('modelon').click();for(const b of partBtns())if((b.getAttribute('aria-pressed')==='true')===on)b.click()});
  function visShow(key){const all=anyPart()?'Hide all parts':'Show all parts';if($('allparts').textContent!==all)$('allparts').textContent=$('allparts2').textContent=all;
   const b=key?visBtn():null,on=b&&b.getAttribute('aria-pressed')==='true',name=b?b.textContent:'',t=!key?'Hide in 3D view':b?(on?'Hide ':'Show ')+name.toLowerCase():'Always shown';if(t===visWas)return;visWas=t;const v=$('pvvis');v.textContent=t;v.disabled=!b;
