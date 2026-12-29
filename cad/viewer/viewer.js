@@ -95,7 +95,8 @@ const gline=new THREE.Mesh(new THREE.BoxGeometry(90,0.18,0.18),new THREE.MeshBas
 // round fuselage and wheel wells (fixed meshes from cad/fus_mesh.py)
 const wells=[];
 // (filled in after the fixed meshes are created below)
-$('wellnote').textContent=`Geometry fitted to the real airplane at rest (strut directions from US Navy photo NH 97483, track narrowed to match the F4F-4 photos): track ${(D.fus.track/25.4*32).toFixed(0)} in and belly ${(D.fus.belly/25.4*32).toFixed(0)} in off the ground, full scale. Oval fuselage, ${(2*D.fus.RX/25.4).toFixed(3)} in wide by ${(2*D.fus.RZ/25.4).toFixed(3)} in deep (${(2*D.fus.RX/25.4*32).toFixed(1)} × ${(2*D.fus.RZ/25.4*32).toFixed(1)} in full scale), centred on the centre line. Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from ${(-D.fus.well[0]).toFixed(0)}° above to ${D.fus.well[1].toFixed(0)}° below horizontal, with 1/32 in around the tire; the stowed wheel stands ${Math.abs(D.fus.tilt).toFixed(1)}° from vertical. Below each well a ${(D.fus.slot[2]/25.4).toFixed(3)} in wide slot runs down to ${D.fus.slot[1]}° below horizontal for the struts.`;
+{const w=$('wellnote');w.textContent=`Geometry fitted to the real airplane at rest (strut directions from US Navy photo NH 97483, track narrowed to match the F4F-4 photos): track ${(D.fus.track/25.4*32).toFixed(0)} in and belly ${(D.fus.belly/25.4*32).toFixed(0)} in off the ground, full scale. Oval fuselage, ${(2*D.fus.RX/25.4).toFixed(3)} in wide by ${(2*D.fus.RZ/25.4).toFixed(3)} in deep (${(2*D.fus.RX/25.4*32).toFixed(1)} × ${(2*D.fus.RZ/25.4*32).toFixed(1)} in full scale), centred on the centre line. Each wheel well is a ${(2*D.fus.RW/25.4).toFixed(3)} in cutout from ${(-D.fus.well[0]).toFixed(0)}° above to ${D.fus.well[1].toFixed(0)}° below horizontal, with 1/32 in around the tire; the stowed wheel stands ${Math.abs(D.fus.tilt).toFixed(1)}° from vertical. Below each well a ${(D.fus.slot[2]/25.4).toFixed(3)} in wide slot runs down to ${D.fus.slot[1]}° below horizontal for the struts.`;
+ w.innerHTML=w.innerHTML.replace('US Navy photo NH 97483','<a href="https://ibiblio.org/hyperwar/OnlineLibrary/photos/images/h97000/h97483c.htm" target="_blank" rel="noopener noreferrer">$&</a>')}
 const locks=[];   // removable lock pins: shown only where they go in, gear down and gear up
 const slides=[];   // the toothed slider between the shaft gears: it goes up and down with the cranks
 const spins=[];   // the two shaft gears: they turn with the cranks, in opposite directions, and keep both legs together
@@ -159,7 +160,7 @@ function rimCut(pl){const F=D.fus;if(!F.slot)return pl;const [s0,s1,sy]=F.slot,t
     let lo=0,hi=60;for(let i=0;i<40;i++){const m=(lo+hi)/2,[x,,z]=at(m);if((x/F.RX)**2+((z-F.ZC)/F.RZ)**2>1)hi=m;else lo=m}return at(hi)};
   const [ae,Ye]=gear(out[out.length-1]),[ab]=gear(out[0]),e=Math.sign(Ye)*sy,N=16;
   for(let i=1;i<=N;i++)out.push(skin(ae+(s1-ae)*i/N,e));for(let i=1;i<=N;i++)out.push(skin(s1,e-2*e*i/N));for(let i=1;i<N;i++)out.push(skin(s1+(ab-s1)*i/N,-e));out.push(out[0]);return out}
-// the wheel-well openings' edges on the fuselage skin, as thick green lines (hidden with the fuselage)
+// the wheel-well openings' edges on the fuselage skin, as thick lines (shown with Well contact)
 {const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
   for(const pl of (D.fus.well_edges||[])){const pts=rimCut(pl).map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
     for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));
@@ -724,7 +725,7 @@ function update(){
   if(onG){const G=D.ground_k,n=G.length,gk=x=>{const i=Math.min(Math.floor(x),n-2),f=x-i;return G[i]+(G[i+1]-G[i])*f};   // interpolated; extrapolated past n-1 up to NL
     if(kf<=D.NL){ground.position.y=gline.position.y=gk(kf);ground.material.opacity=0.3;gline.material.opacity=1}
     else{const u=(kf-D.NL)/AIR;ground.position.y=gline.position.y=gk(D.NL)-5*u*u;ground.material.opacity=0.3*(1-0.7*u);gline.material.opacity=1-0.7*u}}
-  for(const g of wells)g.visible=st.well||(hitOn&&!!g.userData.wellEdge);   // the outline also shows with Well contact
+  for(const g of wells)g.visible=g.userData.wellEdge?hitOn:st.well;   // the openings' outline goes with Well contact alone, the shell and wells with Fuselage
 $('well').setAttribute('aria-pressed',st.well);
   $('play').setAttribute('aria-pressed',st.play);$('pause').setAttribute('aria-pressed',!st.play);   // linked: exactly one is selected
   plateShow();stanceShow(true);
