@@ -166,9 +166,12 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 
 The 3D page can record what people do on it: clicks, drags, slider changes, clicks that do nothing, and errors. It never records typed text, file names or mouse movement, apart from the answer to one closing question.
 
-- **Your own copy** (opened from disk or localhost) records by itself. The bar at the bottom left shows it, with **Finish** and **Stop**.
-- **On the public site** nothing is recorded, unless someone opens the page with [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1).
-- **Recordings stay in that browser.** A tester opens the report, presses **Export recordings** and sends you the file. Add it to yours with **Add recordings from a file**.
+- **It never starts by itself.** Press **Record my actions**, at the bottom of the right-hand panel. **Stop recording** is in the same place, and in the bar that appears at the bottom left. Reloading the page also stops it.
+- **Finish**, in that bar, asks how easy the page was to use and opens the report.
+- **For testers,** [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1) shows the bar from the start, so the button is easy to find.
+- **Each session is saved as a JSON file** when it is stopped or finished, `f4f-session-<date>-<time>.json`: every action with its time, then the raw recording.
+- **Copy replay link**, in the bar after stopping and beside each session in the report, copies an address that plays the session back on the 3D page. The recording is inside the address, after `#`, so nothing is stored on a server, and anyone with the link can watch it. Long sessions make long links: send the file instead, add it in the report and press **Replay**.
+- **Nothing is sent anywhere.** A tester sends you the file or the link. Add files to your report with **Add recordings from a file**.
 
 [`docs/ux-report.html`](docs/ux-report.html) gives a score from 0 to 100 (smooth actions 40, ease rating 30, no errors 20, quick start 10), what to improve first, and a score for each version of the page. Code: `cad/viewer/ux-log.js` and `ux-report.html`.
 

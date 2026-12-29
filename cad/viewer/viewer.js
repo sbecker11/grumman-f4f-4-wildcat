@@ -1001,11 +1001,23 @@ function viewLink(){const s=viewerState(stateLast),c=s.camera,q=[['gear',s.gear]
   if(ok)say('Link copied');else prompt('Copy this link:',u)})};
  wire(b,x=>b.textContent=x,()=>b.textContent=was);wire(b2,x=>note.textContent=x,()=>note.textContent='')}
 let stateLast=readState();
-function saveState(){writeState(stateLast=viewerState(stateLast))}
+function saveState(){if(window.f4fReplaying)return;   // a replay leaves this browser's own view alone
+  writeState(stateLast=viewerState(stateLast))}
 if(stateLast)try{applyState(stateLast)}catch(e){console.warn('saved viewer state ignored',e);stateLast=null;applyState(STATE0)}
 if(stateLast&&stateLast.extra){const x=stateLast.extra,t=setTimeout(()=>{for(const k in x)if(EXTRA[k]&&EXTRA[k][0]()!==x[k])$(EXTRA[k][1]).click();if(x.focus&&partKey()){nmSolo=partKey();closeUp()}},150);delete stateLast.extra;life.ends.push(()=>clearTimeout(t))}   // from a link: the title, labels, points and photo switches, once they have settled
 {const n=setInterval(saveState,1000);life.ends.unshift(()=>{clearInterval(n);saveState()})}
 addEventListener('pagehide',()=>saveState());onDocument('visibilitychange',()=>{if(document.hidden)saveState()});
+// for the UX recorder (ux-log.js): the view as a few plain values, and a way to set any of them again in a replay
+window.f4fView={gear:GEAR.id,
+ read(){const s=viewerState(),c=s.camera,n=(a,d)=>a.map(v=>+v.toFixed(d)),on=stateButtons().filter(b=>b.getAttribute('aria-pressed')==='true').map(stateKey).concat(Object.keys(EXTRA).filter(k=>EXTRA[k][0]()));
+  return{gear:s.gear,pos:+s.gearPosition.toFixed(3),play:s.playing,speed:s.speed,sel:s.selected,leg:s.selectedLeg,solo:!!nmSolo,photo:s.photo,cam:c&&c.position?[...n(c.position,1),...n(c.target,1),...n(c.up,2),+c.zoom.toFixed(3)]:null,on}},
+ set(s){const has=k=>k in s,own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+  if(has('photo')){const i=PHOTOS.findIndex(p=>p.u===s.photo);if(i>=0||curPhoto>=0){$('photosel').value=i<0?'':String(i);$('photosel').dispatchEvent(new Event('change'))}}
+  if(has('pos')&&Number.isFinite(s.pos))st.k=Math.max(0,Math.min(1,s.pos))*D.N;if(has('play'))st.play=!!s.play;if(has('speed')&&s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
+  if(has('pos')||has('play'))update();
+  if(Array.isArray(s.on)){for(const b of stateButtons())if(!b.disabled&&(b.getAttribute('aria-pressed')==='true')!==s.on.includes(stateKey(b)))b.click();for(const k in EXTRA)if(EXTRA[k][0]()!==s.on.includes(k))$(EXTRA[k][1]).click()}
+  if(has('sel')){nmClear();setSel(null);if(own(nmBtn,s.sel))nmToggle(s.sel,s.leg==='right'?'L':'R');else if(typeof s.sel==='string'&&s.sel[0]==='~'&&own(byName,s.sel.slice(1)))setSel(byName[s.sel.slice(1)]);nmSolo=s.solo&&partKey()||null}
+  const c=s.cam;if(cam===ocam&&Array.isArray(c)&&c.length===10&&c.every(Number.isFinite)&&c[9]>0){ctl.dispatchEvent({type:'start'});if(fitOn)setFit(false);st.home=null;st.orbitPart=false;cam.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);cam.up.set(c[6],c[7],c[8]);cam.zoom=c[9];cam.updateProjectionMatrix();ctl.update()}}};
 $('vreset').addEventListener('click',()=>{if(curPhoto>=0){$('photosel').value='';$('photosel').dispatchEvent(new Event('change'))}stateLast=null;applyState(STATE0);saveState()});
 life.ends.push(()=>{if(window.ppUI&&ppUI.destroy)ppUI.destroy();window.ppUI=null;ctl.dispose();renderer.dispose();renderer.forceContextLoss()});
 /*TEST*/}
