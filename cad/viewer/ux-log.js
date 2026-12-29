@@ -1,5 +1,5 @@
 // UX recorder: what people do on the 3D page, kept in this browser only (localStorage 'f4fUx'). Nothing is sent anywhere.
-// It never starts by itself: every time the page is opened, someone has to press "Record my actions", in the right-hand panel or in the bar at the
+// It never starts by itself: every time the page is opened, someone has to press Start under "Session recording", in the right-hand panel, or "Start recording" in the bar at the
 // bottom left. ?ux=1, for testers, only shows that bar from the start.
 // Never recorded: typed text, file names, mouse movement. ux-report.html reads the recordings, scores them and exports them to a file.
 // One session: {id,start,build,design,w,h,touch,controls:[names],ev:[[ms since start,type,target,detail,place in the 3D view],...],track:[[ms, what changed in the view],...],rating,note}
@@ -44,7 +44,7 @@ let zm=null;addEventListener('wheel',e=>{if(!on||!(e.target instanceof Element)|
 addEventListener('keydown',e=>{if(!on||e.repeat||!e.isTrusted||mine(e.target)||(e.target.matches&&e.target.matches('input[type=text],textarea')))return;const k=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'?(e.shiftKey?'Redo':'Undo'):e.key==='Escape'?'Esc':null;if(k)add('key',k+' (keyboard)')},true);
 addEventListener('error',e=>{if(e.message)add('error',clean(e.message))});addEventListener('unhandledrejection',e=>add('error',clean(e.reason&&e.reason.message||e.reason)));
 setInterval(()=>{if(!on)return;const v=$('vstatus'),b=v&&!v.hidden&&v.classList.contains('bad')?clean(v.textContent):'';if(b&&b!==badWas)add('error',b);badWas=b;
-  if(S&&!S.controls.length&&document.querySelector('.plrow')){S.controls=[...new Set([...document.querySelectorAll('main button,main select,main input[type=range],main a')].filter(x=>x.id!=='uxrec'&&!x.closest('[hidden]')&&!x.classList.contains('plrow')&&!x.classList.contains('rodlbl')&&x.getClientRects().length).map(name).filter(Boolean)),'Part label','Parts list'];S.design=($('gearsel')||{}).value||S.design;dirty=true}
+  if(S&&!S.controls.length&&document.querySelector('.plrow')){S.controls=[...new Set([...document.querySelectorAll('main button,main select,main input[type=range],main a')].filter(x=>!x.closest('#uxrec')&&!x.closest('[hidden]')&&!x.classList.contains('plrow')&&!x.classList.contains('rodlbl')&&x.getClientRects().length).map(name).filter(Boolean)),'Part label','Parts list'];S.design=($('gearsel')||{}).value||S.design;dirty=true}
   save()},2000);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 // ---- how the view changes, five times a second and only when something did: enough to replay it. While the gear plays, its position is left out
@@ -102,13 +102,15 @@ let asking=false;
 function show(){if(play)return;if(!pill)bar();
   if(asking)return;const n=pill.querySelector('#uxn');if(on&&n){n.textContent=(S?S.ev.length:0)+' actions';return}pill.textContent='';
   if(on){const c=mk('span','Recording on this device · '),k=mk('b',(S?S.ev.length:0)+' actions');k.id='uxn';c.append(k);pill.append(mk('i'),c,mk('button','Finish',ask),mk('button','Stop recording',()=>flip(false)))}
-  else{if(done)pill.append(mk('span','Session saved as a file'),linkButton(done));pill.append(mk('button','Record my actions',()=>flip(true)),report())}}
+  else{if(done)pill.append(mk('span','Session saved as a file'),linkButton(done));pill.append(mk('button','Start recording',()=>flip(true)),report())}}
 const report=()=>{const a=mk('a','Report');a.href='ux-report.html';return a};
-function keep(){look();save();if(S&&S.ev.length){done=S;saveFile(S)}}
-function flip(v){if(v){done=null;if(play)endReplay(true)}else keep();on=v;S=null;asking=false;if(v)begin();if(pill)pill.textContent='';show();panel()}
+function keep(){look();save();if(S&&S.ev.length){done=S;saveFile(S);when=`Recorded ${dt(S.start)} · ${mmss(performance.now()-t0)} long · ${S.ev.length} action${S.ev.length===1?'':'s'}`}else when='Nothing was recorded'}
+function flip(v){if(v){done=null;if(play)endReplay(true)}else keep();on=v;S=null;asking=false;if(v){begin();when='Recording since '+dt(S.start)}if(pill)pill.textContent='';show();panel()}
 // the button in the page's panel, which the viewer draws anew for each gear design
-function panel(){const b=$('uxrec');if(!b)return;b.hidden=false;const t=on?'Stop recording':'Record my actions';if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',on)}
-setInterval(panel,400);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#uxrec'))flip(!on)});
+function panel(){const g=$('uxrec');if(!g)return;g.hidden=false;$('uxstart').setAttribute('aria-pressed',on);$('uxstop').setAttribute('aria-pressed',!on);const p=$('uxwhen');if(p.textContent!==when)p.textContent=when}
+let when='';                                                     // the line under Start and Stop: when this session was recorded
+const dt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'medium'});
+setInterval(panel,400);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uxstart,#uxstop');if(b&&(b.id==='uxstart')!==on)flip(!on)});
 function ask(){asking=true;pill.textContent='';let r=0;pill.append(mk('p','How easy was this page to use? 1 = very hard, 7 = very easy'));const bs=[1,2,3,4,5,6,7].map(i=>{const b=mk('button',i,()=>{r=i;bs.forEach(x=>x.setAttribute('aria-pressed',x===b))});b.setAttribute('aria-pressed','false');return b});
   const t=mk('textarea');t.placeholder='What got in your way? (optional)';t.setAttribute('aria-label','What got in your way? Optional');t.maxLength=500;
   pill.append(...bs,t,mk('button','Save and see the report',()=>{if(!S)begin();if(r)S.rating=r;if(t.value.trim())S.note=t.value.trim();if(!S.ev.length)S.ev.push([0,'end','rating']);dirty=true;keep();S=null;on=false;setTimeout(()=>location.href='ux-report.html',600)}),mk('button','Back',()=>{asking=false;pill.textContent='';show()}));bs[0].focus()}

@@ -626,16 +626,17 @@ function drawNames(){requestAnimationFrame(drawNames);let h='';const P=D.poses[M
     nmBtn[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);if(plRow[id])plRow[id].classList.toggle('hov',!!nmHov&&nmHov.id===id);
     if((nmSolo?nmSolo===id:rodNames)&&modelOn&&show){const v=pos(P,c),p=px(v);if(p[0]>-8&&p[0]<W+8&&p[1]>-8&&p[1]<H+8)L.push({id,rod,v,p})}}   // parts out of the window need no label
   const shown=new Set(L.map(l=>l.id));for(const id in nmBtn)if(nmBtn[id].hidden===shown.has(id))nmBtn[id].hidden=!shown.has(id);
-  if(L.length){const GAP=Math.min(20,(H-40)/L.length);
+  if(L.length){
     for(const l of L){const b=nmBtn[l.id];l.w=b._w||(b._w=b.offsetWidth)}
     L.sort((a,b)=>a.p[1]-b.p[1]);
     const wv=new THREE.Vector3(0,Math.max(...D.wheel.profile.map(p=>p[1]))/2,0).applyMatrix4(byName['R.wheel'].matrix),r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(11);
     const wr=wv.clone();wr.x=-wr.x;const flip=px(wv)[0]<px(wr)[0]-20,X=[px(wv.clone().addScaledVector(r,flip?-1:1))[0],...L.map(l=>l.p[0])];   // seen from behind, the model's left leg is on the left of the screen, and so are its labels
     const x0=flip?Math.min(...X)-26:Math.max(...X)+26;for(const l of L)l.x=Math.round(Math.max(8,Math.min(flip?x0-l.w:x0,W-l.w-8)));   // beside the wheel; when zoomed in, against the window's right edge
     if(nmSolo)for(const l of L){const right=l.p[0]+70+l.w<W-8;l.x=Math.round(right?l.p[0]+70:Math.max(8,l.p[0]-70-l.w));l.left=!right}   // a label on its own sits next to its part
+    const TOP=L.some(l=>l.x+l.w>W-50)?56:14,GAP=Math.min(20,(H-26-TOP)/L.length);         // below the copy-link button, where the labels reach that corner
     L.forEach((l,i)=>l.y=i?Math.max(l.p[1],L[i-1].y+GAP):l.p[1]);                          // spread down, then centre the column on the parts
     let s=L.reduce((a,l)=>a+l.y-l.p[1],0)/L.length;s=Math.max(s,L[L.length-1].y-(H-34));for(const l of L)l.y-=s;
-    L.forEach((l,i)=>l.y=Math.max(l.y,14+i*GAP));for(let i=L.length-1,lim=H-14;i>=0;i--,lim-=GAP)L[i].y=Math.min(L[i].y,lim);   // keep every label inside the window
+    L.forEach((l,i)=>l.y=Math.max(l.y,TOP+i*GAP));for(let i=L.length-1,lim=H-14;i>=0;i--,lim-=GAP)L[i].y=Math.min(L[i].y,lim);   // keep every label inside the window
     for(const l of L){const hv=!!nmHov&&nmHov.id===l.id,on=nmOn.has(l.id),col=on||hv?'#ff9a1f':l.rod?'#7dff5a':'#ffffff',a=[l.p[0].toFixed(1),l.p[1].toFixed(1)],y=l.y.toFixed(1),x=l.x+((nmSolo?l.left:flip)?l.w:0),bx=l.x,b=nmBtn[l.id],tf=`translate(${bx}px,${(l.y-9).toFixed(1)}px)`;
       if(b._t!==tf)b.style.transform=b._t=tf;
       h+=`<path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="#06203f" stroke-width="${on||hv?4:3}" opacity=".6"/><path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${col}" stroke-width="${on||hv?2.2:1.2}"/>`+(l.rod?'':`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#fff" stroke="#06203f" stroke-width="1.5"/>`)}}

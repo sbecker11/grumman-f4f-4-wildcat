@@ -166,7 +166,7 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 
 The 3D page can record what people do on it: clicks, drags, slider changes, clicks that do nothing, and errors. It never records typed text, file names or mouse movement, apart from the answer to one closing question.
 
-- **It never starts by itself.** Press **Record my actions**, at the bottom of the right-hand panel. **Stop recording** is in the same place, and in the bar that appears at the bottom left. Reloading the page also stops it.
+- **It never starts by itself.** Press **Start** under **Session recording**, at the top of the right-hand panel. **Stop** is beside it, and also in the bar that appears at the bottom left. Reloading the page also stops it. After stopping, the line below shows when the session was recorded, how long it was and how many actions it has.
 - **Finish**, in that bar, asks how easy the page was to use and opens the report.
 - **For testers,** [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1) shows the bar from the start, so the button is easy to find.
 - **Each session is saved as a JSON file** when it is stopped or finished, `f4f-session-<date>-<time>.json`: every action with its time, then the raw recording.
