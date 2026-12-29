@@ -5,7 +5,7 @@
 // One session: {id,start,build,design,w,h,touch,controls:[names],ev:[[ms since start,type,target,detail,place in the 3D view],...],track:[[ms, what changed in the view],...],rating,note}
 // Stopping saves the session as a JSON file, and offers a link that replays it: the link itself holds the recording, so it needs no server
 (()=>{'use strict';
-const BUILD='ad04f9a',KEY='f4fUx',MAX=2e6,q=new URLSearchParams(location.search).get('ux');
+const BUILD='8a04c40',KEY='f4fUx',MAX=2e6,q=new URLSearchParams(location.search).get('ux');
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(_){return false}},$=i=>document.getElementById(i);
 let on=false;
 let S=null,t0=0,dirty=false,pill=null,badWas='';
@@ -40,7 +40,8 @@ addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||!on||e.pointerId!==d.
 addEventListener('click',e=>{if(on&&e.isTrusted&&e.detail===0&&!mine(e.target)&&e.target.closest){const n=name(e.target);if(n)add('key',n)}},true);   // Enter or Space on a control
 addEventListener('change',e=>{if(!on||!e.isTrusted||mine(e.target))return;const c=e.target,n=name(c);if(!n)return;const r=c.type==='range',v=r?+c.value:c.matches('select')?clean((c.selectedOptions[0]||{}).textContent):undefined,p=S&&S.ev[S.ev.length-1];
   if(r&&p&&p[1]==='set'&&p[2]===n&&performance.now()-t0-p[0]<1500){p[3]=v;p[4]=(p[4]||1)+1;dirty=true;return}add('set',n,v)},true);
-let zm=null;addEventListener('wheel',e=>{if(!on||!(e.target instanceof Element)||!e.target.closest('canvas,#view'))return;const n=e.target.closest('#pvcv')?'Part viewer':'3D view',now=performance.now();if(!zm||zm.n!==n||now-zm.t>800)add('zoom',n);zm={n,t:now}},{capture:true,passive:true});
+let zm=null,ctl=false;for(const t of ['keydown','keyup','pointermove'])addEventListener(t,e=>{ctl=t==='keydown'&&e.key==='Control'||e.ctrlKey},true);   // a pinch arrives as a scroll with Ctrl, though the key is up
+addEventListener('wheel',e=>{if(!on||!(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)||!(e.target instanceof Element)||!e.target.closest('canvas,#view'))return;const n=e.target.closest('#pvcv')?'Part viewer':'3D view',now=performance.now(),how=e.altKey||(e.ctrlKey&&!ctl)?'zoom':e.ctrlKey?'turn':'translate';if(!zm||zm.n!==n||zm.how!==how||now-zm.t>800){if(how==='zoom')add('zoom',n);else add('drag',n,how)}zm={n,how,t:now}},{capture:true,passive:true});
 addEventListener('keydown',e=>{if(!on||e.repeat||!e.isTrusted||mine(e.target)||(e.target.matches&&e.target.matches('input[type=text],textarea')))return;const k=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'?(e.shiftKey?'Redo':'Undo'):e.key==='Escape'?'Esc':null;if(k)add('key',k+' (keyboard)')},true);
 addEventListener('error',e=>{if(e.message)add('error',clean(e.message))});addEventListener('unhandledrejection',e=>add('error',clean(e.reason&&e.reason.message||e.reason)));
 setInterval(()=>{if(!on)return;const v=$('vstatus'),b=v&&!v.hidden&&v.classList.contains('bad')?clean(v.textContent):'';if(b&&b!==badWas)add('error',b);badWas=b;
