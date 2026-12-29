@@ -21,7 +21,7 @@ function setFrame(g){                                        // a fresh frame fo
   if(old)old.replaceWith(m);else document.body.prepend(m);
   const h=+store('f4fViewH');if(h>=300)el('view').style.height=h+'px';
   m.classList.toggle('nomodel',!g);if(!g)for(const e of m.querySelectorAll('.ctl,.pp,#ppbox,#photosel'))e.inert=true;
-  document.title=g?g.title+' · F4F gear':'F4F gear';fillGears(g?g.id:'');scrollTo(0,y);if(top!==null)scrollBy(0,el('view').getBoundingClientRect().top-top);   // a longer or shorter summary does not move the 3D view on screen
+  drawPanels();document.title=g?g.title+' · F4F gear':'F4F gear';fillGears(g?g.id:'');scrollTo(0,y);if(top!==null)scrollBy(0,el('view').getBoundingClientRect().top-top);   // a longer or shorter summary does not move the 3D view on screen
   if(hadFocus)el('gearsel').focus({preventScroll:true})}
 function fillGears(id){const sel=el('gearsel');sel.textContent='';const opt=(v,t,off)=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.disabled=!!off;sel.append(o)};
   if(!id)opt('','Choose a geometry…',true);for(const g of gearFiles)opt(g.id,g.name);if(fileGear)opt('file',(fileGear.name||'Geometry')+' (from '+fileGear.fromFile+')');opt('load','Load a geometry file…');sel.value=id;
@@ -50,7 +50,30 @@ document.addEventListener('change',async e=>{const t=e.target;
       g.fromFile=f.name;g.id='file';const old=fileGear;fileGear=g;await loadGear('file');
       if(gearNow===g){if(!store(FILE_KEY,JSON.stringify(g)))store(FILE_KEY,null)}else{fileGear=old&&old!==g?old:null;const m=el('vstatus').textContent;fillGears(gearNow?gearNow.id:'');setStatus(m,true)}}
     catch(x){setStatus('Could not load '+f.name+': '+(x instanceof SyntaxError?'it is not a gear geometry file':x.message),true)}}});
-const LINK_KEYS=['pos','play','speed','sel','leg','photo','view','cam','fit','orbit','home','show','hide','focus'];
+// ---- the floating windows: opened from the buttons above the 3D view, moved by their title bars. None of them blocks the page. Which are open, and
+// where, is remembered in this browser under 'f4fPanels'
+const PANELS=['rec','gear','photo','model','part'],pan=(()=>{try{const s=JSON.parse(store('f4fPanels'));return{open:s.open.filter(k=>PANELS.includes(k)),at:Object.assign({},s.at)}}catch(_){return{open:[],at:{}}}})();
+const small=()=>innerWidth<=700,panelEl=k=>el('p-'+k),keepPanels=()=>{if(!window.f4fReplaying)store('f4fPanels',JSON.stringify(pan))};
+const panHome={};                                              // where a window that was never moved goes: worked out when it opens
+function placePanel(k){const p=panelEl(k);if(!p||p.hidden)return;p.style.zIndex=40+pan.open.indexOf(k);p.style.maxHeight='';if(small()){p.style.left=p.style.top='';return}
+  const w=p.offsetWidth,h=p.offsetHeight;let a=pan.at[k];if(!Array.isArray(a)||!a.every(Number.isFinite)){a=panHome[k];if(!a){const v=el('view').getBoundingClientRect(),n=pan.open.indexOf(k)*26,top=Math.max(12,Math.min(v.top+44,innerHeight*.3));a=panHome[k]=k==='rec'?[12+n,null]:k==='part'?[v.left+12+n,top+n]:[Math.min(v.right,innerWidth)-w-12-n,top+n]}
+    if(a[1]===null)a=[a[0],innerHeight-h-12]}                 // the recordings window stands on the bottom edge and grows upward
+  const y=Math.max(4,Math.min(a[1],innerHeight-Math.min(h,Math.max(240,h*.6))-8));p.style.left=Math.max(4,Math.min(a[0],innerWidth-w-4))+'px';p.style.top=y+'px';p.style.maxHeight=innerHeight-y-8+'px'}   // it never reaches past the bottom: what does not fit scrolls inside
+let panSize=null,pdrag=null;
+function drawPanels(){if(!panSize)panSize=new ResizeObserver(l=>{for(const e of l)if(e.target.isConnected&&!pdrag)placePanel(e.target.closest('.panel').dataset.panel);else if(!e.target.isConnected)panSize.unobserve(e.target)});
+  for(const b of document.querySelectorAll('.pbody>*'))panSize.observe(b);
+  for(const k of PANELS){const p=panelEl(k),on=pan.open.includes(k);if(!p)return;const was=p.hidden;p.hidden=!on;if(was!==!on)delete panHome[k];for(const b of document.querySelectorAll(`[data-opens="${k}"]`))b.setAttribute('aria-expanded',on);
+    if(on&&was&&k==='part')requestAnimationFrame(()=>{const l=el('plist'),r=l&&l.querySelector('.plrow[aria-pressed="true"]');if(r)l.scrollTop=r.offsetTop-l.offsetTop-34})}pan.open.forEach(placePanel)}
+function setPanel(k,on){const has=pan.open.includes(k);pan.open=pan.open.filter(x=>x!==k);if(on){if(small())pan.open=[];pan.open.push(k)}else if(!has)return;drawPanels();keepPanels()}
+window.f4fPanels={open:k=>setPanel(k,true),read:()=>pan.open.filter(k=>k!=='rec').sort(),set(l){const rec=pan.open.includes('rec');pan.open=PANELS.filter(k=>k!=='rec'&&l.includes(k));if(rec)pan.open.push('rec');drawPanels();keepPanels()}};
+document.addEventListener('click',e=>{if(!e.target.closest)return;const o=e.target.closest('[data-opens]'),x=e.target.closest('.pclose');if(o)setPanel(o.dataset.opens,!pan.open.includes(o.dataset.opens));
+  if(x){const k=x.closest('.panel').dataset.panel;setPanel(k,false);const b=document.querySelector(`[data-opens="${k}"]`);if(b)b.focus({preventScroll:true})}});
+document.addEventListener('pointerdown',e=>{const p=e.target.closest&&e.target.closest('.panel');if(!p)return;const k=p.dataset.panel;if(pan.open[pan.open.length-1]!==k){pan.open=pan.open.filter(x=>x!==k).concat(k);pan.open.forEach((x,i)=>panelEl(x).style.zIndex=40+i)}
+  if(e.button===0&&!small()&&e.target.closest('.phead')&&!e.target.closest('button')){const r=p.getBoundingClientRect();pdrag={k,x:e.clientX-r.left,y:e.clientY-r.top};p.setPointerCapture(e.pointerId);e.preventDefault()}});
+document.addEventListener('pointermove',e=>{if(pdrag){pan.at[pdrag.k]=[e.clientX-pdrag.x,e.clientY-pdrag.y];placePanel(pdrag.k)}});for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(pdrag){pdrag=null;keepPanels()}});
+document.addEventListener('keydown',e=>{const p=e.key==='Escape'&&!document.querySelector('.pp-placing')&&e.target.closest&&e.target.closest('.panel');if(p)p.querySelector('.pclose').click()});
+addEventListener('resize',()=>{for(const k in panHome)delete panHome[k];pan.open.forEach(placePanel)});
+const LINK_KEYS=['pos','play','speed','sel','leg','photo','view','cam','fit','orbit','home','show','hide','focus','open'];
 function linkState(p){                                       // the state that a "Copy link to this view" address asks for, or null. What it leaves out stays as it is here
   if(!LINK_KEYS.some(k=>p.has(k)))return null;const old=readState()||{},num=(k,n)=>{const a=(p.get(k)||'').split(',').map(Number);return p.get(k)&&a.length===n&&a.every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)?a:null},one=(k,d)=>{const a=num(k,1);return a?a[0]:d};
   const s={version:1,gear:p.get('gear')||old.gear,gearPosition:one('pos',old.gearPosition||0),playing:p.has('play')?p.get('play')==='1':!p.has('pos')&&!!old.playing,speed:one('speed',old.speed||1),selected:p.get('sel'),selectedLeg:p.get('leg'),photo:p.get('photo'),camera:null,buttons:{},extra:{}};if(p.get('focus')==='1')s.extra.focus=true;   // focus=1: go close up on the selected part
@@ -58,7 +81,7 @@ function linkState(p){                                       // the state that a
   if(c&&c[9]>0&&Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5])>.01&&Math.hypot(c[6],c[7],c[8])>.01)s.camera={view:v,position:c.slice(0,3),target:c.slice(3,6),up:c.slice(6,9),zoom:c[9],fit:p.get('fit')==='1',orbitPart:p.get('orbit')==='1',home:h&&h[0]>0?{zoom:h[0],target:h.slice(1,4),fit:!!h[4]}:null};
   else if(v)s.camera={view:v};else if(!s.photo)s.camera=old.camera||null;
   for(const [k,on] of [['show',true],['hide',false]])for(const b of (p.get(k)||'').split(',').filter(b=>b&&b!=='focus'))s.buttons[b]=s.extra[b]=on;return s}
-function startViewer(){{const u=new URL(location.href),s=linkState(u.searchParams);if(s){writeState(s);for(const k of LINK_KEYS)u.searchParams.delete(k);try{history.replaceState(null,'',u.href)}catch(_){}}}   // taken over once, so a reload keeps what was changed since
+function startViewer(){{const u=new URL(location.href),s=linkState(u.searchParams);if(s){writeState(s);if(u.searchParams.has('open'))pan.open=(u.searchParams.get('open')||'').split(',').filter(k=>PANELS.includes(k));for(const k of LINK_KEYS)u.searchParams.delete(k);try{history.replaceState(null,'',u.href)}catch(_){}}}   // taken over once, so a reload keeps what was changed since
   let want=new URLSearchParams(location.search).get('gear')||(readState()||{}).gear;
   if(want==='cutaway-knee')want='standard';   // its name until Dec 27: old links and saved views
   if(want!=='file'&&!gearFiles.some(g=>g.id===want))want=gearFiles.length?gearFiles[0].id:'';

@@ -81,9 +81,9 @@ Watch out for the F6F Hellcat in results. It was the Wildcat's successor, and it
 
 **Live:** https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html
 
-The page opens with the **standard design**. **Gear geometry** in the panel also offers the **ordered parts (Dec 22)** and the keel slider experiment. The parts run through 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). **Finding a part:** click a part or its label to see it on its own, with its material and size. Double-click it to jump to its row in the parts list; double-click a row to see that part close up in the model.
+The page opens with the **standard design**. Five buttons above the 3D view open floating windows, which can be moved by their title bars and left open while you work: **Session recordings**, **Gear geometries**, **Pose estimation**, **Model visibility** and **Part viewer** (with the parts list). **Gear geometries** also offers the **ordered parts (Dec 22)** and the keel slider experiment. The parts run through 116 steps of the gear's travel, from on the ground (oleo loaded) through touchdown to fully retracted, drawn in a blueprint style over the fuselage and the outlines traced from the kit's drawings (with the F4F-4's 4.5° wing dihedral). **Finding a part:** click a part or its label to see it on its own, with its material and size. Double-click it to jump to its row in the parts list; double-click a row to see that part close up in the model.
 
-**Matching photos:** the right-hand panel holds everything to do with photos:
+**Matching photos:** the **Pose estimation** window holds everything to do with photos. Its camera sliders (angle, height, distance, roll and pitch) appear once a photo is picked:
 
 - **Photo:** pick one of 10 reference photos (picking one shows it); **Fit photo** shapes and zooms the view to the photo; drag the bar under the view to resize it.
 - **Match points:** choose a landmark and click where it is in the photo (drag to adjust, Delete removes, Esc stops). With 4 or more points (6 or more, spread out, is better) the page solves for the camera that took the photo: its angle, height angle, distance and roll, plus the airplane's pitch and the photo's place and size. This is **estimating camera pose from approximated model structure**: the 3D points come from the CAD model and the traced kit drawings, not from a survey of the real airplane.
@@ -160,18 +160,18 @@ cd ~/workspace-wildcat/grumman-f4f-4-wildcat && python3 analysis/build_animation
 
 ## Sharing a view
 
-**Copy link to this view**, the link button in the corner of the 3D view and at the bottom of the right-hand panel, copies an address that opens the 3D page the same way: `gear`, `pos` (0 on the ground to 1 retracted), `play`, `speed`, `sel` and `leg`, `photo`, `view`, `cam` (position, target, up, zoom), and the buttons to `show` and `hide`. `focus=1` goes close up on the selected part. Each one also works alone, as in [`?pos=1&view=side`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?pos=1&view=side).
+**Copy link to this view**, the link button in the corner of the 3D view and in the **Model visibility** window, copies an address that opens the 3D page the same way: `gear`, `pos` (0 on the ground to 1 retracted), `play`, `speed`, `sel` and `leg`, `photo`, `view`, `cam` (position, target, up, zoom), the buttons to `show` and `hide`, and the windows to `open` (`gear`, `photo`, `model`, `part`). `focus=1` goes close up on the selected part. Each one also works alone, as in [`?pos=1&view=side`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?pos=1&view=side).
 
 ## Measuring the page
 
 The 3D page can record what people do on it: clicks, drags, slider changes, clicks that do nothing, and errors. It never records typed text, file names or mouse movement, apart from the answer to one closing question.
 
-- **It never starts by itself.** Press **Start** under **Session recording**, at the top of the right-hand panel. **Stop** is beside it, and also in the bar that appears at the bottom left. Reloading the page also stops it. After stopping, the line below shows when the session was recorded, how long it was and how many actions it has.
-- **Show recordings** lists the sessions kept in this browser. Choose one, then **Play** or **Delete** it. The files already saved are not touched.
-- **Finish**, in that bar, asks how easy the page was to use and opens the report.
-- **For testers,** [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1) shows the bar from the start, so the button is easy to find.
+- **It never starts by itself.** Open **Session recordings** and press **Start**; **Stop** is beside it. The window can be closed while recording: its button then shows a red dot. Reloading the page also stops it. After stopping, the line below shows when the session was recorded, how long it was and how many actions it has.
+- **Show session recordings** lists the sessions kept in this browser. Choose one, then **Replay** or **Delete** it. The files already saved are not touched.
+- **Finish**, in that window, asks how easy the page was to use and opens the report.
+- **For testers,** [`?ux=1`](https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html?ux=1) opens that window from the start.
 - **Each session is saved as a JSON file** when it is stopped or finished, `f4f-session-<date>-<time>.json`: every action with its time, then the raw recording.
-- **Copy replay link**, in the bar after stopping and beside each session in the report, copies an address that plays the session back on the 3D page. The recording is inside the address, after `#`, so nothing is stored on a server, and anyone with the link can watch it. Long sessions make long links: send the file instead, add it in the report and press **Replay**.
+- **Copy replay link**, in the same window after stopping and beside each session in the report, copies an address that plays the session back on the 3D page. The recording is inside the address, after `#`, so nothing is stored on a server, and anyone with the link can watch it. Long sessions make long links: send the file instead, add it in the report and press **Replay**.
 - **Nothing is sent anywhere.** A tester sends you the file or the link. Add files to your report with **Add recordings from a file**.
 
 [`docs/ux-report.html`](docs/ux-report.html) gives a score from 0 to 100 (smooth actions 40, ease rating 30, no errors 20, quick start 10), what to improve first, and a score for each version of the page. Code: `cad/viewer/ux-log.js` and `ux-report.html`.

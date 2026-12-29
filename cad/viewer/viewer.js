@@ -587,7 +587,7 @@ function nmClear(){for(const id of nmOn)nmBtn[id].setAttribute('aria-pressed',fa
 function nmToggle(id,side='R'){const on=!(nmOn.has(id)&&(nmSide===side||nmSide==='L'));nmClear();if(on){nmOn.add(id);nmSide=side;if(sel&&!nmBase(sel))setSel(null)}nmBtn[id].setAttribute('aria-pressed',on)}   // one part at a time: selecting another replaces it
 let dnXY=[0,0],dnOn=null;addEventListener('pointerdown',e=>{dnXY=[e.clientX,e.clientY];dnOn=e.target},{capture:true});
 addEventListener('click',e=>{const t=e.target;if(e.detail&&Math.hypot(e.clientX-dnXY[0],e.clientY-dnXY[1])>4)return;   // the end of a drag, such as selecting text to copy, is not a click
- const off=q=>q&&q.closest&&!q.closest('#view,#partview,button,a,input,select,label,textarea,summary');if(off(t)&&(!e.detail||off(dnOn))){   // pressed and released there
+ const off=q=>q&&q.closest&&!q.closest('#view,.panel,button,a,input,select,label,textarea,summary');if(off(t)&&(!e.detail||off(dnOn))){   // pressed and released there
  nmClear();setSel(null)}});   // a click on an empty part of the page, outside the model
 // A press on a part in the 3D view, on its label, or on its row in the parts list. One press selects it, or lets a selected part go again.
 // Two quick presses select it, hide every other label (nmSolo) and go to it: from the 3D view to the part viewer, with its row at the top of the
@@ -604,13 +604,9 @@ function tapPart(e,hit,go=showPartAndRow){clearTimeout(tapOff);const w=tapWas,tw
   if(two){tapWas=null;tapSet(w.h);goPart(go);return}
   const h=hit();tapWas=h?{h,t:e.timeStamp,x:e.clientX,y:e.clientY}:null;
   if(h&&tapOn(h))tapOff=setTimeout(()=>{if(!life.dead)tapSet(null)},350);else tapSet(h)}
-function showPartAndRow(){if(life.dead)return;const sec=$('partview'),l=$('plist'),b=l.querySelector('.plrow[aria-pressed="true"]'),M=8,H=innerHeight,head=l.querySelector('.plg').offsetHeight,end=l.querySelector('.plend');if(!b)return;
-  const s=sec.getBoundingClientRect(),lr=l.getBoundingClientRect(),rowH=b.offsetHeight,off=lr.top-s.top;
-  let top=s.top<M||lr.bottom>H-M?M:s.top;                                                   // where the part viewer's top goes: leave it if all is on screen, else the top of the window
-  top=Math.min(top,H-M-off-head-rowH-4);                                                   // a short window: at least the row fits under the viewer
+function showPartAndRow(){if(life.dead)return;f4fPanels.open('part');requestAnimationFrame(()=>{const l=$('plist'),b=l.querySelector('.plrow[aria-pressed="true"]'),end=l.querySelector('.plend');if(life.dead||!b)return;const head=l.querySelector('.plg').offsetHeight;
   end.style.height='0';const y=b.offsetTop-l.offsetTop-head;end.style.height=Math.max(0,y+l.clientHeight-l.scrollHeight)+'px';   // room below the last rows, so they can reach the top too
-  l.scrollTop=y;                                                                            // the row goes first in the list, just under the group heading
-  if(Math.abs(s.top-top)>1)scrollBy({top:s.top-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  l.scrollTop=y})}
 $('view').addEventListener('pointermove',e=>{nmXY[0]=e.clientX;nmXY[1]=e.clientY},{capture:true});
 for(const [id,t,,rod] of NM){const b=document.createElement('button');b.type='button';b.className='rodlbl'+(rod?' rod':'');b.textContent=t;b.title='Click to select or unselect this part. Double-click to go to it in the part viewer and the parts list, and hide the other labels';b.dataset.nm=id;b.setAttribute('aria-pressed','false');b.hidden=true;
   b.addEventListener('pointerdown',e=>{if(e.button===0)tapPart(e,()=>({id,side:'R'}))});b.addEventListener('click',e=>{if(e.detail===0)nmToggle(id)});   // on press, so a label can be caught while the gear is moving; click with detail 0 is the keyboard
@@ -785,7 +781,7 @@ function pickAny(e){if(!modelOn||camOnly)return null;                           
 function setHover(o){hov=o}                                   // hover only glows the part; its name shows after a click
 let sel=null;
 function setSel(o){sel=o;for(const sp of legSpans)sp.classList.remove('on');
-  const el=$('hovline');if(!o){el.textContent='Click any part to see its name. Double-click to go to it in the parts list.';return}
+  const el=$('hovline');if(!o){el.textContent='Click any part to see its name. Double-click to open it in the part viewer.';return}
   const sp=/oleo_tube/.test(o.userData.key)?legSpans.find(x=>x.textContent.startsWith('oleo:')):legFor(KIND_OF(o));if(sp)sp.classList.add('on');
   el.innerHTML='';const b=document.createElement('b');b.textContent=partName(o.userData.key,o);el.append(b);
   if(sp){el.append(' · ',sp.textContent)}}
@@ -993,6 +989,7 @@ const EXTRA={title:[()=>!document.querySelector('.vtitle').hidden,'vtx']};for(co
 function viewLink(){const s=viewerState(stateLast),c=s.camera,q=[['gear',s.gear],['pos',s.gearPosition],['play',+s.playing],['speed',s.speed]],n=a=>a.map(v=>+(+v).toFixed(3)).join(','),b=Object.assign(Object.fromEntries(stateButtons().map(x=>[stateKey(x),s.buttons[stateKey(x)]])),Object.fromEntries(Object.entries(EXTRA).map(([k,[f]])=>[k,f()])));
   if(s.selected)q.push(['sel',s.selected],...(s.selectedLeg?[['leg',s.selectedLeg]]:[]));if(s.photo)q.push(['photo',s.photo]);
   else if(c){if(c.view)q.push(['view',c.view]);q.push(['cam',n([...c.position,...c.target,...c.up,c.zoom])]);if(c.fit)q.push(['fit',1]);if(c.orbitPart)q.push(['orbit',1]);if(c.home)q.push(['home',n([c.home.zoom,...c.home.target,+!!c.home.fit])])}
+  {const o=f4fPanels.read();if(o.length)q.push(['open',o.join(',')])}
   for(const [k,v] of [['show',true],['hide',false]]){const l=Object.keys(b).filter(x=>b[x]===v);if(l.length)q.push([k,l.join(',')])}
   const local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),at=local?'https://sbecker11.github.io/grumman-f4f-4-wildcat/cad-animation.html':location.origin+location.pathname;   // a file on this computer opens for nobody else
   return at+'?'+q.map(([k,v])=>k+'='+encodeURIComponent(v).replace(/%2C/g,',')).join('&')}
@@ -1011,9 +1008,10 @@ addEventListener('pagehide',()=>saveState());onDocument('visibilitychange',()=>{
 // for the UX recorder (ux-log.js): the view as a few plain values, and a way to set any of them again in a replay
 window.f4fView={gear:GEAR.id,
  read(){const s=viewerState(),c=s.camera,n=(a,d)=>a.map(v=>+v.toFixed(d)),on=stateButtons().filter(b=>b.getAttribute('aria-pressed')==='true').map(stateKey).concat(Object.keys(EXTRA).filter(k=>EXTRA[k][0]()));
-  return{gear:s.gear,pos:+s.gearPosition.toFixed(3),play:s.playing,speed:s.speed,sel:s.selected,leg:s.selectedLeg,solo:!!nmSolo,photo:s.photo,cam:c&&c.position?[...n(c.position,1),...n(c.target,1),...n(c.up,2),+c.zoom.toFixed(3)]:null,on}},
+  return{gear:s.gear,pos:+s.gearPosition.toFixed(3),play:s.playing,speed:s.speed,sel:s.selected,leg:s.selectedLeg,solo:!!nmSolo,photo:s.photo,cam:c&&c.position?[...n(c.position,1),...n(c.target,1),...n(c.up,2),+c.zoom.toFixed(3)]:null,on,panels:f4fPanels.read()}},
  set(s){const has=k=>k in s,own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
   if(has('photo')){const i=PHOTOS.findIndex(p=>p.u===s.photo);if(i>=0||curPhoto>=0){$('photosel').value=i<0?'':String(i);$('photosel').dispatchEvent(new Event('change'))}}
+  if(Array.isArray(s.panels))f4fPanels.set(s.panels);
   if(has('pos')&&Number.isFinite(s.pos))st.k=Math.max(0,Math.min(1,s.pos))*D.N;if(has('play'))st.play=!!s.play;if(has('speed')&&s.speed>=.1&&s.speed<=1){st.speed=s.speed;$('spd').value=Math.round(s.speed*100);spdLabel()}
   if(has('pos')||has('play'))update();
   if(Array.isArray(s.on)){for(const b of stateButtons())if(!b.disabled&&(b.getAttribute('aria-pressed')==='true')!==s.on.includes(stateKey(b)))b.click();for(const k in EXTRA)if(EXTRA[k][0]()!==s.on.includes(k))$(EXTRA[k][1]).click()}

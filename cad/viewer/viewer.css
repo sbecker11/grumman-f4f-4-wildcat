@@ -9,8 +9,7 @@ h1.big{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:6px 0 10px;letter-
 h1.big span{display:block;font-size:.55em;font-weight:600;color:var(--mute);margin-top:6px}
 h2.kicker{font-size:clamp(18px,2.2vw,22px);margin:0 0 4px;line-height:1.2}
 .sub{color:var(--mute);margin:0;max-width:820px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:14px}
-@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid{margin-top:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 @media(max-width:620px){main{--gut:32px}}
 #view{position:relative;margin:0 var(--gut);height:min(68vh,620px);min-height:380px;padding:0;overflow:hidden}
@@ -78,7 +77,7 @@ td:last-child,th:last-child{text-align:right}
 tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #chart{width:100%;height:auto;display:block}
 .photov select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid #c4cbd6;background:#fff;color:#1d1f24;max-width:330px}
-.photov .vh{position:absolute;left:-9999px}
+.vh{position:absolute;left:-9999px}
 #photolink{font-size:13px;align-self:center}
 .pcam .slide{flex:1 1 200px}
 .pcam[hidden]{display:none}
@@ -87,7 +86,7 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .gdiv{flex:1 1 100%;height:1px;background:var(--line)} /* between the buttons that show parts and the ones that add markings */
 .rcol .cgrp{border-top:0;padding-top:0}
 .rcol .glab{flex:1 1 100%;margin-bottom:-2px}
-.rcol .rphoto .glab{display:none}
+.rcol .rphoto .glab{display:none}.rcol .pbody>.cgrp:first-child{margin-top:0!important;padding-top:0!important;border-top:0!important}
 .rcol .cgrp:not(.rphoto){margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .ptsec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .ptsec .glab{margin-bottom:4px}
@@ -141,11 +140,11 @@ tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 __PP_CSS__
 
 /* gear geometry dropdown */
-.uxrow{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.uxrow[hidden]{display:none}.uxrow .seg{display:flex}.uxrow .seg button{flex:1}.uxrow p{margin:7px 0 0}.uxrow #uxbox>button{margin-top:9px;width:100%}
+.uxrow[hidden]{display:none}.uxrow .seg{display:flex}.uxrow .seg button{flex:1}.uxrow button:disabled{opacity:.4;cursor:default}.uxrow p{margin:7px 0 0}.uxrow #uxbox>button{margin-top:9px;width:100%}
 #uxrecs{margin-top:8px}#uxrecs[hidden]{display:none}#uxrecs ul{list-style:none;margin:0;padding:0;max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}#uxrecs li+li{border-top:1px solid var(--line)}
-#uxrecs li button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;padding:7px 10px;font-weight:500;text-align:left}#uxrecs li span{white-space:nowrap;font-variant-numeric:tabular-nums}#uxrecs .uxdo{display:flex;gap:8px;margin-top:8px}#uxrecs .uxdo button{flex:1}
+#uxrecs li button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;padding:7px 10px;font-weight:500;text-align:left}#uxrecs li button.done span:last-child{color:var(--ok);font-weight:700}#uxrecs li button.done[aria-pressed=true] span:last-child{color:#5fe39b}#uxrecs li span{white-space:nowrap;font-variant-numeric:tabular-nums}#uxrecs .uxdo{display:flex;gap:8px;margin-top:8px}#uxrecs .uxdo button{flex:1}
 .uxrow p:empty{display:none}
-.gearpick{display:grid;gap:5px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}.gearpick label{font-weight:700}.gearpick select{font:inherit;font-weight:600;width:100%;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.gearpick .k{overflow-wrap:anywhere}
+.gearpick{display:grid;gap:5px}.gearpick label{font-weight:700}.gearpick select{font:inherit;font-weight:600;width:100%;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.gearpick .k{overflow-wrap:anywhere}
 button[hidden],[data-needs][hidden]{display:none!important}
 /* play and pause beside the gear position slider */
 .posrow{flex-wrap:nowrap;align-items:flex-end}.posrow .seg{flex:none}.posrow .slide{flex:1 1 0;min-width:0}
@@ -161,15 +160,15 @@ button[hidden],[data-needs][hidden]{display:none!important}
 .diamond.hit{background:#e5262b;border-color:#7d0d11;z-index:1}.diamond.hit:hover,.diamond.hit:focus-visible,.diamond.hit.near{background:#ff4a4f;outline-color:#ff8a8d}.diamond.hit.at{background:#ff4a4f;box-shadow:0 0 0 3px #ff8a8d,0 0 10px 3px rgba(229,38,43,.7)}
 .hitband{position:absolute;top:5px;height:4px;border-radius:2px;background:#e5262b;opacity:.75;pointer-events:none}
 /* the selected part on its own */
-.partview{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.partview h2{font-size:15px;margin:0 0 8px}
-.pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}.pvbox .pvstage{margin-right:var(--gut)}}
-.pvstage{position:relative;margin-left:var(--gut);height:260px;border-radius:12px;overflow:hidden;background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.13) 1px,transparent 1px);background-size:20px 20px}
+.partview h2{font-size:15px;margin:0 0 8px}
+.pvbox{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);gap:14px}@media(max-width:620px){.pvbox{grid-template-columns:minmax(0,1fr)}}
+.pvstage{position:relative;height:230px;border-radius:12px;overflow:hidden;background-color:#0b3a6f;background-image:linear-gradient(rgba(160,205,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.13) 1px,transparent 1px);background-size:20px 20px}
 #pvcv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .pvtag{position:absolute;left:10px;top:10px;padding:2px 9px;border:1px solid #fff;border-radius:5px;background:#ff9a1f;color:#1a0f00;font-weight:600;font-size:13px;cursor:text;user-select:text;-webkit-user-select:text}.pvtag::selection{background:#0b3a6f;color:#fff}.pvtag[hidden]{display:none}
 .pvside{align-self:center}#pvinfo{margin:0;font-size:14px;cursor:text;user-select:text;-webkit-user-select:text}#pvinfo dt{font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}#pvinfo dd{margin:1px 0 10px}
 /* parts list: one row for each part, the selected one highlighted */
 .partview .plh{margin-top:14px}.plhd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.plhd a{color:#2f7fe0;font-size:14px;font-weight:600}.plhd a[hidden]{display:none}
-.plist{max-height:380px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.plist{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .plist .plg{position:sticky;top:0;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);background:var(--card);border-bottom:1px solid var(--line)}
 .plist .plrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 34px;gap:10px;align-items:baseline;width:100%;margin:0;padding:6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .plist .plrow b{font-weight:600}.plist .plrow span{color:var(--mute);font-size:13px}.plist .plrow i{font-style:normal;text-align:right;color:var(--mute);font-size:13px}
@@ -178,3 +177,12 @@ button[hidden],[data-needs][hidden]{display:none!important}
 @media(max-width:620px){.plist .plrow{grid-template-columns:minmax(0,1fr) 34px}.plist .plrow span{grid-column:1/-1;grid-row:2}}
 .poswarn{color:#e5202e;font-weight:700}
 #pvcenter:disabled{opacity:.4;cursor:default}
+/* the buttons above the 3D view, and the floating windows they open */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 var(--gut) 10px}.tools button[aria-expanded="true"]{background:var(--on);color:var(--onink);border-color:var(--online)}
+.tools button.live::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ff5a4f;animation:live 1.4s ease-in-out infinite}@keyframes live{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.tools button.live::before{animation:none}}
+.panel{position:fixed;left:12px;top:12px;width:340px;max-width:calc(100vw - 8px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.28)}.panel[hidden]{display:none}#p-part{width:600px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}.phead h2,.rcol .phead h2{margin:0;font-size:16px}.pclose{width:30px;height:30px;padding:0;font-size:18px;line-height:1}
+.pbody{padding:12px 14px 14px;overflow-y:auto;overscroll-behavior:contain}.uxrow p a{color:var(--acc);font-size:14px}
+.posrow .spd{flex:0 0 150px}
+@media(max-width:700px){.panel,#p-part{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto;max-width:none;max-height:56dvh}.phead{cursor:default}.posrow{flex-wrap:wrap}.posrow .spd{flex:1 1 100%}.tools{margin:0 0 10px}}
+@media print{.panel,.tools{display:none}}
