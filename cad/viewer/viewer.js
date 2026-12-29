@@ -148,12 +148,17 @@ const KIT=KIT_DATA, kitGrp=new THREE.Group(), sideGrp=new THREE.Group(); kitGrp.
   for(const pl of KIT.thin3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.18));   // control surfaces: rudder, elevators, ailerons
   for(const pl of KIT.lines3||[])kitGrp.add(tube(pl.map(([a,u,l])=>new THREE.Vector3(l,yc+u,zt-a)),0.3));   // canopy sill, bows, rails and the three-blade propeller
   kitGrp.add(scene.getObjectByName('plate_rim_top'));scene.add(kitGrp)}}
-// a wheel-well rim (points x, fore-aft, height) without its lower part, where it opens into the slot that the lower struts pass through
-function rimCut(pl){const F=D.fus;if(!F.slot)return pl;const [s0,s1,sy]=F.slot,t=(D.tilt||0)*Math.PI/180,ct=Math.cos(t),sn=Math.sin(t),zc=D.tilt_zc||F.ZC,aft=D.gear_aft||0,RIM=0.45;   // RIM: the drawn rim's own half-thickness, so its cut ends stay clear too
-  const open=([x,y,z])=>{const v=y+aft,h=z-zc,Y=v*ct+h*sn,Z=zc-v*sn+h*ct,a=Math.atan2(F.ZC-Z,Math.abs(x))*180/Math.PI;return a>s0&&a<s1+1&&Math.abs(Y)<sy+RIM};
+// the whole outline of a wheel-well opening in the skin: its rim (points x, fore-aft, height) down to the strut slot, then around the slot below it, which runs down toward the keel.
+// The slot is a wedge about the fuselage's centre in the gear's own frame (cad/fus_mesh.py): angles s0 to s1 below horizontal, sy to each side
+function rimCut(pl){const F=D.fus;if(!F.slot)return pl;const [s0,s1,sy]=F.slot,t=(D.tilt||0)*Math.PI/180,ct=Math.cos(t),sn=Math.sin(t),zc=D.tilt_zc||F.ZC,aft=D.gear_aft||0;
+  const gear=([x,y,z])=>{const v=y+aft,h=z-zc,Y=v*ct+h*sn,Z=zc-v*sn+h*ct;return[Math.atan2(F.ZC-Z,Math.abs(x))*180/Math.PI,Y]},open=p=>{const [a,Y]=gear(p);return a>s0&&a<s1&&Math.abs(Y)<sy};
   const q=pl.slice(),a0=q[0],a1=q[q.length-1];if(Math.hypot(a0[0]-a1[0],a0[1]-a1[1],a0[2]-a1[2])<.01)q.pop();const n=q.length,i0=q.findIndex((p,i)=>open(p)&&!open(q[(i+1)%n]));if(i0<0)return pl;
   const edge=(a,b)=>{let lo=0,hi=1,m;const at=u=>a.map((v,i)=>v+(b[i]-v)*u);for(let i=0;i<20;i++){m=(lo+hi)/2;if(open(at(m)))lo=m;else hi=m}return at(hi)},out=[edge(q[i0],q[(i0+1)%n])];   // from an open point a to a closed one b
-  let j=1;for(;j<n&&!open(q[(i0+j)%n]);j++)out.push(q[(i0+j)%n]);out.push(edge(q[(i0+j)%n],q[(i0+j-1)%n]));return out}
+  let j=1;for(;j<n&&!open(q[(i0+j)%n]);j++)out.push(q[(i0+j)%n]);out.push(edge(q[(i0+j)%n],q[(i0+j-1)%n]));
+  const side=Math.sign(pl[0][0]),skin=(deg,Y)=>{const c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180),at=r=>{const Z=F.ZC-r*s-zc;return[side*r*c,Y*ct-Z*sn-aft,zc+Y*sn+Z*ct]};   // the point on the oval skin at that angle and that far to the side
+    let lo=0,hi=60;for(let i=0;i<40;i++){const m=(lo+hi)/2,[x,,z]=at(m);if((x/F.RX)**2+((z-F.ZC)/F.RZ)**2>1)hi=m;else lo=m}return at(hi)};
+  const [ae,Ye]=gear(out[out.length-1]),[ab]=gear(out[0]),e=Math.sign(Ye)*sy,N=16;
+  for(let i=1;i<=N;i++)out.push(skin(ae+(s1-ae)*i/N,e));for(let i=1;i<=N;i++)out.push(skin(s1,e-2*e*i/N));for(let i=1;i<N;i++)out.push(skin(s1+(ab-s1)*i/N,-e));out.push(out[0]);return out}
 // the wheel-well openings' edges on the fuselage skin, as thick green lines (hidden with the fuselage)
 {const mat=new THREE.MeshBasicMaterial({color:0xffe14d});
   for(const pl of (D.fus.well_edges||[])){const pts=rimCut(pl).map(([x,y,z])=>new THREE.Vector3(x,z,y)),cp=new THREE.CurvePath();
